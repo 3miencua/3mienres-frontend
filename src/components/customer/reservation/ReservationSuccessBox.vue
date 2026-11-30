@@ -57,8 +57,18 @@
         <p class="mb-0"><strong>{{ isEnglish ? 'Transfer Note:' : 'Nội dung chuyển khoản:' }}</strong> <span class="text-danger fw-bold">COC {{ successData.data.reservation.reservationCode }}</span></p>
       </div>
 
-      <!-- Nút Giả lập Nộp Cọc Demo -->
+      <router-link
+        :to="`/thanh-toan/coc/${successData.data.reservation.reservationCode}`"
+        @click="rememberPhone"
+        class="btn btn-danger rounded-pill px-4 py-2 fw-bold w-100 mb-2"
+      >
+        <i class="fa-solid fa-credit-card me-1"></i>
+        {{ isEnglish ? 'Pay online with VNPay or MoMo' : 'Trả cọc online qua VNPay hoặc MoMo' }}
+      </router-link>
+
+      <!-- Nút Giả lập Nộp Cọc Demo (chỉ khi VITE_DEMO_PAYMENT=true) -->
       <button
+        v-if="demoPayment"
         type="button"
         @click="$emit('demo-deposit')"
         class="btn btn-warning rounded-pill px-4 py-2.5 fw-bold shadow-sm w-100 text-dark"
@@ -85,7 +95,7 @@
 <script setup>
 import CheckInQRCard from "./CheckInQRCard.vue";
 
-defineProps({
+const props = defineProps({
   successData: {
     type: Object,
     required: true,
@@ -97,4 +107,12 @@ defineProps({
 });
 
 defineEmits(["demo-deposit", "reset"]);
+
+const demoPayment = import.meta.env.VITE_DEMO_PAYMENT === "true";
+
+// Trang thanh toán cần số điện thoại để xác minh khách vãng lai; giữ trong tab hiện tại, không đưa lên URL
+function rememberPhone() {
+  const r = props.successData.data.reservation;
+  if (r.customerPhone) sessionStorage.setItem(`pay:phone:${r.reservationCode}`, r.customerPhone);
+}
 </script>

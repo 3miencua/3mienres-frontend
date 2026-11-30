@@ -171,7 +171,7 @@
                         :alt="r.dish?.name"
                         class="rounded-3 object-fit-cover shadow-2xs hover-scale"
                         style="width: 42px; height: 42px;"
-                        onerror="this.src='/images/dishes/default-dish.jpg'"
+                        onerror="this.src='/placeholders/dish.svg'"
                       />
                     </router-link>
                     <div class="min-w-0">

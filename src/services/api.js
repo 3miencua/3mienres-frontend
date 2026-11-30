@@ -1,11 +1,14 @@
 import axios from "axios";
+import { reconnectSocket } from "./socket";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:3000";
 const BASE_URL = `${BACKEND_URL}/api`;
 
 // Khởi tạo instance axios trỏ tới backend
+// withCredentials: cho phép trình duyệt gửi/nhận cookie HttpOnly chứa refresh token
 const api = axios.create({
   baseURL: BASE_URL,
+  withCredentials: true,
   headers: {
     "Content-Type": "application/json",
   },
@@ -23,7 +26,9 @@ api.interceptors.request.use(
   (error) => Promise.reject(error),
 );
 
-// Interceptor xử lý 401: tự động dùng refresh token cấp lại access token rồi retry
+// Interceptor xử lý 401: tự động gọi /auth/refresh (refresh token nằm trong cookie HttpOnly,
+// JS không đọc được) để lấy access token mới rồi retry request.
+const AUTH_ENDPOINTS = ["/auth/login", "/auth/register", "/auth/refresh", "/auth/logout"];
 let isRefreshing = false;
 let pendingQueue = [];
 
@@ -40,11 +45,13 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    const isAuthEndpoint = AUTH_ENDPOINTS.some((p) => originalRequest?.url?.includes(p));
+
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry && !isAuthEndpoint) {
       originalRequest._retry = true;
 
-      const refreshToken = localStorage.getItem("refreshToken");
-      if (!refreshToken) {
+      // Khách chưa từng đăng nhập thì không cần thử refresh
+      if (!localStorage.getItem("token")) {
         return Promise.reject(error);
       }
 
@@ -61,12 +68,12 @@ api.interceptors.response.use(
 
       try {
         // Dùng axios gốc để tránh vòng lặp interceptor
-        const res = await axios.post(`${BASE_URL}/auth/refresh`, { refreshToken });
-        const { token, refreshToken: newRefreshToken, data } = res.data;
+        const res = await axios.post(`${BASE_URL}/auth/refresh`, {}, { withCredentials: true });
+        const { token, data } = res.data;
 
         localStorage.setItem("token", token);
-        localStorage.setItem("refreshToken", newRefreshToken);
         localStorage.setItem("user", JSON.stringify(data.user));
+        reconnectSocket(); // kết nối lại Socket.io bằng access token mới
 
         processQueue(null, token);
         originalRequest.headers.Authorization = `Bearer ${token}`;
@@ -74,8 +81,9 @@ api.interceptors.response.use(
       } catch (refreshErr) {
         processQueue(refreshErr, null);
         localStorage.removeItem("token");
-        localStorage.removeItem("refreshToken");
+        localStorage.removeItem("refreshToken"); // dọn token kiểu cũ nếu còn
         localStorage.removeItem("user");
+        reconnectSocket();
         if (window.location.pathname !== "/login") {
           window.location.href = "/login";
         }

@@ -1,33 +1,40 @@
 <template>
-  <div class="py-5 bg-light min-vh-100">
+  <div class="resv-page">
     <div class="container">
-      <!-- Title Header -->
-      <div class="text-center max-w-2xl mx-auto mb-4">
-        <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 rounded-pill fw-bold mb-2 fs-8">
-          <i class="fa-solid fa-calendar-check me-1"></i> {{ langStore.t('reservation.badge') }}
-        </span>
-        <h1 class="display-5 fw-bold brand-font text-dark">{{ langStore.t('reservation.title') }}</h1>
-        <p class="text-muted small mb-0">{{ langStore.t('reservation.subtitle') }}</p>
-      </div>
+      <header class="resv-head">
+        <h1 class="sign resv-title">{{ langStore.isEnglish ? 'Book a table' : 'Đặt bàn' }}</h1>
+        <p class="resv-lede">
+          {{ langStore.isEnglish
+            ? 'Pick a time and a table, pre-order if you like. We hold the table for 15 minutes after your arrival time.'
+            : 'Chọn giờ, chọn bàn, đặt món trước nếu muốn. Quán giữ bàn 15 phút sau giờ hẹn.' }}
+          <a href="tel:19001234" class="resv-phone">{{ langStore.isEnglish ? 'Or call 1900 1234' : 'Hoặc gọi 1900 1234' }}</a>
+        </p>
+      </header>
 
-      <!-- Auth Check: Login Required -->
-      <div v-if="!authStore.isAuthenticated" class="max-w-xl mx-auto glass-card p-5 rounded-5 text-center shadow-lg bg-white border-danger border-opacity-25">
-        <div class="p-3 bg-danger bg-opacity-10 text-danger rounded-circle d-inline-block mb-3">
-          <i class="fa-solid fa-user-lock display-4"></i>
-        </div>
-        <h3 class="fw-bold text-dark mb-2">{{ langStore.t('reservation.loginRequired') }}</h3>
-        <p class="text-muted small mb-4">{{ langStore.t('reservation.loginDesc') }}</p>
-        <div class="d-flex justify-content-center gap-3">
-          <router-link to="/login?redirect=/dat-ban" class="btn btn-primary-crab px-4 py-2.5 fw-bold">
-            <i class="fa-solid fa-right-to-bracket me-2"></i> {{ langStore.isEnglish ? 'Login Now' : 'Đăng Nhập Ngay' }}
+      <!-- Chưa đăng nhập -->
+      <section v-if="!authStore.isAuthenticated" class="resv-gate">
+        <h2 class="gate-title">{{ langStore.isEnglish ? 'Sign in to book online' : 'Đăng nhập để đặt bàn online' }}</h2>
+        <p class="gate-text">
+          {{ langStore.isEnglish
+            ? 'Your booking, deposit and check-in code are kept in your account so you can find them later.'
+            : 'Đơn đặt bàn, tiền cọc và mã check-in được lưu trong tài khoản để bạn tra lại khi cần.' }}
+        </p>
+        <div class="gate-actions">
+          <router-link to="/login?redirect=/dat-ban" class="btn btn-danger btn-lg px-4">
+            {{ langStore.isEnglish ? 'Sign in' : 'Đăng nhập' }}
           </router-link>
-          <router-link to="/register" class="btn btn-outline-danger rounded-pill px-4 py-2.5 fw-bold">
-            {{ langStore.isEnglish ? 'Register Account' : 'Đăng Ký Thành Viên' }}
+          <router-link to="/register" class="btn btn-outline-dark btn-lg px-4">
+            {{ langStore.isEnglish ? 'Create an account' : 'Tạo tài khoản' }}
           </router-link>
         </div>
-      </div>
+        <p class="gate-alt">
+          {{ langStore.isEnglish ? 'Prefer not to sign up? Call' : 'Không muốn tạo tài khoản? Gọi' }}
+          <a href="tel:19001234">1900 1234</a>
+          {{ langStore.isEnglish ? 'and we will book for you.' : 'để quán đặt giúp.' }}
+        </p>
+      </section>
 
-      <!-- Success Box Screen with VietQR -->
+      <!-- Đặt thành công -->
       <ReservationSuccessBox
         v-else-if="successData"
         :successData="successData"
@@ -36,104 +43,87 @@
         @reset="resetForm"
       />
 
-      <!-- Multi-step Wizard -->
-      <div v-else class="max-w-5xl mx-auto">
-        <!-- Wizard Navigation Bar -->
-        <div class="wizard-header-steps mb-4">
-          <div class="d-flex justify-content-between align-items-center position-relative px-2">
-            <!-- Step 1 -->
-            <div @click="goToStep(1)" :class="['wizard-step-node cursor-pointer', currentStep === 1 ? 'active' : '', currentStep > 1 ? 'completed' : '']">
-              <div class="wizard-step-circle">
-                <i v-if="currentStep > 1" class="fa-solid fa-check fs-8"></i>
-                <span v-else>1</span>
-              </div>
-              <span class="wizard-step-label fw-bold">{{ langStore.isEnglish ? '1. Contact Info' : '1. Thông Tin' }}</span>
-            </div>
+      <!-- Các bước đặt bàn -->
+      <div v-else>
+        <ol class="steps" :aria-label="langStore.isEnglish ? 'Booking steps' : 'Các bước đặt bàn'">
+          <li
+            v-for="s in steps"
+            :key="s.n"
+            :class="['step', { current: currentStep === s.n, done: currentStep > s.n }]"
+          >
+            <button
+              type="button"
+              class="step-btn"
+              :aria-current="currentStep === s.n ? 'step' : undefined"
+              @click="goToStep(s.n)"
+            >
+              <span class="step-num">
+                <i v-if="currentStep > s.n" class="fa-solid fa-check" aria-hidden="true"></i>
+                <template v-else>{{ s.n }}</template>
+              </span>
+              <span class="step-label">{{ langStore.isEnglish ? s.en : s.vi }}</span>
+            </button>
+          </li>
+        </ol>
 
-            <div class="wizard-step-line flex-grow-1 mx-2" :class="{ 'active-line': currentStep > 1 }"></div>
+        <div class="resv-layout">
+          <div class="resv-panel">
+            <StepContactInfo
+              v-if="currentStep === 1"
+              :form="form"
+              :error="stepError"
+              :isEnglish="langStore.isEnglish"
+              @next="validateAndNext(1)"
+            />
 
-            <!-- Step 2 -->
-            <div @click="goToStep(2)" :class="['wizard-step-node cursor-pointer', currentStep === 2 ? 'active' : '', currentStep > 2 ? 'completed' : '']">
-              <div class="wizard-step-circle">
-                <i v-if="currentStep > 2" class="fa-solid fa-check fs-8"></i>
-                <span v-else>2</span>
-              </div>
-              <span class="wizard-step-label fw-bold">{{ langStore.isEnglish ? '2. Select Table' : '2. Chọn Bàn' }}</span>
-            </div>
+            <StepTableSelect
+              v-else-if="currentStep === 2"
+              :form="form"
+              :tables="tableStore.tables"
+              :areas="tableStore.areas"
+              :occupiedTableIds="occupiedTableIds"
+              :loadingTables="loadingOccupied"
+              :error="stepError"
+              :isEnglish="langStore.isEnglish"
+              @time-change="fetchOccupiedTables"
+              @select-table="handleTableSelect"
+              @back="currentStep = 1"
+              @next="validateAndNext(2)"
+            />
 
-            <div class="wizard-step-line flex-grow-1 mx-2" :class="{ 'active-line': currentStep > 2 }"></div>
+            <StepPreOrder
+              v-else-if="currentStep === 3"
+              :dishes="menuStore.dishes"
+              :preOrders="form.preOrders"
+              :guestsCount="form.guestsCount"
+              :isEnglish="langStore.isEnglish"
+              @update-qty="updatePreOrderQuantity"
+              @remove-dish="removePreOrderDish"
+              @back="currentStep = 2"
+              @next="currentStep = 4"
+            />
 
-            <!-- Step 3 -->
-            <div @click="goToStep(3)" :class="['wizard-step-node cursor-pointer', currentStep === 3 ? 'active' : '', currentStep > 3 ? 'completed' : '']">
-              <div class="wizard-step-circle">
-                <i v-if="currentStep > 3" class="fa-solid fa-check fs-8"></i>
-                <span v-else>3</span>
-              </div>
-              <span class="wizard-step-label fw-bold">{{ langStore.isEnglish ? '3. Dishes' : '3. Chọn Món' }}</span>
-            </div>
-
-            <div class="wizard-step-line flex-grow-1 mx-2" :class="{ 'active-line': currentStep > 3 }"></div>
-
-            <!-- Step 4 -->
-            <div @click="goToStep(4)" :class="['wizard-step-node cursor-pointer', currentStep === 4 ? 'active' : '']">
-              <div class="wizard-step-circle"><span>4</span></div>
-              <span class="wizard-step-label fw-bold">{{ langStore.isEnglish ? '4. Confirm' : '4. Xác Nhận' }}</span>
-            </div>
+            <StepConfirmation
+              v-else-if="currentStep === 4"
+              :form="form"
+              :tables="tableStore.tables"
+              :preOrders="form.preOrders"
+              :dishes="menuStore.dishes"
+              :loading="reservationStore.loading"
+              :error="stepError"
+              :isEnglish="langStore.isEnglish"
+              @back="currentStep = 3"
+              @submit="handleSubmitReservation"
+            />
           </div>
-        </div>
 
-        <!-- Wizard Panels -->
-        <div class="glass-card p-4 p-md-5 rounded-5 shadow-lg border-0 bg-white min-vh-card">
-          <!-- Step 1 -->
-          <StepContactInfo
-            v-if="currentStep === 1"
+          <ReservationTicket
+            class="resv-ticket"
             :form="form"
-            :error="stepError"
+            :table="selectedTable"
+            :items="preOrderItems"
+            :deposit="estimatedDeposit"
             :isEnglish="langStore.isEnglish"
-            @next="validateAndNext(1)"
-          />
-
-          <!-- Step 2 -->
-          <StepTableSelect
-            v-else-if="currentStep === 2"
-            :form="form"
-            :tables="tableStore.tables"
-            :areas="tableStore.areas"
-            :occupiedTableIds="occupiedTableIds"
-            :loadingTables="loadingOccupied"
-            :error="stepError"
-            :isEnglish="langStore.isEnglish"
-            @time-change="fetchOccupiedTables"
-            @select-table="handleTableSelect"
-            @back="currentStep = 1"
-            @next="validateAndNext(2)"
-          />
-
-          <!-- Step 3 -->
-          <StepPreOrder
-            v-else-if="currentStep === 3"
-            :dishes="menuStore.dishes"
-            :preOrders="form.preOrders"
-            :guestsCount="form.guestsCount"
-            :isEnglish="langStore.isEnglish"
-            @update-qty="updatePreOrderQuantity"
-            @remove-dish="removePreOrderDish"
-            @back="currentStep = 2"
-            @next="currentStep = 4"
-          />
-
-          <!-- Step 4 -->
-          <StepConfirmation
-            v-else-if="currentStep === 4"
-            :form="form"
-            :tables="tableStore.tables"
-            :preOrders="form.preOrders"
-            :dishes="menuStore.dishes"
-            :loading="reservationStore.loading"
-            :error="stepError"
-            :isEnglish="langStore.isEnglish"
-            @back="currentStep = 3"
-            @submit="handleSubmitReservation"
           />
         </div>
       </div>
@@ -142,7 +132,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, watch } from "vue";
+import { ref, reactive, computed, onMounted, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useAuthStore } from "../../stores/authStore";
 import { useTableStore } from "../../stores/tableStore";
@@ -155,6 +145,7 @@ import StepContactInfo from "../../components/customer/reservation/StepContactIn
 import StepTableSelect from "../../components/customer/reservation/StepTableSelect.vue";
 import StepPreOrder from "../../components/customer/reservation/StepPreOrder.vue";
 import StepConfirmation from "../../components/customer/reservation/StepConfirmation.vue";
+import ReservationTicket from "../../components/customer/reservation/ReservationTicket.vue";
 import ReservationSuccessBox from "../../components/customer/reservation/ReservationSuccessBox.vue";
 
 const authStore = useAuthStore();
@@ -178,6 +169,38 @@ const form = reactive({
   tableIds: [],
   preOrders: {},
   notes: "",
+});
+
+const steps = [
+  { n: 1, vi: "Thông tin", en: "Details" },
+  { n: 2, vi: "Giờ & bàn", en: "Time & table" },
+  { n: 3, vi: "Món đặt trước", en: "Pre-order" },
+  { n: 4, vi: "Xác nhận", en: "Confirm" },
+];
+
+// Dữ liệu cho phiếu đặt bàn bên phải
+const selectedTable = computed(() => {
+  const id = (form.tableIds || [])[0];
+  if (!id) return null;
+  return (tableStore.tables || []).find((t) => t._id === id) || null;
+});
+
+const preOrderItems = computed(() => {
+  const list = [];
+  for (const [dishId, qty] of Object.entries(form.preOrders)) {
+    if (qty > 0) {
+      const dish = (menuStore.dishes || []).find((d) => d._id === dishId);
+      if (dish) list.push({ dish, quantity: qty });
+    }
+  }
+  return list;
+});
+
+// Cùng công thức với StepPreOrder / StepConfirmation (chưa tính voucher)
+const estimatedDeposit = computed(() => {
+  const total = preOrderItems.value.reduce((s, i) => s + i.dish.price * i.quantity, 0);
+  const base = form.guestsCount >= 4 || total > 0 ? 100000 : 0;
+  return Math.round(total * 0.5) + base;
 });
 
 const occupiedTableIds = ref(new Set());
@@ -312,6 +335,14 @@ const resetForm = () => {
 
 const route = useRoute();
 
+// Thanh "đặt bàn nhanh" ở trang chủ gửi sang ?ngay=YYYY-MM-DD&gio=HH:mm&khach=N
+const applyQuickBooking = () => {
+  const { ngay, gio, khach } = route.query;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(ngay || "") && /^\d{2}:\d{2}$/.test(gio || "")) form.startAt = `${ngay}T${gio}`;
+  const n = parseInt(khach, 10);
+  if (n >= 1 && n <= 30) form.guestsCount = n;
+};
+
 const checkPreSelectedDish = () => {
   const preDishId = route.query.preDishId;
   if (preDishId) {
@@ -322,6 +353,7 @@ const checkPreSelectedDish = () => {
 
 onMounted(async () => {
   initDefaultTime();
+  applyQuickBooking();
   checkPreSelectedDish();
   if (authStore.user) {
     form.customerName = authStore.user.name || "";
@@ -342,70 +374,135 @@ watch(
 </script>
 
 <style scoped>
-.wizard-step-node {
+.resv-page {
+  padding: 2.5rem 0 4rem;
+  min-height: 70vh;
+}
+.resv-head {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  z-index: 2;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.75rem;
+  border-bottom: 2px solid var(--cham);
 }
-.wizard-step-circle {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: #f1f5f9;
-  border: 2px solid #cbd5e1;
-  color: #64748b;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 0.85rem;
-  transition: all 0.2s;
+.resv-title {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  color: var(--cua);
+  line-height: 0.95;
+  margin: 0;
 }
-.wizard-step-node.active .wizard-step-circle {
-  background: #dc2626;
-  border-color: #dc2626;
-  color: #ffffff;
-  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.15);
+.resv-lede {
+  margin: 0;
+  color: var(--muted);
+  max-width: 52ch;
 }
-.wizard-step-node.completed .wizard-step-circle {
-  background: #16a34a;
-  border-color: #16a34a;
-  color: #ffffff;
-}
-.wizard-step-label {
-  font-size: 0.75rem;
-  margin-top: 0.35rem;
-  color: #64748b;
-}
-.wizard-step-node.active .wizard-step-label {
-  color: #dc2626;
-}
-.wizard-step-line {
-  height: 3px;
-  background: #e2e8f0;
-  border-radius: 999px;
-  transition: background 0.3s;
-}
-.wizard-step-line.active-line {
-  background: #16a34a;
-}
-.min-vh-card {
-  min-height: 480px;
+.resv-phone {
+  display: inline-block;
+  font-weight: 600;
+  color: var(--cham);
+  margin-left: 0.25rem;
 }
 
-@media (max-width: 576px) {
-  .wizard-step-circle {
-    width: 30px;
-    height: 30px;
-    font-size: 0.72rem;
-  }
-  .wizard-step-label {
-    font-size: 0.62rem;
-    margin-top: 0.2rem;
-  }
-  .min-vh-card {
-    min-height: auto;
-  }
+/* Cổng đăng nhập */
+.resv-gate {
+  max-width: 560px;
+  background: var(--vo-so);
+  border-radius: var(--r-lg);
+  border-left: 6px solid var(--cua);
+  box-shadow: var(--shadow-1);
+  padding: 2rem 2rem 1.75rem;
+}
+.gate-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--cham);
+  margin-bottom: 0.5rem;
+}
+.gate-text { color: var(--muted); margin-bottom: 1.5rem; }
+.gate-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.gate-alt {
+  margin: 1.25rem 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.gate-alt a { font-weight: 600; color: var(--cham); }
+
+/* Thanh bước */
+.steps {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--line);
+}
+.step-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0.75rem 0.25rem;
+  margin-bottom: -1px;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+  text-align: left;
+}
+.step-num {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  border: 1.5px solid currentColor;
+}
+.step-label { font-weight: 600; font-size: 0.9375rem; }
+.step.done .step-btn { color: var(--cham); }
+.step.done .step-num { background: var(--cham); border-color: var(--cham); color: #fff; }
+.step.current .step-btn {
+  color: var(--cua);
+  border-bottom-color: var(--cua);
+}
+.step.current .step-num { background: var(--cua); border-color: var(--cua); color: #fff; }
+
+/* Bố cục 2 cột: bước hiện tại + phiếu */
+.resv-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 2rem;
+  align-items: start;
+}
+.resv-panel {
+  background: var(--vo-so);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  padding: 2rem;
+  min-height: 420px;
+}
+.resv-ticket {
+  position: sticky;
+  top: 96px;
+}
+
+@media (max-width: 1199.98px) {
+  .resv-layout { grid-template-columns: minmax(0, 1fr) 280px; gap: 1.5rem; }
+}
+@media (max-width: 991.98px) {
+  .resv-layout { grid-template-columns: 1fr; }
+  .resv-ticket { position: static; }
+}
+@media (max-width: 575.98px) {
+  .resv-page { padding-top: 1.5rem; }
+  .resv-panel { padding: 1.25rem; min-height: 0; }
+  .resv-gate { padding: 1.5rem 1.25rem; }
+  .step-btn { flex-direction: column; gap: 0.3rem; text-align: center; }
+  .step-label { font-size: 0.75rem; }
 }
 </style>

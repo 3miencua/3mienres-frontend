@@ -106,21 +106,26 @@ export const useReservationStore = defineStore("reservation", {
         throw new Error(err.response?.data?.message || "Dời lịch thất bại!");
       }
     },
-    async createDepositPaymentUrl(reservationId) {
+    // Tạo (hoặc lấy lại) link thanh toán cọc online. `target` là { reservationId } khi đã đăng nhập,
+    // hoặc { code, phone } cho khách vãng lai. Cùng idempotencyKey thì server trả lại đúng giao dịch cũ.
+    // choice: { method: "VNPAY_QR" | "VNPAY_ATM" | "VNPAY_INTCARD" | "VNPAY_SAVED" | "MOMO" | ..., cardId?, saveCard? }
+    async createOnlinePayment(choice, target, idempotencyKey) {
       try {
-        const res = await api.post("/payments/vnpay/deposit", { reservationId });
-        return res.data.paymentUrl;
+        const res = await api.post(
+          "/payments",
+          { ...choice, ...target },
+          { headers: { "Idempotency-Key": idempotencyKey } },
+        );
+        return res.data.payment;
       } catch (err) {
-        throw new Error(err.response?.data?.message || "Tạo URL thanh toán cọc thất bại!");
+        const e = new Error(err.response?.data?.message || "Chưa tạo được link thanh toán, bạn thử lại nhé");
+        e.status = err.response?.status;
+        throw e;
       }
     },
-    async createDepositPaymentUrlMomo(reservationId) {
-      try {
-        const res = await api.post("/payments/momo/deposit", { reservationId });
-        return res.data.paymentUrl;
-      } catch (err) {
-        throw new Error(err.response?.data?.message || "Tạo URL thanh toán MoMo thất bại!");
-      }
+    async getPayment(paymentId) {
+      const res = await api.get(`/payments/${paymentId}`);
+      return res.data.payment;
     },
     async markNoShow(reservationId, reason = "") {
       try {

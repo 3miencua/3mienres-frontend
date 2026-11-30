@@ -284,7 +284,7 @@
                       :src="getImageUrl(dish.image)"
                       :alt="dish.name"
                       class="w-100 h-100 object-fit-cover"
-                      onerror="this.src='/images/dishes/default-dish.jpg'"
+                      onerror="this.src='/placeholders/dish.svg'"
                     />
                     <span
                       :class="[
@@ -465,6 +465,11 @@
             </div>
           </div>
 
+          <!-- ── PHƯƠNG THỨC THANH TOÁN (thẻ đã lưu qua VNPay) ── -->
+          <div v-else-if="activeTab === 'payment'" class="glass-card p-4 rounded-4 bg-white border shadow-2xs">
+            <SavedCardsPanel />
+          </div>
+
           <!-- ── TAB 6: ĐỔI MẬT KHẨU ── -->
           <div v-else-if="activeTab === 'password'" class="glass-card p-4 rounded-4 bg-white border shadow-2xs">
             <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
@@ -545,6 +550,7 @@ import { useLangStore } from "../../stores/langStore";
 import { toast } from "../../composables/useToast";
 import { getImageUrl } from "../../utils/imageHelper";
 import EInvoiceModal from "../../components/customer/EInvoiceModal.vue";
+import SavedCardsPanel from "../../components/customer/payment/SavedCardsPanel.vue";
 
 const router = useRouter();
 const route = useRoute();
@@ -613,6 +619,12 @@ const tabs = computed(() => [
     title: langStore.isEnglish ? "Address Book" : "Sổ Địa Chỉ",
     icon: "fa-solid fa-location-dot",
     badge: profile.addresses.length ? `${profile.addresses.length}` : null,
+  },
+  {
+    key: "payment",
+    title: langStore.isEnglish ? "Payment Methods" : "Phương Thức Thanh Toán",
+    icon: "fa-regular fa-credit-card",
+    badge: null,
   },
   {
     key: "password",

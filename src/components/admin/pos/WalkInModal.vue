@@ -1,200 +1,114 @@
 <template>
-  <div class="modal d-block bg-dark bg-opacity-50" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-      <div class="modal-content rounded-5 p-3 p-md-4 shadow-lg">
-        <div class="modal-header border-0 pb-1">
+  <div class="modal d-block pos-backdrop" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="wi-title" @click.self="$emit('close')">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+      <form class="modal-content pos-modal" @submit.prevent="handleSubmit">
+        <header class="pos-modal-head">
           <div>
-            <h5 class="modal-title fw-bold brand-font text-danger mb-0">
-              <i class="fa-solid fa-person-walking-luggage me-2"></i>Tiếp Nhận Khách Walk-in
-            </h5>
-            <small class="text-muted fs-8">Mở lượt dùng bữa trực tiếp cho khách vãng lai không đặt trước</small>
+            <h2 id="wi-title" class="sign pos-modal-title">Nhận khách vào bàn</h2>
+            <p class="pos-modal-sub">Dành cho khách đến thẳng quán, không đặt trước.</p>
           </div>
-          <button @click="$emit('close')" type="button" class="btn-close"></button>
-        </div>
+          <button type="button" class="btn-close" aria-label="Đóng" @click="$emit('close')"></button>
+        </header>
 
-        <div class="modal-body py-3">
-          <div class="row g-3">
-            <!-- Cột trái: Thông tin khách -->
-            <div class="col-md-5 border-end-md">
-              <div class="mb-3">
-                <label class="form-label fw-semibold fs-7 text-dark">
-                  Tên khách hàng <span class="text-danger">*</span>
-                </label>
-                <input
-                  v-model="form.customerName"
-                  type="text"
-                  class="form-control fs-7"
-                  placeholder="VD: Khách Walk-in / Anh Tuấn"
-                  required
-                />
-              </div>
+        <div class="wi-grid">
+          <!-- Khách -->
+          <section class="wi-guest" aria-label="Thông tin khách">
+            <span id="wi-guests-label" class="field-label">Số khách</span>
+            <div class="guests" role="group" aria-labelledby="wi-guests-label">
+              <button type="button" class="step" aria-label="Bớt một khách" :disabled="form.guestsCount <= 1" @click="decreaseGuests">
+                <i class="fa-solid fa-minus" aria-hidden="true"></i>
+              </button>
+              <input
+                v-model.number="form.guestsCount"
+                type="number"
+                min="1"
+                max="100"
+                inputmode="numeric"
+                class="guests-num sign"
+                aria-labelledby="wi-guests-label"
+                required
+              />
+              <button type="button" class="step" aria-label="Thêm một khách" @click="increaseGuests">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+              </button>
+            </div>
 
-              <div class="mb-3">
-                <label class="form-label fw-semibold fs-7 text-dark">
-                  Số điện thoại <small class="text-muted fw-normal">(tích điểm thành viên)</small>
-                </label>
-                <input
-                  v-model="form.customerPhone"
-                  type="tel"
-                  class="form-control fs-7"
-                  placeholder="VD: 0988776655"
-                />
-              </div>
+            <div class="mb-3">
+              <label class="field-label" for="wi-name">Tên khách</label>
+              <input id="wi-name" v-model="form.customerName" type="text" class="form-control" autocomplete="off" required />
+            </div>
 
-              <div class="mb-3">
-                <label class="form-label fw-semibold fs-7 text-dark">
-                  Số lượng khách <span class="text-danger">*</span>
-                </label>
-                <div class="input-group">
-                  <button
-                    type="button"
-                    class="btn btn-outline-secondary btn-sm px-3"
-                    @click="decreaseGuests"
-                  >
-                    <i class="fa-solid fa-minus"></i>
-                  </button>
-                  <input
-                    v-model.number="form.guestsCount"
-                    type="number"
-                    min="1"
-                    max="100"
-                    class="form-control text-center fw-bold fs-6"
-                    required
-                  />
-                  <button
-                    type="button"
-                    class="btn btn-outline-secondary btn-sm px-3"
-                    @click="increaseGuests"
-                  >
-                    <i class="fa-solid fa-plus"></i>
-                  </button>
-                </div>
-              </div>
+            <div class="mb-3">
+              <label class="field-label" for="wi-phone">Số điện thoại</label>
+              <input id="wi-phone" v-model="form.customerPhone" type="tel" inputmode="tel" class="form-control" autocomplete="off" aria-describedby="wi-phone-hint" />
+              <small id="wi-phone-hint" class="opt">Để tích điểm thành viên, có thể bỏ trống.</small>
+            </div>
 
-              <div class="mb-3">
-                <label class="form-label fw-semibold fs-7 text-dark">Ghi chú phục vụ</label>
-                <textarea
-                  v-model="form.notes"
-                  rows="2"
-                  class="form-control fs-8"
-                  placeholder="VD: Bàn cạnh cửa sổ, 1 ghế trẻ em..."
-                ></textarea>
-              </div>
+            <div>
+              <label class="field-label" for="wi-notes">Ghi chú cho phục vụ</label>
+              <textarea id="wi-notes" v-model="form.notes" rows="2" class="form-control" placeholder="Ví dụ: cần ghế trẻ em"></textarea>
+            </div>
+          </section>
 
-              <!-- Tóm tắt sức chứa đã chọn -->
-              <div
-                class="p-3 rounded-4 border mb-2"
-                :class="selectedTotalCapacity >= form.guestsCount ? 'bg-success bg-opacity-10 border-success' : 'bg-warning bg-opacity-10 border-warning'"
-              >
-                <div class="d-flex justify-content-between align-items-center small mb-1">
-                  <span class="text-muted">Bàn đã chọn:</span>
-                  <strong class="text-dark">{{ selectedTablesList.map(t => t.tableNumber).join(' + ') || 'Chưa chọn' }}</strong>
-                </div>
-                <div class="d-flex justify-content-between align-items-center small">
-                  <span class="text-muted">Sức chứa / Số khách:</span>
-                  <strong :class="selectedTotalCapacity >= form.guestsCount ? 'text-success' : 'text-warning'">
-                    {{ selectedTotalCapacity }} chỗ / {{ form.guestsCount }} khách
-                  </strong>
-                </div>
-                <small
-                  v-if="form.tableIds.length > 0 && selectedTotalCapacity < form.guestsCount"
-                  class="text-danger d-block mt-1 fs-8 fw-semibold"
+          <!-- Bàn -->
+          <section class="wi-tables pos-modal-scroll" aria-labelledby="wi-tables-label">
+            <div class="d-flex justify-content-between align-items-baseline mb-2">
+              <span id="wi-tables-label" class="field-label mb-0">Chọn bàn</span>
+              <span class="free-count">{{ availableTables.length }} bàn trống</span>
+            </div>
+
+            <div v-if="availableTables.length === 0" class="pos-empty">
+              Quán đang kín bàn. Mời khách chờ hoặc gộp với một bàn đang ăn.
+            </div>
+
+            <fieldset v-for="(tablesInArea, areaName) in tablesByArea" v-else :key="areaName">
+              <legend class="pos-pick-area">{{ areaName }}</legend>
+              <div class="pos-pick-grid">
+                <label
+                  v-for="t in tablesInArea"
+                  :key="t._id"
+                  class="pos-pick"
+                  :class="{ on: form.tableIds.includes(t._id), soon: t.upcomingReservation && !form.tableIds.includes(t._id) }"
                 >
-                  <i class="fa-solid fa-triangle-exclamation me-1"></i>Sức chứa bàn chưa đủ cho số khách!
-                </small>
-
-                <!-- Cảnh báo nếu chọn trúng bàn có khách đặt sắp tới -->
-                <div v-if="selectedUpcomingWarnings.length > 0" class="alert alert-warning py-1.5 px-2 mt-2 mb-0 rounded-3 fs-8">
-                  <div class="fw-bold text-dark mb-0.5"><i class="fa-solid fa-clock-rotate-left text-warning me-1"></i>Bàn có lịch đặt sắp tới:</div>
-                  <ul class="mb-0 ps-3">
-                    <li v-for="w in selectedUpcomingWarnings" :key="w.tableNumber">
-                      Bàn <strong>{{ w.tableNumber }}</strong>: Khách <strong>{{ w.customerName }}</strong> lúc {{ w.timeStr }}
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-
-            <!-- Cột phải: Danh sách bàn trống -->
-            <div class="col-md-7">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <label class="form-label fw-semibold fs-7 text-dark mb-0">
-                  <i class="fa-solid fa-chair text-danger me-1"></i>Chọn bàn trống xếp cho khách
+                  <input v-model="form.tableIds" type="checkbox" :value="t._id" />
+                  <i v-if="form.tableIds.includes(t._id)" class="fa-solid fa-check pos-pick-check" aria-hidden="true"></i>
+                  <span class="pos-pick-num">{{ t.tableNumber }}</span>
+                  <span class="pos-pick-cap">{{ t.capacity }} chỗ</span>
+                  <span v-if="t.upcomingReservation" class="pos-pick-note">Có khách đặt {{ timeOf(t.upcomingReservation.startAt) }}</span>
                 </label>
-                <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2.5 py-1 fs-8">
-                  {{ availableTables.length }} bàn trống
-                </span>
               </div>
-
-              <div class="table-select-scroll border rounded-4 p-3 bg-light">
-                <div v-if="availableTables.length === 0" class="text-muted text-center py-4">
-                  <i class="fa-solid fa-store-slash fs-3 d-block mb-2 opacity-50"></i>
-                  <span class="small">Hiện không còn bàn trống nào khả dụng</span>
-                </div>
-
-                <div v-else>
-                  <div v-for="(tablesInArea, areaName) in tablesByArea" :key="areaName" class="mb-3">
-                    <div class="fw-bold text-secondary small mb-1.5 pb-1 border-bottom" style="font-size: 0.75rem;">
-                      <i class="fa-solid fa-map-pin me-1 text-danger"></i>{{ areaName }}
-                    </div>
-                    <div class="row g-2">
-                      <div v-for="t in tablesInArea" :key="t._id" class="col-6 col-sm-4">
-                        <label
-                          :class="[
-                            'table-choice-card p-2 rounded-3 border text-center d-block cursor-pointer transition-all position-relative',
-                            form.tableIds.includes(t._id) ? 'border-danger bg-danger bg-opacity-10 shadow-sm' : 'bg-white',
-                            t.upcomingReservation ? 'border-warning' : ''
-                          ]"
-                        >
-                          <input
-                            type="checkbox"
-                            :value="t._id"
-                            v-model="form.tableIds"
-                            class="d-none"
-                          />
-                          <div class="d-flex justify-content-between align-items-center mb-0.5">
-                            <span class="badge bg-light text-dark border fs-8 fw-bold">Bàn {{ t.tableNumber }}</span>
-                            <i v-if="form.tableIds.includes(t._id)" class="fa-solid fa-circle-check text-danger fs-8"></i>
-                            <span v-else-if="t.upcomingReservation" class="text-warning fs-9" title="Có lịch đặt sắp tới"><i class="fa-solid fa-clock"></i></span>
-                            <span v-else class="text-success fs-9"><i class="fa-solid fa-circle"></i></span>
-                          </div>
-                          <small class="text-muted d-block fs-8">{{ t.capacity }} chỗ</small>
-                          <small v-if="t.upcomingReservation" class="badge bg-warning bg-opacity-25 text-dark mt-1 fs-9 d-block text-truncate">
-                            Đặt: {{ new Date(t.upcomingReservation.startAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) }}
-                          </small>
-                        </label>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div v-if="error" class="alert alert-danger small rounded-3 mt-3 mb-0">
-            <i class="fa-solid fa-circle-exclamation me-1"></i>{{ error }}
-          </div>
+            </fieldset>
+          </section>
         </div>
 
-        <div class="modal-footer border-0 pt-2">
-          <button @click="$emit('close')" class="btn btn-light rounded-pill px-4" :disabled="submitting">Hủy</button>
-          <button
-            @click="handleSubmit"
-            :disabled="form.tableIds.length === 0 || submitting"
-            class="btn btn-danger rounded-pill px-5 fw-bold shadow-sm"
-          >
-            <span v-if="submitting" class="spinner-border spinner-border-sm me-2"></span>
-            <i v-else class="fa-solid fa-door-open me-1.5"></i>
-            Mở Bàn Ngay ({{ form.tableIds.length }} bàn)
+        <div class="result" :class="resultTone" aria-live="polite">
+          <template v-if="form.tableIds.length === 0">Chọn một hoặc vài bàn trống cho {{ form.guestsCount }} khách.</template>
+          <template v-else>
+            Bàn <strong>{{ pickedNumbers }}</strong>, {{ selectedTotalCapacity }} chỗ cho {{ form.guestsCount }} khách{{ short ? ', chưa đủ chỗ, chọn thêm bàn' : '' }}.
+          </template>
+          <ul v-if="selectedUpcomingWarnings.length" class="warn">
+            <li v-for="w in selectedUpcomingWarnings" :key="w.tableNumber">
+              Bàn {{ w.tableNumber }} có khách {{ w.customerName || 'đặt trước' }} lúc {{ w.timeStr }}, nhớ báo khách thời gian ngồi.
+            </li>
+          </ul>
+        </div>
+
+        <div v-if="error" class="alert alert-danger py-2 px-3 small mx-4 mt-3 mb-0" role="alert">{{ error }}</div>
+
+        <footer class="pos-modal-foot">
+          <button type="button" class="btn btn-outline-dark" :disabled="submitting" @click="$emit('close')">Đóng</button>
+          <button type="submit" class="btn btn-danger btn-lg" :disabled="form.tableIds.length === 0 || submitting">
+            <span v-if="submitting" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            {{ form.tableIds.length ? `Mở bàn ${pickedNumbers}` : 'Mở bàn' }}
           </button>
-        </div>
-      </div>
+        </footer>
+      </form>
     </div>
   </div>
 </template>
 
 <script setup>
-import { reactive, ref, computed } from "vue";
+import { reactive, ref, computed, watch } from "vue";
 
 const props = defineProps({
   availableTables: {
@@ -204,6 +118,11 @@ const props = defineProps({
   error: {
     type: String,
     default: "",
+  },
+  // Bàn được chọn sẵn khi nhân viên bấm vào một bàn trống trên sơ đồ
+  preselectTableIds: {
+    type: Array,
+    default: () => [],
   },
 });
 
@@ -215,17 +134,23 @@ const form = reactive({
   customerName: "Khách Walk-in",
   customerPhone: "",
   guestsCount: 2,
-  tableIds: [],
+  tableIds: [...props.preselectTableIds],
   notes: "",
 });
+
+const timeOf = (d) => new Date(d).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
 
 const selectedTablesList = computed(() => {
   return props.availableTables.filter((t) => form.tableIds.includes(t._id));
 });
 
+const pickedNumbers = computed(() => selectedTablesList.value.map((t) => t.tableNumber).join(" + "));
+
 const selectedTotalCapacity = computed(() => {
   return selectedTablesList.value.reduce((sum, t) => sum + (t.capacity || 0), 0);
 });
+
+const short = computed(() => form.tableIds.length > 0 && selectedTotalCapacity.value < form.guestsCount);
 
 const selectedUpcomingWarnings = computed(() => {
   return selectedTablesList.value
@@ -233,8 +158,14 @@ const selectedUpcomingWarnings = computed(() => {
     .map((t) => ({
       tableNumber: t.tableNumber,
       customerName: t.upcomingReservation.customerName,
-      timeStr: new Date(t.upcomingReservation.startAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+      timeStr: timeOf(t.upcomingReservation.startAt),
     }));
+});
+
+const resultTone = computed(() => {
+  if (short.value || selectedUpcomingWarnings.value.length) return "warn-tone";
+  if (form.tableIds.length) return "ok-tone";
+  return "";
 });
 
 const tablesByArea = computed(() => {
@@ -255,26 +186,88 @@ const increaseGuests = () => {
 };
 
 const handleSubmit = () => {
+  if (!form.tableIds.length || submitting.value) return;
   submitting.value = true;
   emit("submit", { ...form });
 };
+
+// Có lỗi trả về thì cho bấm lại
+watch(
+  () => props.error,
+  (v) => {
+    if (v) submitting.value = false;
+  },
+);
 </script>
 
 <style scoped>
-.table-select-scroll {
-  max-height: 280px;
-  overflow-y: auto;
+.wi-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
 }
-.table-choice-card {
-  user-select: none;
+.wi-guest {
+  padding: 1.25rem 1.5rem;
+  border-right: 1px solid var(--line);
 }
-.table-choice-card:hover {
-  border-color: #dc3545 !important;
+.wi-tables { padding: 1.25rem 1.5rem 0.25rem; }
+fieldset { border: 0; padding: 0; margin: 0; }
+legend { float: none; }
+.opt { display: block; margin-top: 0.3rem; font-size: 0.8125rem; color: var(--muted); }
+.free-count { font-size: 0.875rem; color: #2f7a4f; font-weight: 600; }
+
+.guests {
+  display: grid;
+  grid-template-columns: 56px 1fr 56px;
+  align-items: stretch;
+  border: 2px solid var(--cham);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+  background: #fff;
 }
-@media (min-width: 768px) {
-  .border-end-md {
-    border-right: 1px solid #dee2e6;
-    padding-right: 1.5rem;
-  }
+.step {
+  border: 0;
+  background: var(--suong);
+  color: var(--cham);
+  font-size: 1.1rem;
+}
+.step:hover:not(:disabled) { background: var(--cham); color: #fff; }
+.step:disabled { opacity: 0.4; }
+.step:focus-visible { outline: 3px solid var(--cua); outline-offset: -3px; }
+.guests-num {
+  width: 100%;
+  border: 0;
+  text-align: center;
+  font-size: 3rem;
+  line-height: 1;
+  padding: 0.5rem 0;
+  color: var(--cham);
+  background: transparent;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+}
+.guests-num::-webkit-outer-spin-button,
+.guests-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.guests-num:focus { outline: none; }
+.guests:focus-within { box-shadow: 0 0 0 3px var(--cua-soft); }
+
+.result {
+  padding: 0.75rem 1.5rem;
+  border-top: 1px solid var(--line);
+  background: #fff;
+  color: var(--cham);
+  font-size: 0.9375rem;
+}
+.result.ok-tone { background: #e9f4ee; color: #1f5537; }
+.result.warn-tone { background: #fdf6e7; color: #7a4d0e; }
+.warn { margin: 0.25rem 0 0; padding-left: 1.1rem; font-size: 0.875rem; }
+
+@media (max-width: 767.98px) {
+  .wi-grid { grid-template-columns: 1fr; }
+  .wi-guest { border-right: 0; border-bottom: 1px solid var(--line); }
+  .wi-tables.pos-modal-scroll { max-height: none; overflow: visible; }
+}
+@media (max-width: 575.98px) {
+  .wi-guest, .wi-tables, .result { padding-left: 1rem; padding-right: 1rem; }
 }
 </style>

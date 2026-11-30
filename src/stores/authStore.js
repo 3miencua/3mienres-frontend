@@ -1,11 +1,11 @@
 import { defineStore } from "pinia";
 import api from "../services/api";
+import { reconnectSocket } from "../services/socket";
 
 export const useAuthStore = defineStore("auth", {
   state: () => ({
     user: JSON.parse(localStorage.getItem("user") || "null"),
     token: localStorage.getItem("token") || null,
-    refreshToken: localStorage.getItem("refreshToken") || null,
     favoriteDishIds: (JSON.parse(localStorage.getItem("user") || "null")?.favorites || []).map((f) => (f?._id || f).toString()),
     favoriteDishes: [],
     loading: false,
@@ -23,14 +23,15 @@ export const useAuthStore = defineStore("auth", {
   },
   actions: {
     setAuth(res) {
+      // Refresh token do backend đặt trong cookie HttpOnly, frontend không lưu
       this.token = res.token;
-      this.refreshToken = res.refreshToken;
       this.user = res.data.user;
       this.favoriteDishIds = (this.user?.favorites || []).map((f) => (f?._id || f).toString());
 
       localStorage.setItem("token", this.token);
-      localStorage.setItem("refreshToken", this.refreshToken);
+      localStorage.removeItem("refreshToken"); // dọn token kiểu cũ nếu còn
       localStorage.setItem("user", JSON.stringify(this.user));
+      reconnectSocket(); // nhận quyền realtime theo tài khoản mới
     },
     async login(email, password) {
       this.loading = true;
@@ -68,13 +69,13 @@ export const useAuthStore = defineStore("auth", {
         // Bỏ qua lỗi khi logout (token có thể đã hết hạn)
       } finally {
         this.token = null;
-        this.refreshToken = null;
         this.user = null;
         this.favoriteDishIds = [];
         this.favoriteDishes = [];
         localStorage.removeItem("token");
         localStorage.removeItem("refreshToken");
         localStorage.removeItem("user");
+        reconnectSocket();
       }
     },
     async fetchFavorites() {

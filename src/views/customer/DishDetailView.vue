@@ -37,7 +37,7 @@
                   :src="getImageUrl(dish.image)"
                   :alt="dish.name"
                   class="w-100 h-100 object-fit-cover"
-                  onerror="this.src='/images/dishes/default-dish.jpg'"
+                  onerror="this.src='/placeholders/dish.svg'"
                 />
                 <span
                   :class="[
@@ -175,7 +175,7 @@
                       :alt="rel.name"
                       class="rounded-3 object-fit-cover flex-shrink-0"
                       style="width: 64px; height: 64px;"
-                      onerror="this.src='/images/dishes/default-dish.jpg'"
+                      onerror="this.src='/placeholders/dish.svg'"
                     />
                     <div class="min-w-0">
                       <h6 class="fw-bold text-dark text-truncate mb-1 brand-font">{{ rel.name }}</h6>

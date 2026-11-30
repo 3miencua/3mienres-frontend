@@ -1,186 +1,136 @@
 <template>
-  <div class="modal d-block bg-dark bg-opacity-50" tabindex="-1">
-    <div class="modal-dialog modal-xl modal-dialog-centered">
-      <div class="modal-content rounded-5 p-3 shadow-lg">
-        <div class="modal-header border-0 pb-2">
+  <div class="modal d-block pos-backdrop" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="order-title" @click.self="$emit('close')">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content od">
+        <header class="od-head">
           <div>
-            <h5 class="modal-title fw-bold brand-font text-danger mb-0">
-              <i class="fa-solid fa-utensils me-2"></i>Gọi Món Cho Bàn {{ tableNumbers }}
-            </h5>
-            <small class="text-muted">Mã phiên: {{ session.sessionCode }} · Khách: {{ session.customerName || 'Khách tại quán' }}</small>
+            <h2 id="order-title" class="sign od-title">Gọi món bàn {{ tableNumbers }}</h2>
+            <p class="od-sub">{{ session.customerName || 'Khách tại quán' }}, {{ session.actualGuestsCount || 1 }} người</p>
           </div>
-          <button @click="$emit('close')" type="button" class="btn-close"></button>
-        </div>
-        <div class="modal-body pt-1">
-          <div class="row g-3">
-            <!-- Cột trái: Danh sách món & Tìm kiếm nhanh -->
-            <div class="col-md-7">
-              <div class="p-3 bg-light rounded-4 border h-100 d-flex flex-column">
-                <!-- Search & Filter Bar -->
-                <div class="mb-2.5">
-                  <div class="input-group input-group-sm">
-                    <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
-                    <input
-                      v-model="searchQuery"
-                      type="text"
-                      class="form-control border-start-0 ps-0"
-                      placeholder="Tìm kiếm tên món ăn, lẩu, nước..."
-                    />
-                    <button v-if="searchQuery" @click="searchQuery = ''" class="btn btn-outline-secondary" type="button">✕</button>
-                  </div>
-                </div>
+          <button type="button" class="btn-close" aria-label="Đóng" @click="$emit('close')"></button>
+        </header>
 
-                <div class="d-flex align-items-center gap-1 mb-2 overflow-x-auto pb-1 scrollbar-none">
-                  <button
-                    @click="activeStationFilter = 'ALL'"
-                    :class="['btn btn-xs rounded-pill px-2.5 py-1 fw-semibold text-nowrap', activeStationFilter === 'ALL' ? 'btn-danger' : 'btn-white border text-dark']"
-                  >
-                    Tất cả
-                  </button>
-                  <button
-                    @click="activeStationFilter = 'KITCHEN'"
-                    :class="['btn btn-xs rounded-pill px-2.5 py-1 fw-semibold text-nowrap', activeStationFilter === 'KITCHEN' ? 'btn-danger' : 'btn-white border text-dark']"
-                  >
-                    🍳 Món Bếp
-                  </button>
-                  <button
-                    @click="activeStationFilter = 'BAR'"
-                    :class="['btn btn-xs rounded-pill px-2.5 py-1 fw-semibold text-nowrap', activeStationFilter === 'BAR' ? 'btn-danger' : 'btn-white border text-dark']"
-                  >
-                    🍹 Đồ Uống / Bar
-                  </button>
-                </div>
-
-                <div class="pos-dish-scroll pe-1 flex-grow-1" style="max-height: 380px;">
-                  <VueDraggable
-                    v-model="filteredDishes"
-                    :group="{ name: 'order', pull: 'clone', put: false }"
-                    :sort="false"
-                    :clone="cloneDishToOrder"
-                    :animation="150"
-                    :filter="'.no-drag'"
-                    :prevent-on-filter="true"
-                    class="row g-2"
-                  >
-                    <div v-for="dish in filteredDishes" :key="dish._id" class="col-12 col-sm-6">
-                      <div class="pos-dish-card p-2 border rounded-3 bg-white d-flex justify-content-between align-items-center h-100 hover-card transition-all">
-                        <div class="min-w-0 me-2">
-                          <span class="badge rounded-pill px-1.5 py-0.5 fs-10 mb-0.5" :class="dish.station === 'BAR' ? 'bg-info bg-opacity-15 text-info' : 'bg-warning bg-opacity-15 text-warning'">
-                            {{ dish.station === 'BAR' ? '🍹 Bar' : '🍳 Bếp' }}
-                          </span>
-                          <strong class="d-block text-dark text-truncate fs-8">{{ dish.name }}</strong>
-                          <small class="text-danger fw-bold">{{ dish.price.toLocaleString('vi-VN') }}đ</small>
-                        </div>
-                        <button
-                          type="button"
-                          @click="addDishToOrder(dish)"
-                          class="no-drag btn btn-outline-danger btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center flex-shrink-0 shadow-2xs"
-                          style="width: 32px; height: 32px;"
-                        >
-                          <i class="fa-solid fa-plus fs-8"></i>
-                        </button>
-                      </div>
-                    </div>
-                  </VueDraggable>
-                </div>
+        <div class="od-body">
+          <!-- Chọn món -->
+          <section class="od-menu" aria-label="Danh sách món">
+            <div class="od-tools">
+              <div class="od-search">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input
+                  ref="searchRef"
+                  v-model="searchQuery"
+                  type="search"
+                  class="form-control"
+                  placeholder="Tìm món"
+                  aria-label="Tìm món"
+                />
               </div>
-            </div>
-
-            <!-- Cột phải: Giỏ gọi món & Nhãn ghi chú nhanh -->
-            <div class="col-md-5">
-              <div class="order-basket p-3 rounded-4 h-100 d-flex flex-column border bg-light bg-opacity-50">
-                <h6 class="fw-bold text-danger mb-2 d-flex align-items-center gap-2">
-                  <i class="fa-solid fa-cart-shopping"></i> Món đã chọn
-                  <span class="badge bg-danger rounded-pill ms-auto">{{ basket.length }}</span>
-                </h6>
-
-                <!-- Dropzone / Selected Items List -->
-                <VueDraggable
-                  v-model="basket"
-                  group="order"
-                  :animation="150"
-                  class="basket-dropzone flex-grow-1 border-2 rounded-3 p-2 bg-white mb-2"
-                  style="min-height: 160px; max-height: 200px; overflow-y: auto;"
+              <div class="chip-row" role="tablist" aria-label="Lọc theo nơi làm món">
+                <button
+                  v-for="opt in stationOptions"
+                  :key="opt.id"
+                  type="button"
+                  role="tab"
+                  class="chip"
+                  :class="{ active: activeStationFilter === opt.id }"
+                  :aria-selected="activeStationFilter === opt.id"
+                  @click="activeStationFilter = opt.id"
                 >
-                  <div v-if="basket.length === 0" class="text-center text-muted small py-4">
-                    <i class="fa-solid fa-hand-pointer text-danger d-block fs-4 mb-1 opacity-50"></i>
-                    Kéo thả món vào đây hoặc bấm (+)
-                  </div>
-                  <div
-                    v-for="(item, idx) in basket"
-                    :key="idx"
-                    class="basket-item p-2 mb-1.5 border rounded-3 bg-light d-flex justify-content-between align-items-center"
-                  >
-                    <div class="min-w-0 me-2">
-                      <strong class="d-block text-dark text-truncate fs-8">{{ item.name }}</strong>
-                      <small class="text-muted">{{ (item.price * item.quantity).toLocaleString('vi-VN') }}đ</small>
-                    </div>
-                    <div class="d-flex align-items-center gap-1 flex-shrink-0">
-                      <button
-                        type="button"
-                        @click="updateQty(idx, -1)"
-                        class="btn btn-sm btn-outline-secondary rounded-circle p-0 d-flex align-items-center justify-content-center"
-                        style="width: 24px; height: 24px;"
-                      >
-                        -
-                      </button>
-                      <span class="fw-bold px-1 fs-7">{{ item.quantity }}</span>
-                      <button
-                        type="button"
-                        @click="updateQty(idx, 1)"
-                        class="btn btn-sm btn-outline-secondary rounded-circle p-0 d-flex align-items-center justify-content-center"
-                        style="width: 24px; height: 24px;"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                </VueDraggable>
-
-                <!-- ═══ BỘ NHÃN GHI CHÚ MÓN NHANH (QUICK MODIFIERS) ═══ -->
-                <div class="p-2 bg-white rounded-3 border mb-2">
-                  <div class="d-flex justify-content-between align-items-center mb-1">
-                    <small class="text-dark fw-bold fs-9">
-                      <i class="fa-solid fa-tags text-warning me-1"></i>Nhãn Ghi Chú Nhanh Bếp / Bar:
-                    </small>
-                    <button v-if="orderNotes" @click="orderNotes = ''" class="btn btn-link text-muted p-0 fs-10 text-decoration-none">Xóa ghi chú</button>
-                  </div>
-                  <div class="d-flex flex-wrap gap-1 mb-1.5">
-                    <button
-                      v-for="tag in quickModifierTags"
-                      :key="tag"
-                      type="button"
-                      @click="appendModifierTag(tag)"
-                      class="btn btn-xs rounded-pill px-2 py-0.5 fs-10 btn-light border hover-tag"
-                    >
-                      {{ tag }}
-                    </button>
-                  </div>
-                  <input
-                    v-model="orderNotes"
-                    type="text"
-                    class="form-control form-control-sm fs-8 rounded-2"
-                    placeholder="Ghi chú chi tiết cho Bếp / Bar..."
-                  />
-                </div>
-
-                <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                  <span class="small text-muted">Tổng tiền tạm tính:</span>
-                  <strong class="text-danger fs-5">{{ basketTotal.toLocaleString('vi-VN') }}đ</strong>
-                </div>
+                  {{ opt.label }}
+                </button>
               </div>
             </div>
-          </div>
-        </div>
-        <div class="modal-footer border-0 pt-2">
-          <button @click="$emit('close')" class="btn btn-light rounded-pill px-4">Hủy</button>
-          <button
-            @click="handleSubmit"
-            :disabled="basket.length === 0"
-            class="btn btn-danger rounded-pill px-5 fw-bold shadow-sm"
-          >
-            <i class="fa-solid fa-paper-plane me-1.5"></i> Gửi Bếp ({{ basket.length }} món)
-          </button>
+
+            <div class="od-grid">
+              <button
+                v-for="dish in filteredDishes"
+                :key="dish._id"
+                type="button"
+                class="od-dish"
+                :class="{ has: qtyOf(dish._id) > 0, off: dish.availability === false }"
+                :disabled="dish.availability === false"
+                :aria-label="`Thêm ${dish.name}, ${money(dish.price)}`"
+                @click="addDishToOrder(dish)"
+              >
+                <span class="od-dish-name">{{ dish.name }}</span>
+                <span class="od-dish-foot">
+                  <span class="od-dish-price">{{ money(dish.price) }}</span>
+                  <span class="od-dish-station">{{ dish.station === 'BAR' ? 'Quầy nước' : 'Bếp' }}</span>
+                </span>
+                <span v-if="qtyOf(dish._id) > 0" class="od-dish-qty" aria-hidden="true">{{ qtyOf(dish._id) }}</span>
+                <span v-if="dish.availability === false" class="od-dish-out">Hết</span>
+              </button>
+              <p v-if="!filteredDishes.length" class="od-empty">
+                {{ dishList.length ? 'Không có món nào khớp.' : 'Đang tải thực đơn…' }}
+              </p>
+            </div>
+          </section>
+
+          <!-- Phiếu gọi món -->
+          <section class="od-slip" aria-label="Phiếu gửi bếp">
+            <h3 class="od-slip-title">Phiếu gửi bếp</h3>
+
+            <p v-if="!basket.length" class="od-slip-empty">Bấm vào món bên trái để thêm vào phiếu.</p>
+            <ul v-else class="od-lines">
+              <li v-for="(item, idx) in basket" :key="item.dishId" class="od-line">
+                <div class="od-line-info">
+                  <span class="od-line-name">{{ item.name }}</span>
+                  <span class="od-line-amt">{{ money(item.price * item.quantity) }}</span>
+                </div>
+                <div class="qty" role="group" :aria-label="`Số lượng ${item.name}`">
+                  <button type="button" class="qty-btn" :aria-label="item.quantity === 1 ? `Bỏ ${item.name}` : `Bớt 1 ${item.name}`" @click="updateQty(idx, -1)">
+                    <i class="fa-solid" :class="item.quantity === 1 ? 'fa-trash-can' : 'fa-minus'" aria-hidden="true"></i>
+                  </button>
+                  <span class="qty-val" aria-live="polite">{{ item.quantity }}</span>
+                  <button type="button" class="qty-btn" :aria-label="`Thêm 1 ${item.name}`" @click="updateQty(idx, 1)">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </li>
+            </ul>
+
+            <div class="od-notes">
+              <label class="field-label" for="od-notes">Dặn bếp</label>
+              <div class="od-tags">
+                <button
+                  v-for="tag in quickModifierTags"
+                  :key="tag"
+                  type="button"
+                  class="od-tag"
+                  :class="{ on: hasTag(tag) }"
+                  :aria-pressed="hasTag(tag)"
+                  @click="toggleModifierTag(tag)"
+                >
+                  {{ tag }}
+                </button>
+              </div>
+              <input
+                id="od-notes"
+                v-model="orderNotes"
+                type="text"
+                class="form-control"
+                placeholder="Ghi thêm cho bếp, ví dụ: ra món chính sau 15 phút"
+              />
+            </div>
+
+            <div class="od-total">
+              <span>{{ itemCount }} món</span>
+              <strong>{{ money(basketTotal) }}</strong>
+            </div>
+
+            <div class="od-actions">
+              <button type="button" class="btn btn-outline-dark" @click="$emit('close')">Đóng</button>
+              <button
+                type="button"
+                class="btn btn-danger btn-lg"
+                :disabled="!basket.length || sending"
+                @click="handleSubmit"
+              >
+                <span v-if="sending" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                Gửi bếp
+              </button>
+            </div>
+          </section>
         </div>
       </div>
     </div>
@@ -188,8 +138,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from "vue";
-import { VueDraggable } from "vue-draggable-plus";
+import { ref, computed, watch, onMounted } from "vue";
 
 const props = defineProps({
   session: {
@@ -209,26 +158,30 @@ const activeStationFilter = ref("ALL"); // ALL | KITCHEN | BAR
 const dishList = ref([...props.dishes]);
 const basket = ref([]);
 const orderNotes = ref("");
+const sending = ref(false);
+const searchRef = ref(null);
 
-const quickModifierTags = [
-  "+ Ít cay",
-  "+ Không ớt",
-  "+ Không hành",
-  "+ Ít đá",
-  "+ Không đường",
-  "+ Ăn liền",
-  "+ Mang ra sau",
-  "+ Nước sôi thêm",
-  "+ Đậm đà",
+const stationOptions = [
+  { id: "ALL", label: "Tất cả" },
+  { id: "KITCHEN", label: "Món bếp" },
+  { id: "BAR", label: "Đồ uống" },
 ];
 
-const appendModifierTag = (tag) => {
-  const cleanTag = tag.replace(/^\+\s*/, "");
-  if (!orderNotes.value) {
-    orderNotes.value = cleanTag;
-  } else if (!orderNotes.value.includes(cleanTag)) {
-    orderNotes.value = orderNotes.value.trim() + ", " + cleanTag;
-  }
+const quickModifierTags = ["Ít cay", "Không ớt", "Không hành", "Ít đá", "Không đường", "Ra liền", "Ra sau", "Thêm nước lẩu", "Đậm đà"];
+
+const money = (n) => `${Number(n || 0).toLocaleString("vi-VN")}đ`;
+
+const noteParts = () =>
+  orderNotes.value
+    .split(",")
+    .map((x) => x.trim())
+    .filter(Boolean);
+
+const hasTag = (tag) => noteParts().includes(tag);
+
+const toggleModifierTag = (tag) => {
+  const parts = noteParts();
+  orderNotes.value = parts.includes(tag) ? parts.filter((x) => x !== tag).join(", ") : [...parts, tag].join(", ");
 };
 
 const tableNumbers = computed(() => {
@@ -237,7 +190,7 @@ const tableNumbers = computed(() => {
     tables
       .filter(Boolean)
       .map((t) => t.tableNumber || t)
-      .join(" + ") || "—"
+      .join(" + ") || "?"
   );
 });
 
@@ -248,31 +201,27 @@ watch(
   },
 );
 
+const normalize = (s) =>
+  String(s || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\u0111/g, "d");
+
 const filteredDishes = computed(() => {
+  const q = normalize(searchQuery.value.trim());
   return dishList.value.filter((d) => {
-    const matchSearch = !searchQuery.value || d.name.toLowerCase().includes(searchQuery.value.toLowerCase());
+    const matchSearch = !q || normalize(d.name).includes(q);
     const matchStation = activeStationFilter.value === "ALL" || (d.station || "KITCHEN") === activeStationFilter.value;
     return matchSearch && matchStation;
   });
 });
 
-const basketTotal = computed(() => {
-  return basket.value.reduce((sum, item) => sum + item.price * item.quantity, 0);
-});
+const qtyOf = (dishId) => basket.value.find((b) => b.dishId === dishId)?.quantity || 0;
 
-const cloneDishToOrder = (dish) => {
-  const existing = basket.value.find((b) => b.dishId === dish._id);
-  if (existing) {
-    existing.quantity += 1;
-    return null;
-  }
-  return {
-    dishId: dish._id,
-    name: dish.name,
-    price: dish.price,
-    quantity: 1,
-  };
-};
+const itemCount = computed(() => basket.value.reduce((n, i) => n + i.quantity, 0));
+
+const basketTotal = computed(() => basket.value.reduce((sum, item) => sum + item.price * item.quantity, 0));
 
 const addDishToOrder = (dish) => {
   const existing = basket.value.find((b) => b.dishId === dish._id);
@@ -297,45 +246,272 @@ const updateQty = (idx, delta) => {
   }
 };
 
-const handleSubmit = () => {
-  if (basket.value.length > 0) {
-    emit("submit", {
+const handleSubmit = async () => {
+  if (!basket.value.length || sending.value) return;
+  sending.value = true;
+  try {
+    await emit("submit", {
       items: basket.value,
       notes: orderNotes.value.trim() || "Nhân viên gọi món tại bàn qua POS",
     });
+  } finally {
+    // Hộp thoại sẽ đóng khi gửi thành công; nếu lỗi thì cho bấm lại
+    setTimeout(() => (sending.value = false), 800);
   }
 };
+
+onMounted(() => {
+  if (window.matchMedia("(pointer: fine)").matches) searchRef.value?.focus();
+});
 </script>
 
 <style scoped>
-.pos-dish-scroll {
+.pos-backdrop { background: rgba(16, 24, 42, 0.55); }
+.od {
+  border: 0;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--vo-so);
+}
+.od-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.1rem 1.5rem;
+  border-bottom: 2px solid var(--cham);
+}
+.od-title {
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--cham);
+  margin: 0;
+}
+.od-sub { margin: 0.35rem 0 0; color: var(--muted); }
+
+.od-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  min-height: 0;
+  overflow: hidden;
+  flex: 1;
+}
+
+/* Chọn món */
+.od-menu {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 1rem 1.25rem;
+  background: var(--suong);
+}
+.od-tools { display: grid; gap: 0.65rem; margin-bottom: 0.85rem; }
+.od-search { position: relative; }
+.od-search i {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+.od-search .form-control { padding-left: 2.4rem; min-height: 44px; }
+
+.od-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.5rem;
+  overflow-y: auto;
+  max-height: 58vh;
+  padding: 2px;
+  align-content: start;
+}
+.od-dish {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 84px;
+  padding: 0.6rem 0.7rem;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--vo-so);
+  color: var(--cham);
+}
+.od-dish:hover:not(:disabled) { border-color: var(--cua); }
+.od-dish:active:not(:disabled) { transform: scale(0.98); }
+.od-dish:focus-visible { outline: 3px solid var(--cua); outline-offset: 1px; }
+.od-dish.has {
+  border-color: var(--cua);
+  box-shadow: inset 4px 0 0 var(--cua);
+}
+.od-dish.off { opacity: 0.5; cursor: not-allowed; }
+.od-dish-name {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  padding-right: 1.5rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.od-dish-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.od-dish-price {
+  font-weight: 700;
+  color: var(--cua);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.875rem;
+}
+.od-dish-station { font-size: 0.75rem; color: var(--muted); }
+.od-dish-qty {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--cua);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.od-dish-out {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--cua-dark);
+}
+.od-empty { grid-column: 1 / -1; color: var(--muted); padding: 2rem 0; text-align: center; margin: 0; }
+
+/* Phiếu gửi bếp */
+.od-slip {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 1rem 1.25rem 1.25rem;
+  border-left: 1px solid var(--line);
   overflow-y: auto;
 }
-.basket-dropzone {
-  border-style: dashed;
+.od-slip-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--cham);
+  margin: 0 0 0.5rem;
 }
-.btn-xs {
-  font-size: 0.72rem;
+.od-slip-empty {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  padding: 1.5rem 0;
+  margin: 0;
+  border-bottom: 1px dashed var(--line);
 }
-.fs-10 {
-  font-size: 0.68rem;
+.od-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 34vh;
+  overflow-y: auto;
+  border-bottom: 1px dashed var(--line);
 }
-.hover-card:hover {
-  border-color: #fca5a5 !important;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+.od-line {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--line);
 }
-.hover-tag:hover {
-  background-color: #fef2f2 !important;
-  color: #dc2626 !important;
-  border-color: #fca5a5 !important;
+.od-line:first-child { border-top: 0; }
+.od-line-info { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.od-line-name {
+  font-weight: 600;
+  color: var(--cham);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.transition-all {
-  transition: all 0.2s ease;
+.od-line-amt { font-size: 0.875rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.qty {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--cham);
+  border-radius: 999px;
+  flex-shrink: 0;
 }
-.btn-white {
-  background: #ffffff;
+.qty-btn {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cham);
 }
-.shadow-2xs {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+.qty-btn:hover { background: var(--suong); }
+.qty-btn:focus-visible { outline: 2px solid var(--cua); outline-offset: 1px; }
+.qty-val {
+  min-width: 1.6rem;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--cham);
+}
+
+.od-notes { padding: 0.85rem 0; }
+.od-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.5rem; }
+.od-tag {
+  min-height: 34px;
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--vo-so);
+  color: var(--cham);
+  font-size: 0.8125rem;
+}
+.od-tag:hover { border-color: var(--cham); }
+.od-tag.on { background: var(--cham); border-color: var(--cham); color: #fff; }
+.od-tag:focus-visible { outline: 2px solid var(--cua); outline-offset: 1px; }
+
+.od-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--cham);
+}
+.od-total span { color: var(--muted); }
+.od-total strong { font-size: 1.5rem; color: var(--cua); font-variant-numeric: tabular-nums; }
+.od-actions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+.od-actions .btn { min-height: 48px; font-weight: 700; }
+
+@media (max-width: 991.98px) {
+  .od-body { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
+  .od-grid { max-height: 44vh; }
+  .od-slip { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
+}
+@media (max-width: 575.98px) {
+  .od-head { padding: 1rem; }
+  .od-menu, .od-slip { padding-left: 1rem; padding-right: 1rem; }
+  .od-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .od-dish:active:not(:disabled) { transform: none; }
 }
 </style>

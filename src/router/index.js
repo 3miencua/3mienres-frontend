@@ -16,6 +16,8 @@ import LoginView from "../views/customer/LoginView.vue";
 import RegisterView from "../views/customer/RegisterView.vue";
 import GuestOrderView from "../views/customer/GuestOrderView.vue";
 import ProfileView from "../views/customer/ProfileView.vue";
+import PaymentView from "../views/customer/PaymentView.vue";
+import PaymentResultView from "../views/customer/PaymentResultView.vue";
 import NotFoundView from "../views/NotFoundView.vue";
 
 // Admin / POS Views
@@ -46,6 +48,8 @@ const routes = [
       { path: "mon-an/:slug", name: "dish-detail", component: DishDetailView, alias: ["mon an/:slug", "mon-an/:slug(.*)"] },
       { path: "dat-ban", name: "reservation", component: ReservationView },
       { path: "tra-cuu", name: "track-order", component: TrackReservationView },
+      { path: "thanh-toan/coc/:code", name: "deposit-payment", component: PaymentView },
+      { path: "thanh-toan/ket-qua", name: "payment-result", component: PaymentResultView },
       { path: "hang-thanh-vien", name: "loyalty", component: RankLoyaltyView },
       { path: "thuc-don-tai-ban", name: "guest-order", component: GuestOrderView },
       {

@@ -1,169 +1,167 @@
 <template>
-  <nav class="navbar navbar-expand-xl glass-nav sticky-top py-2">
-    <div class="container-fluid container-xl">
-      <!-- Logo Brand (Fixed geometry to prevent layout shift) -->
-      <router-link to="/" class="navbar-brand d-flex align-items-center gap-2 me-3" style="min-width: 200px;">
-        <img src="/logo-3mien-cua.svg" alt="3 Miền Cua Logo" style="width: 40px; height: 40px;" class="rounded-3 shadow-sm flex-shrink-0" />
-        <div class="leading-none overflow-hidden">
-          <span class="fw-bold fs-5 brand-font text-danger d-block text-nowrap">3 MIỀN CUA</span>
-          <small class="text-muted fs-8 d-block text-nowrap text-truncate fw-normal" style="font-size: 0.7rem; max-width: 160px;">
-            {{ langStore.isEnglish ? 'Specialty Cuisine' : 'Ẩm thực đặc sản 3 miền' }}
-          </small>
-        </div>
-      </router-link>
+  <div class="promo" role="note">
+    {{ langStore.isEnglish ? 'Book a table and pre-order: your dishes are served the moment you sit down.' : 'Đặt bàn kèm món trước: vừa ngồi xuống là món lên bàn.' }}
+    <router-link to="/dat-ban" class="promo-link">{{ langStore.isEnglish ? 'Book now' : 'Đặt bàn ngay' }}</router-link>
+  </div>
+  <header class="site-header sticky-top">
+    <nav class="navbar navbar-expand-xl site-nav">
+      <div class="container-fluid container-xl">
+        <router-link to="/" class="navbar-brand brand me-2 me-xl-4">
+          <img src="/logo-3mien-cua.svg" alt="" width="44" height="44" class="flex-shrink-0" />
+          <span class="brand-text">
+            <span class="brand-name">3 Miền Cua</span>
+            <span class="brand-sub">{{ langStore.isEnglish ? 'North, Central, South' : 'Bắc, Trung, Nam' }}</span>
+          </span>
+        </router-link>
 
-      <!-- Mobile Right Controls (Search + Lang + Toggler) -->
-      <div class="d-flex align-items-center gap-2 d-xl-none ms-auto me-2">
-        <button
-          @click="openSearchModal"
-          class="btn btn-light rounded-circle shadow-xs border d-flex align-items-center justify-content-center"
-          style="width: 36px; height: 36px;"
-          title="Tìm kiếm món ăn"
-        >
-          <i class="fa-solid fa-magnifying-glass text-secondary font-xs"></i>
-        </button>
-
-        <button
-          @click="langStore.toggleLang()"
-          class="btn btn-outline-danger btn-sm rounded-pill px-2.5 py-1 fs-8 fw-bold"
-        >
-          <i class="fa-solid fa-globe me-1"></i>{{ langStore.currentLang }}
-        </button>
-      </div>
-
-      <button
-        class="navbar-toggler border-0"
-        type="button"
-        data-bs-toggle="collapse"
-        data-bs-target="#navbarMain"
-        aria-controls="navbarMain"
-        aria-expanded="false"
-        aria-label="Toggle navigation"
-      >
-        <span class="navbar-toggler-icon"></span>
-      </button>
-
-      <div class="collapse navbar-collapse" id="navbarMain">
-        <!-- Main Navigation Links -->
-        <ul class="navbar-nav mx-auto mb-2 mb-xl-0 gap-xl-1 align-items-center fw-semibold fs-7">
-          <li class="nav-item">
-            <router-link to="/" class="nav-link px-2.5 text-nowrap" active-class="active text-danger fw-bold">
-              {{ langStore.isEnglish ? 'Home' : 'Trang Chủ' }}
-            </router-link>
-          </li>
-          <li class="nav-item">
-            <router-link to="/thuc-don" class="nav-link px-2.5 text-nowrap" active-class="active text-danger fw-bold">
-              {{ langStore.isEnglish ? 'Menu' : 'Thực Đơn 3 Miền' }}
-            </router-link>
-          </li>
-          <li class="nav-item">
-            <router-link to="/dat-ban" class="nav-link px-2.5 text-nowrap" active-class="active text-danger fw-bold">
-              <i class="fa-solid fa-calendar-check me-1 text-danger"></i>
-              {{ langStore.isEnglish ? 'Book Table' : 'Đặt Bàn Online' }}
-            </router-link>
-          </li>
-          <li class="nav-item">
-            <router-link to="/tra-cuu" class="nav-link px-2.5 text-nowrap" active-class="active text-danger fw-bold">
-              {{ langStore.isEnglish ? 'Track Order' : 'Tra Cứu Đơn' }}
-            </router-link>
-          </li>
-          <li class="nav-item">
-            <router-link to="/hang-thanh-vien" class="nav-link px-2.5 text-nowrap" active-class="active text-danger fw-bold">
-              <i class="fa-solid fa-crown me-1 text-warning"></i>
-              {{ langStore.isEnglish ? 'Loyalty Rank' : 'Hạng Thành Viên' }}
-            </router-link>
-          </li>
-          <li v-if="authStore.isAuthenticated" class="nav-item d-xl-none">
-            <router-link to="/ho-so" class="nav-link px-2.5 text-nowrap" active-class="active text-danger fw-bold">
-              <i class="fa-solid fa-user-gear me-1 text-danger"></i>
-              {{ langStore.isEnglish ? 'My Profile' : 'Hồ Sơ Của Tôi' }}
-            </router-link>
-          </li>
-        </ul>
-
-        <!-- Right Side Action Buttons -->
-        <div class="d-flex align-items-center gap-2 ms-xl-2 mt-2 mt-xl-0 flex-shrink-0 justify-content-end">
-          <!-- Desktop Search Icon Button -->
+        <!-- Mobile: tìm kiếm + ngôn ngữ -->
+        <div class="d-flex align-items-center gap-2 d-xl-none ms-auto me-2">
           <button
             @click="openSearchModal"
-            class="btn btn-light rounded-circle shadow-2xs border d-none d-xl-flex align-items-center justify-content-center search-trigger-btn transition-all"
-            style="width: 38px; height: 38px;"
-            :title="langStore.isEnglish ? 'Search dishes (Ctrl+K)' : 'Tìm kiếm món ăn (Ctrl+K)'"
+            class="icon-btn"
+            type="button"
+            :aria-label="langStore.isEnglish ? 'Search dishes' : 'Tìm món'"
           >
-            <i class="fa-solid fa-magnifying-glass text-secondary"></i>
+            <i class="fa-solid fa-magnifying-glass"></i>
           </button>
-
-          <!-- Nút Đổi Ngôn Ngữ Desktop -->
           <button
             @click="langStore.toggleLang()"
-            class="btn btn-outline-danger btn-sm rounded-pill px-3 py-1.5 fs-7 d-none d-xl-flex align-items-center gap-1.5 text-nowrap fw-bold shadow-sm"
-            title="Đổi ngôn ngữ Tiếng Việt / Tiếng Anh"
+            type="button"
+            class="lang-btn"
+            :aria-label="langStore.isEnglish ? 'Switch to Vietnamese' : 'Chuyển sang tiếng Anh'"
           >
-            <i class="fa-solid fa-globe"></i>
-            <span>{{ langStore.currentLang }}</span>
+            {{ langStore.isEnglish ? 'VI' : 'EN' }}
           </button>
+        </div>
 
-          <!-- Nếu đã đăng nhập -->
-          <div v-if="authStore.isAuthenticated" class="dropdown">
+        <button
+          class="navbar-toggler border-0 shadow-none px-1"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarMain"
+          aria-controls="navbarMain"
+          aria-expanded="false"
+          :aria-label="langStore.isEnglish ? 'Open menu' : 'Mở menu'"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarMain">
+          <ul class="navbar-nav me-auto mb-2 mb-xl-0 gap-xl-1">
+            <li class="nav-item">
+              <router-link to="/" class="nav-link" exact-active-class="active">
+                {{ langStore.isEnglish ? 'Home' : 'Trang chủ' }}
+              </router-link>
+            </li>
+            <li class="nav-item">
+              <router-link to="/thuc-don" class="nav-link" active-class="active">
+                {{ langStore.isEnglish ? 'Menu' : 'Thực đơn' }}
+              </router-link>
+            </li>
+            <li class="nav-item">
+              <router-link to="/dat-ban" class="nav-link" active-class="active">
+                {{ langStore.isEnglish ? 'Reservations' : 'Đặt bàn' }}
+              </router-link>
+            </li>
+            <li class="nav-item">
+              <router-link to="/tra-cuu" class="nav-link" active-class="active">
+                {{ langStore.isEnglish ? 'Find my booking' : 'Tra cứu đơn' }}
+              </router-link>
+            </li>
+            <li class="nav-item">
+              <router-link to="/hang-thanh-vien" class="nav-link" active-class="active">
+                {{ langStore.isEnglish ? 'Membership' : 'Hội viên' }}
+              </router-link>
+            </li>
+            <li v-if="authStore.isAuthenticated" class="nav-item d-xl-none">
+              <router-link to="/ho-so" class="nav-link" active-class="active">
+                {{ langStore.isEnglish ? 'My profile' : 'Hồ sơ của tôi' }}
+              </router-link>
+            </li>
+          </ul>
+
+          <div class="d-flex align-items-center gap-2 mt-2 mt-xl-0 flex-shrink-0">
             <button
-              class="btn btn-outline-secondary dropdown-toggle rounded-pill px-3 py-1.5 fs-7 d-flex align-items-center gap-2 text-nowrap"
+              @click="openSearchModal"
               type="button"
-              data-bs-toggle="dropdown"
+              class="search-trigger d-none d-xl-flex"
+              :aria-label="langStore.isEnglish ? 'Search dishes (Ctrl+K)' : 'Tìm món (Ctrl+K)'"
             >
-              <i class="fa-solid fa-circle-user fs-6 text-danger"></i>
-              <span class="fw-semibold">{{ authStore.user?.name }}</span>
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <span>{{ langStore.isEnglish ? 'Search dishes' : 'Tìm món' }}</span>
+              <kbd>Ctrl K</kbd>
             </button>
-            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2 mt-2" style="min-width: 220px;">
-              <li v-if="authStore.isStaff">
-                <router-link :to="authStore.user?.role === 'staff' ? '/admin/pos' : '/admin'" class="dropdown-item rounded-3 py-2 fw-medium text-danger">
-                  <i class="fa-solid fa-cash-register me-2" v-if="authStore.user?.role === 'staff'"></i>
-                  <i class="fa-solid fa-chart-line me-2" v-else></i>
-                  {{ authStore.user?.role === 'staff' ? 'Màn Hình POS Bán Hàng' : (langStore.isEnglish ? 'Admin Dashboard' : 'Trang Quản Trị Nhà Hàng') }}
-                </router-link>
-              </li>
-              <li>
-                <router-link to="/ho-so?tab=info" class="dropdown-item rounded-3 py-2 fw-medium">
-                  <i class="fa-solid fa-user-gear me-2 text-primary"></i> {{ langStore.isEnglish ? 'My Profile' : 'Hồ Sơ & Thông Tin' }}
-                </router-link>
-              </li>
-              <li>
-                <router-link to="/ho-so?tab=invoices" class="dropdown-item rounded-3 py-2 fw-medium">
-                  <i class="fa-solid fa-file-invoice-dollar me-2 text-success"></i> {{ langStore.isEnglish ? 'Invoice History' : 'Lịch Sử Hóa Đơn' }}
-                </router-link>
-              </li>
-              <li>
-                <router-link to="/ho-so?tab=favorites" class="dropdown-item rounded-3 py-2 fw-medium">
-                  <i class="fa-solid fa-heart me-2 text-danger"></i> {{ langStore.isEnglish ? 'Favorite Dishes' : 'Món Ăn Yêu Thích' }}
-                </router-link>
-              </li>
-              <li>
-                <router-link to="/hang-thanh-vien" class="dropdown-item rounded-3 py-2 fw-medium">
-                  <i class="fa-solid fa-gem me-2 text-warning"></i> {{ langStore.isEnglish ? 'Points:' : 'Điểm Tích Lũy:' }} {{ (authStore.user?.totalSpent || 0).toLocaleString('vi-VN') }}đ
-                </router-link>
-              </li>
-              <li><hr class="dropdown-divider" /></li>
-              <li>
-                <button @click="handleLogout" class="dropdown-item rounded-3 py-2 fw-medium text-muted">
-                  <i class="fa-solid fa-arrow-right-from-bracket me-2"></i> {{ langStore.isEnglish ? 'Logout' : 'Đăng Xuất' }}
-                </button>
-              </li>
-            </ul>
-          </div>
 
-          <!-- Nếu chưa đăng nhập -->
-          <template v-else>
-            <router-link to="/login" class="btn btn-link text-decoration-none text-dark fw-semibold px-2.5 text-nowrap fs-7">
-              {{ langStore.isEnglish ? 'Login' : 'Đăng Nhập' }}
+            <button
+              @click="langStore.toggleLang()"
+              type="button"
+              class="lang-btn d-none d-xl-inline-flex"
+              :aria-label="langStore.isEnglish ? 'Switch to Vietnamese' : 'Chuyển sang tiếng Anh'"
+            >
+              {{ langStore.isEnglish ? 'VI' : 'EN' }}
+            </button>
+
+            <div v-if="authStore.isAuthenticated" class="dropdown">
+              <button
+                class="account-btn dropdown-toggle"
+                type="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                <span class="avatar">{{ (authStore.user?.name || 'K').charAt(0).toUpperCase() }}</span>
+                <span class="text-truncate" style="max-width: 140px;">{{ authStore.user?.name }}</span>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end p-2 mt-2" style="min-width: 240px;">
+                <template v-if="authStore.isStaff">
+                  <li>
+                    <router-link :to="authStore.user?.role === 'staff' ? '/admin/pos' : '/admin'" class="dropdown-item rounded-2 py-2 fw-semibold text-danger">
+                      {{ authStore.user?.role === 'staff' ? (langStore.isEnglish ? 'Open POS' : 'Mở màn hình POS') : (langStore.isEnglish ? 'Restaurant admin' : 'Trang quản trị') }}
+                    </router-link>
+                  </li>
+                  <li><hr class="dropdown-divider" /></li>
+                </template>
+                <li>
+                  <router-link to="/ho-so?tab=info" class="dropdown-item rounded-2 py-2">
+                    {{ langStore.isEnglish ? 'Profile' : 'Hồ sơ' }}
+                  </router-link>
+                </li>
+                <li>
+                  <router-link to="/ho-so?tab=invoices" class="dropdown-item rounded-2 py-2">
+                    {{ langStore.isEnglish ? 'Past bills' : 'Lịch sử hóa đơn' }}
+                  </router-link>
+                </li>
+                <li>
+                  <router-link to="/ho-so?tab=favorites" class="dropdown-item rounded-2 py-2">
+                    {{ langStore.isEnglish ? 'Saved dishes' : 'Món yêu thích' }}
+                  </router-link>
+                </li>
+                <li>
+                  <router-link to="/hang-thanh-vien" class="dropdown-item rounded-2 py-2 d-flex justify-content-between gap-3">
+                    <span>{{ langStore.isEnglish ? 'Total spent' : 'Đã chi tiêu' }}</span>
+                    <span class="fw-semibold">{{ (authStore.user?.totalSpent || 0).toLocaleString('vi-VN') }}đ</span>
+                  </router-link>
+                </li>
+                <li><hr class="dropdown-divider" /></li>
+                <li>
+                  <button @click="handleLogout" type="button" class="dropdown-item rounded-2 py-2 text-muted">
+                    {{ langStore.isEnglish ? 'Sign out' : 'Đăng xuất' }}
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <router-link v-else to="/login" class="btn btn-link text-decoration-none fw-semibold px-2 text-dark">
+              {{ langStore.isEnglish ? 'Sign in' : 'Đăng nhập' }}
             </router-link>
-          </template>
 
-          <router-link to="/dat-ban" class="btn btn-primary-crab px-3.5 py-2 text-nowrap fs-7 fw-bold shadow-sm">
-            {{ langStore.isEnglish ? 'Book Now' : 'Đặt Bàn Ngay' }}
-          </router-link>
+            <router-link to="/dat-ban" class="btn btn-danger px-3">
+              {{ langStore.isEnglish ? 'Book a table' : 'Đặt bàn' }}
+            </router-link>
+          </div>
         </div>
       </div>
-    </div>
-  </nav>
+    </nav>
+  </header>
 
   <!-- MODERN SEARCH MODAL / COMMAND PALETTE -->
   <Teleport to="body">
@@ -231,7 +229,7 @@
             <!-- List Results -->
             <div v-else-if="filteredResults.length > 0" class="d-flex flex-column gap-2">
               <div class="d-flex justify-content-between align-items-center mb-1 px-1">
-                <span class="text-muted fs-8 fw-bold text-uppercase">
+                <span class="text-muted fs-8 fw-semibold">
                   {{ langStore.isEnglish ? 'Matching Dishes' : 'Món ăn phù hợp' }} ({{ filteredResults.length }})
                 </span>
                 <button
@@ -239,7 +237,7 @@
                   class="btn btn-link text-danger fs-8 fw-bold text-decoration-none p-0"
                   @click="handleSearchSubmit"
                 >
-                  {{ langStore.isEnglish ? 'View all in Menu →' : 'Xem trong Thực Đơn →' }}
+                  {{ langStore.isEnglish ? 'Show all in menu' : 'Xem tất cả trong thực đơn' }}
                 </button>
               </div>
 
@@ -255,7 +253,7 @@
                     :alt="dish.name"
                     class="rounded-3 object-fit-cover flex-shrink-0"
                     style="width: 52px; height: 52px;"
-                    @error="(e) => e.target.src = '/images/default-dish.jpg'"
+                    @error="(e) => e.target.src = '/placeholders/dish.svg'"
                   />
                   <div class="overflow-hidden">
                     <h6 class="fw-bold text-dark mb-0.5 fs-7 text-truncate">{{ dish.name }}</h6>
@@ -274,7 +272,7 @@
                   class="btn btn-outline-danger btn-sm rounded-pill px-3 py-1 fs-8 fw-semibold flex-shrink-0"
                   @click.stop="goToDish(dish)"
                 >
-                  {{ langStore.isEnglish ? 'Details' : 'Chi tiết' }} <i class="fa-solid fa-arrow-right ms-1"></i>
+                  {{ langStore.isEnglish ? 'Details' : 'Chi tiết' }}
                 </button>
               </div>
             </div>
@@ -317,7 +315,7 @@
               class="btn btn-link text-danger fs-8 fw-bold text-decoration-none p-0"
               @click="goToMenuAll"
             >
-              {{ langStore.isEnglish ? 'All dishes' : 'Tất cả thực đơn' }} →
+              {{ langStore.isEnglish ? 'All dishes' : 'Tất cả thực đơn' }}
             </button>
           </div>
         </div>
@@ -332,6 +330,7 @@ import { useAuthStore } from "../stores/authStore";
 import { useLangStore } from "../stores/langStore";
 import { useMenuStore } from "../stores/menuStore";
 import { useRouter } from "vue-router";
+import { getImageUrl as resolveImage } from "../utils/imageHelper";
 
 const authStore = useAuthStore();
 const langStore = useLangStore();
@@ -368,11 +367,7 @@ const removeVietnameseTones = (str) => {
   return str.trim();
 };
 
-const getImageUrl = (image) => {
-  if (!image) return "/images/default-dish.jpg";
-  if (image.startsWith("http://") || image.startsWith("https://")) return image;
-  return image;
-};
+const getImageUrl = (image) => resolveImage(image, "thumb");
 
 const calculateRelevanceScore = (dish, query, cleanQuery) => {
   const name = (dish.name || "").toLowerCase();
@@ -512,19 +507,160 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+/* Dải khuyến mãi sơn son, mép dưới cắt răng cưa như mép giấy gói */
+.promo {
+  position: relative;
+  z-index: 1031;
+  background: var(--son);
+  color: #fff;
+  font-size: 0.8125rem;
+  text-align: center;
+  padding: 7px 12px;
+}
+.promo-link { color: var(--nghe); font-weight: 700; margin-left: 0.5rem; text-decoration: underline; text-underline-offset: 3px; }
+.promo-link:hover { color: #fff; }
+.promo::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 6px;
+  background: radial-gradient(circle at 6px -2px, var(--son) 6px, transparent 6.5px) 0 0 / 12px 6px repeat-x;
+}
+
+.site-header { z-index: 1030; }
+.site-nav {
+  background: rgba(251, 246, 236, 0.96);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  min-height: 76px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+}
+.brand-text { display: flex; flex-direction: column; line-height: 1; }
+.brand-name {
+  font-family: var(--fd);
+  font-weight: 800;
+  font-size: 1.45rem;
+  color: var(--muc);
+}
+.brand-sub {
+  font-size: 0.75rem;
+  color: var(--gom);
+  font-family: var(--fd);
+  font-style: italic;
+  margin-top: 3px;
+}
+@media (max-width: 575.98px) {
+  .brand-sub { display: none; }
+}
+
 .navbar-nav .nav-link {
-  white-space: nowrap !important;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--muc);
+  padding: 0.5rem 0.8rem;
+  position: relative;
+}
+.navbar-nav .nav-link:hover { color: var(--son); }
+.navbar-nav .nav-link.active { color: var(--son); }
+@media (min-width: 1200px) {
+  .navbar-nav .nav-link { height: 76px; display: flex; align-items: center; }
+  .navbar-nav .nav-link.active::after,
+  .navbar-nav .nav-link:hover::after {
+    content: "";
+    position: absolute;
+    left: 0.8rem;
+    right: 0.8rem;
+    bottom: 0;
+    height: 3px;
+    background: var(--son);
+  }
+}
+
+.search-trigger {
+  align-items: center;
+  gap: 0.5rem;
+  height: 42px;
+  padding: 0 0.4rem 0 1rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--mut);
+  font-size: 0.875rem;
+  min-width: 210px;
+  transition: border-color 0.15s ease;
+}
+.search-trigger:hover { border-color: var(--son); color: var(--muc); }
+.search-trigger kbd {
+  margin-left: auto;
+  background: var(--do);
+  color: var(--muc-2);
+  border: 0;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  padding: 0.2rem 0.55rem;
+  box-shadow: none;
+}
+
+.icon-btn, .lang-btn {
+  height: 42px;
+  min-width: 42px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muc);
+  font-weight: 700;
+  font-size: 0.8125rem;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  padding: 0 0.6rem;
 }
+.icon-btn:hover, .lang-btn:hover { background: var(--do); }
 
-.search-trigger-btn:hover {
-  background-color: #fee2e2 !important;
-  border-color: #fca5a5 !important;
+.account-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 42px;
+  padding: 0 0.8rem 0 0.3rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--muc);
+  font-weight: 600;
+  font-size: 0.875rem;
 }
-
-.search-trigger-btn:hover i {
-  color: #dc2626 !important;
+.account-btn:hover { border-color: var(--muc); }
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--nghe);
+  color: var(--muc);
+  font-family: var(--fd);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+.site-nav :deep(.btn-danger) {
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 1.25rem;
+  box-shadow: 0 4px 12px rgba(179, 38, 30, 0.25);
 }
 
 /* Modal Search Styles */
@@ -534,7 +670,7 @@ onUnmounted(() => {
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(15, 23, 42, 0.55);
+  background-color: rgba(43, 29, 20, 0.55);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   z-index: 9999;
@@ -553,14 +689,14 @@ onUnmounted(() => {
 }
 
 .hover-danger:hover {
-  background-color: #fee2e2 !important;
-  color: #dc2626 !important;
-  border-color: #fca5a5 !important;
+  background-color: var(--cua-soft) !important;
+  color: var(--cua) !important;
+  border-color: var(--cua) !important;
 }
 
 .search-dish-card:hover {
-  background-color: #f8fafc;
-  border-color: #fca5a5 !important;
+  background-color: var(--gao);
+  border-color: var(--son) !important;
 }
 
 .cursor-pointer {

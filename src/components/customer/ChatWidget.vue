@@ -151,7 +151,7 @@
                   <div v-for="d in msg.dishes" :key="d._id" class="col-12 col-sm-6">
                     <div class="dish-mini-card p-2 rounded-3 border bg-white shadow-sm d-flex flex-column justify-content-between h-100">
                       <div class="d-flex gap-2">
-                        <img :src="d.image || '/images/default-dish.jpg'" :alt="d.name" class="dish-mini-img rounded-2 object-fit-cover" @error="(e) => e.target.src = '/images/default-dish.jpg'" />
+                        <img :src="d.image || '/placeholders/dish.svg'" :alt="d.name" class="dish-mini-img rounded-2 object-fit-cover" @error="(e) => e.target.src = '/placeholders/dish.svg'" />
                         <div class="flex-grow-1 overflow-hidden">
                           <h6 class="font-xs fw-bold mb-0 text-truncate" :title="d.name">{{ d.name }}</h6>
                           <span class="badge bg-light text-dark font-xs mb-1">{{ d.region }}</span>

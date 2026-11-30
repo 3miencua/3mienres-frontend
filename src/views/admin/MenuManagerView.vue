@@ -86,7 +86,7 @@
                     :alt="dish.name"
                     class="rounded-3 shadow-2xs border object-fit-cover bg-light"
                     style="width: 50px; height: 50px;"
-                    onerror="this.src='/uploads/dishes/cua-rang-me-ca-mau.jpg'"
+                    onerror="this.src='/placeholders/dish.svg'"
                   />
                 </div>
               </td>

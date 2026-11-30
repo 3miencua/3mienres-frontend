@@ -1,239 +1,205 @@
 <template>
-  <div class="py-5 bg-light min-vh-100">
+  <div class="menu-page">
     <div class="container">
-      <!-- Title Header -->
-      <div class="text-center max-w-2xl mx-auto mb-5">
-        <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 rounded-pill fw-bold mb-2 fs-8 text-uppercase">
-          <i class="fa-solid fa-utensils me-1"></i> {{ langStore.t('home.badge') }}
-        </span>
-        <h1 class="display-5 fw-bold brand-font text-dark">
-          {{ langStore.t('menu.title') }}
-        </h1>
-        <p class="text-muted small">
-          {{ langStore.t('menu.subtitle') }}
+      <header class="menu-head">
+        <h1 class="sign menu-title">{{ isEn ? 'Menu' : 'Thực đơn' }}</h1>
+        <p class="menu-lede">
+          <template v-if="menuStore.dishes.length">
+            {{ isEn
+              ? `${menuStore.dishes.length} dishes from the North, Central and South. Everything is cooked to order.`
+              : `${menuStore.dishes.length} món của ba miền, món nào cũng nấu khi khách gọi.` }}
+          </template>
+          <template v-else>
+            {{ isEn ? 'Dishes from the North, Central and South, cooked to order.' : 'Món ba miền, nấu khi khách gọi.' }}
+          </template>
         </p>
-      </div>
+      </header>
 
-      <!-- DUAL FILTER TOOLBAR (3 MIỀN + CATEGORIES TỪ DB + SORT) -->
-      <div class="glass-card p-4 mb-4 rounded-5 shadow-sm bg-white border-0">
-        <!-- Row 1: Search & Sort & 3 Miền Region Filter -->
-        <div class="row g-3 align-items-center mb-3">
-          <!-- Search Input -->
-          <div class="col-lg-4 col-md-6">
-            <div class="position-relative">
-              <div class="input-group rounded-pill overflow-hidden border shadow-2xs bg-light">
-                <span class="input-group-text bg-light border-0 ps-3 pe-1 text-muted">
-                  <i class="fa-solid fa-magnifying-glass text-danger"></i>
-                </span>
-                <input
-                  v-model="searchQuery"
-                  @input="handleFilterChange"
-                  type="text"
-                  class="form-control border-0 bg-light py-2 ps-1 pe-2 shadow-none font-sm"
-                  :placeholder="langStore.isEnglish ? 'Search dish name, ingredients...' : 'Tìm kiếm tên món ăn, đặc sản...'"
-                />
-                <button
-                  v-if="searchQuery"
-                  type="button"
-                  class="btn btn-link text-muted p-0 pe-3 text-decoration-none font-xs d-flex align-items-center"
-                  @click="clearSearch"
-                  title="Xóa tìm kiếm"
-                >
-                  <i class="fa-solid fa-circle-xmark fs-6"></i>
+      <div class="menu-layout">
+        <!-- Bộ lọc -->
+        <aside class="menu-filters" :aria-label="isEn ? 'Filter dishes' : 'Lọc món'">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input
+              v-model="searchQuery"
+              @input="handleFilterChange"
+              type="search"
+              class="form-control"
+              :aria-label="isEn ? 'Search dishes' : 'Tìm món'"
+              :placeholder="isEn ? 'Search a dish or ingredient' : 'Tìm tên món, nguyên liệu'"
+            />
+            <button
+              v-if="searchQuery"
+              type="button"
+              class="search-clear"
+              @click="clearSearch"
+              :aria-label="isEn ? 'Clear search' : 'Xóa tìm kiếm'"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <h2 class="filter-heading">{{ isEn ? 'Region' : 'Miền' }}</h2>
+          <div class="region-filter" role="radiogroup" :aria-label="isEn ? 'Region' : 'Miền'">
+            <button
+              v-for="r in regionOptions"
+              :key="r.value || 'all'"
+              type="button"
+              role="radio"
+              :aria-checked="selectedRegion === r.value"
+              :class="['region-opt', r.cls, { on: selectedRegion === r.value }]"
+              @click="setRegion(r.value)"
+            >
+              <span class="region-opt-name">{{ isEn ? r.en : r.vi }}</span>
+              <span class="region-opt-count">{{ regionCount(r.value) }}</span>
+            </button>
+          </div>
+
+          <template v-if="menuStore.categories.length">
+            <h2 class="filter-heading">{{ isEn ? 'Category' : 'Danh mục' }}</h2>
+            <div class="cat-filter">
+              <button
+                type="button"
+                :class="['cat-opt', { on: selectedCategory === '' }]"
+                :aria-pressed="selectedCategory === ''"
+                @click="setCategory('')"
+              >
+                <span>{{ isEn ? 'All categories' : 'Tất cả' }}</span>
+                <span class="cat-count">{{ categoryCount('') }}</span>
+              </button>
+              <button
+                v-for="cat in menuStore.categories"
+                :key="cat._id"
+                type="button"
+                :class="['cat-opt', { on: selectedCategory === cat._id }]"
+                :aria-pressed="selectedCategory === cat._id"
+                @click="setCategory(cat._id)"
+              >
+                <span>{{ cat.name }}</span>
+                <span class="cat-count">{{ categoryCount(cat._id) }}</span>
+              </button>
+            </div>
+          </template>
+        </aside>
+
+        <!-- Danh sách món -->
+        <section class="menu-main" aria-live="polite">
+          <div class="menu-toolbar">
+            <p class="result-line">
+              <template v-if="hasFilter">
+                {{ isEn ? `${filteredDishes.length} matching dishes` : `${filteredDishes.length} món phù hợp` }}
+                <button type="button" class="link-reset" @click="resetFilters">
+                  {{ isEn ? 'Clear filters' : 'Bỏ lọc' }}
                 </button>
+              </template>
+              <template v-else>
+                {{ isEn ? `${filteredDishes.length} dishes` : `${filteredDishes.length} món` }}
+              </template>
+            </p>
+            <label class="sort-label">
+              <span class="visually-hidden">{{ isEn ? 'Sort by' : 'Sắp xếp' }}</span>
+              <select v-model="selectedSort" @change="handleFilterChange" class="form-select form-select-sm">
+                <option value="DEFAULT">{{ isEn ? 'By category' : 'Theo danh mục' }}</option>
+                <option value="PRICE_ASC">{{ isEn ? 'Price, low to high' : 'Giá thấp đến cao' }}</option>
+                <option value="PRICE_DESC">{{ isEn ? 'Price, high to low' : 'Giá cao đến thấp' }}</option>
+                <option value="NAME_ASC">{{ isEn ? 'Name, A to Z' : 'Tên A – Z' }}</option>
+              </select>
+            </label>
+          </div>
+
+          <!-- Đang tải -->
+          <div v-if="menuStore.loading" class="dish-list" aria-busy="true">
+            <div v-for="n in 6" :key="n" class="dish-row skeleton">
+              <div class="dish-thumb sk"></div>
+              <div class="flex-grow-1">
+                <div class="sk sk-line" style="width: 70%"></div>
+                <div class="sk sk-line" style="width: 90%"></div>
+                <div class="sk sk-line" style="width: 40%"></div>
               </div>
             </div>
           </div>
 
-          <!-- Sort Selector -->
-          <div class="col-lg-3 col-md-6">
-            <select
-              v-model="selectedSort"
-              @change="handleFilterChange"
-              class="form-select form-select-sm py-2 rounded-pill font-xs border shadow-2xs text-secondary fw-semibold"
-            >
-              <option value="DEFAULT">{{ langStore.isEnglish ? 'Sort: Default' : 'Sắp xếp: Mặc định' }}</option>
-              <option value="PRICE_ASC">{{ langStore.isEnglish ? 'Price: Low to High' : 'Giá: Thấp đến Cao' }}</option>
-              <option value="PRICE_DESC">{{ langStore.isEnglish ? 'Price: High to Low' : 'Giá: Cao đến Thấp' }}</option>
-              <option value="NAME_ASC">{{ langStore.isEnglish ? 'Name: A to Z' : 'Tên món: A - Z' }}</option>
-            </select>
-          </div>
-
-          <!-- 3 Miền Filter (Đặc trưng nhà hàng) -->
-          <div class="col-lg-5 d-flex flex-wrap gap-2 justify-content-lg-end align-items-center">
-            <button
-              @click="setRegion('')"
-              :class="['btn btn-sm rounded-pill px-3 py-1.5 fw-bold text-nowrap font-xs', selectedRegion === '' ? 'btn-danger shadow-sm' : 'btn-outline-secondary']"
-            >
-              {{ langStore.isEnglish ? 'All Regions' : 'Tất cả miền' }}
-            </button>
-            <button
-              @click="setRegion('Bắc')"
-              :class="['btn btn-sm rounded-pill px-3 py-1.5 fw-bold text-nowrap font-xs', selectedRegion === 'Bắc' ? 'btn-primary shadow-sm' : 'btn-outline-primary']"
-            >
-              <i class="fa-solid fa-bowl-food me-1"></i> {{ langStore.isEnglish ? 'North' : 'Miền Bắc' }}
-            </button>
-            <button
-              @click="setRegion('Trung')"
-              :class="['btn btn-sm rounded-pill px-3 py-1.5 fw-bold text-nowrap font-xs', selectedRegion === 'Trung' ? 'btn-warning text-dark shadow-sm' : 'btn-outline-warning']"
-            >
-              <i class="fa-solid fa-pepper-hot me-1"></i> {{ langStore.isEnglish ? 'Central' : 'Miền Trung' }}
-            </button>
-            <button
-              @click="setRegion('Nam')"
-              :class="['btn btn-sm rounded-pill px-3 py-1.5 fw-bold text-nowrap font-xs', selectedRegion === 'Nam' ? 'btn-success shadow-sm' : 'btn-outline-success']"
-            >
-              <i class="fa-solid fa-utensils me-1"></i> {{ langStore.isEnglish ? 'South' : 'Miền Nam' }}
-            </button>
-          </div>
-        </div>
-
-        <!-- Row 2: Categories Filter (Đổ động từ DB Collection Categories) -->
-        <div class="pt-3 border-top d-flex align-items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-          <span class="fw-bold fs-7 text-muted me-1 text-nowrap">
-            <i class="fa-solid fa-layer-group text-warning me-1"></i>{{ langStore.isEnglish ? 'Categories:' : 'Danh mục:' }}
-          </span>
-          <button
-            @click="setCategory('')"
-            :class="['btn btn-sm rounded-pill px-3 py-1 text-nowrap fw-semibold fs-7', selectedCategory === '' ? 'btn-dark' : 'btn-light border']"
-          >
-            {{ langStore.isEnglish ? 'All Categories' : 'Tất cả danh mục' }}
-          </button>
-          <button
-            v-for="cat in menuStore.categories"
-            :key="cat._id"
-            @click="setCategory(cat._id)"
-            :class="['btn btn-sm rounded-pill px-3 py-1 text-nowrap fw-semibold fs-7', selectedCategory === cat._id ? 'btn-danger shadow-sm' : 'btn-light border']"
-          >
-            {{ cat.name }}
-          </button>
-        </div>
-
-        <!-- Active Search / Filter Summary Bar -->
-        <div v-if="searchQuery || selectedRegion || selectedCategory" class="pt-2 mt-2 border-top d-flex justify-content-between align-items-center font-xs text-muted">
-          <div>
-            <span class="fw-bold text-danger"><i class="fa-solid fa-filter me-1"></i>Kết quả:</span>
-            Tìm thấy <strong>{{ filteredDishes.length }}</strong> món ăn
-            <span v-if="searchQuery">với từ khóa <strong class="text-dark">"{{ searchQuery }}"</strong></span>
-            <span v-if="selectedRegion">thuộc <strong>Miền {{ selectedRegion }}</strong></span>
-          </div>
-          <button @click="resetFilters" class="btn btn-link text-danger font-xs text-decoration-none p-0 fw-bold">
-            <i class="fa-solid fa-xmark me-1"></i> Xóa bộ lọc
-          </button>
-        </div>
-      </div>
-
-      <!-- Skeleton Loading State -->
-      <DishSkeletonCard
-        v-if="menuStore.loading"
-        :count="8"
-        col-class="col-xl-3 col-lg-4 col-md-6"
-      />
-
-      <!-- Dishes Grid -->
-      <div v-else-if="paginatedDishes.length > 0">
-        <div class="row g-4 mb-4">
-          <div v-for="dish in paginatedDishes" :key="dish._id" class="col-xl-3 col-lg-4 col-md-6">
-            <div class="card border-0 rounded-4 shadow-sm overflow-hidden h-100 glass-card hover-lift bg-white">
-              <div class="position-relative bg-light" style="height: 190px;">
-                <img
-                  :src="getImageUrl(dish.image)"
-                  :alt="dish.name"
-                  class="w-100 h-100 object-fit-cover"
-                />
-                <!-- Nút Yêu Thích (Favorite Button) -->
-                <button
-                  type="button"
-                  @click.stop.prevent="handleToggleFav(dish)"
-                  class="btn btn-light btn-sm rounded-circle position-absolute top-0 start-0 m-3 shadow-sm p-0 d-flex align-items-center justify-content-center fav-btn"
-                  style="width: 32px; height: 32px; z-index: 2;"
-                  :title="authStore.isFavorite(dish._id) ? 'Bỏ yêu thích' : 'Yêu thích món này'"
-                >
-                  <i :class="[authStore.isFavorite(dish._id) ? 'fa-solid fa-heart text-danger' : 'fa-regular fa-heart text-secondary']"></i>
-                </button>
-                <span
-                  :class="[
-                    'badge position-absolute top-0 end-0 m-3 px-2.5 py-1.5 rounded-pill fs-8 shadow-sm',
-                    dish.region === 'Bắc' ? 'bg-primary' : dish.region === 'Trung' ? 'bg-warning text-dark' : 'bg-success'
-                  ]"
-                >
-                  {{ langStore.isEnglish ? 'Region ' : 'Miền ' }}{{ dish.region }}
-                </span>
-                <span v-if="dish.category" class="badge bg-dark bg-opacity-75 position-absolute bottom-0 start-0 m-3 px-2 py-1 fs-8 rounded-2">
-                  {{ dish.category.name || 'Seafood' }}
-                </span>
-              </div>
-
-              <div class="card-body p-4 d-flex flex-column justify-content-between">
-                <div>
-                  <h6 class="fw-bold text-dark mb-2 brand-font fs-6">{{ dish.name }}</h6>
-                  <p class="text-muted small line-clamp-2 mb-3 leading-snug">{{ dish.description }}</p>
-                </div>
-                <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-auto">
-                  <span class="fw-bold text-danger fs-5">{{ dish.price.toLocaleString('vi-VN') }}đ</span>
-                  <router-link :to="`/mon-an/${dish.slug}`" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold">
-                    {{ langStore.isEnglish ? 'Detail' : 'Chi Tiết' }} <i class="fa-solid fa-chevron-right fs-8 ms-1"></i>
+          <!-- Có món -->
+          <template v-else-if="paginatedDishes.length > 0">
+            <div v-for="group in pageGroups" :key="group.key" class="dish-group">
+              <h2 v-if="group.title" class="group-title">{{ group.title }}</h2>
+              <ul class="dish-list">
+                <li v-for="dish in group.items" :key="dish._id" class="dish-row" :class="regionClass(dish.region)">
+                  <router-link :to="`/mon-an/${dish.slug}`" class="dish-link">
+                    <img
+                      :src="getImageUrl(dish.image)"
+                      :alt="''"
+                      class="dish-thumb"
+                      loading="lazy"
+                      width="96"
+                      height="96"
+                    />
+                    <span class="dish-body">
+                      <span class="dish-top">
+                        <span class="dish-name">{{ dish.name }}</span>
+                        <span class="dish-leader" aria-hidden="true"></span>
+                        <span class="dish-price">{{ formatPrice(dish.price) }}</span>
+                      </span>
+                      <span class="dish-desc">{{ dish.description }}</span>
+                      <span class="dish-meta">
+                        <span class="region-dot"></span>
+                        {{ regionLabel(dish.region) }}
+                        <template v-if="dish.availability === false">
+                          <span class="sold-out">{{ isEn ? 'Sold out today' : 'Hôm nay hết' }}</span>
+                        </template>
+                      </span>
+                    </span>
                   </router-link>
-                </div>
-              </div>
+                  <button
+                    type="button"
+                    class="fav-btn"
+                    :class="{ on: authStore.isFavorite(dish._id) }"
+                    :aria-pressed="authStore.isFavorite(dish._id)"
+                    :aria-label="(authStore.isFavorite(dish._id)
+                      ? (isEn ? 'Remove from favourites: ' : 'Bỏ yêu thích: ')
+                      : (isEn ? 'Add to favourites: ' : 'Yêu thích: ')) + dish.name"
+                    @click="handleToggleFav(dish)"
+                  >
+                    <i :class="authStore.isFavorite(dish._id) ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
+                  </button>
+                </li>
+              </ul>
             </div>
+
+            <nav v-if="totalPages > 1" class="pager" :aria-label="isEn ? 'Menu pages' : 'Trang thực đơn'">
+              <button type="button" class="pager-btn" :disabled="currentPage <= 1" @click="prevPage" :aria-label="isEn ? 'Previous page' : 'Trang trước'">
+                <i class="fa-solid fa-chevron-left"></i>
+              </button>
+              <button
+                v-for="page in totalPages"
+                :key="page"
+                type="button"
+                :class="['pager-btn', { on: currentPage === page }]"
+                :aria-current="currentPage === page ? 'page' : undefined"
+                @click="goToPage(page)"
+              >
+                {{ page }}
+              </button>
+              <button type="button" class="pager-btn" :disabled="currentPage >= totalPages" @click="nextPage" :aria-label="isEn ? 'Next page' : 'Trang sau'">
+                <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </nav>
+          </template>
+
+          <!-- Không có món -->
+          <div v-else class="menu-empty">
+            <template v-if="hasFilter">
+              <p class="empty-title">{{ isEn ? 'No dish matches these filters.' : 'Không có món nào khớp bộ lọc này.' }}</p>
+              <p class="empty-text">{{ isEn ? 'Try another region or category, or clear the filters.' : 'Thử miền hoặc danh mục khác, hoặc bỏ lọc để xem toàn bộ thực đơn.' }}</p>
+              <button type="button" class="btn btn-outline-dark" @click="resetFilters">{{ isEn ? 'Clear filters' : 'Bỏ lọc' }}</button>
+            </template>
+            <template v-else>
+              <p class="empty-title">{{ isEn ? 'The menu did not load.' : 'Chưa tải được thực đơn.' }}</p>
+              <p class="empty-text">{{ isEn ? 'Check your connection, then load it again.' : 'Kiểm tra kết nối mạng rồi tải lại.' }}</p>
+              <button type="button" class="btn btn-danger" @click="reload">{{ isEn ? 'Load the menu again' : 'Tải lại thực đơn' }}</button>
+            </template>
           </div>
-        </div>
-
-        <!-- PAGINATION BAR (12 món / trang) -->
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center pt-3 border-top gap-3">
-          <div class="text-muted small">
-            {{ langStore.isEnglish ? 'Showing dishes' : 'Hiển thị món' }} <strong>{{ startIndex + 1 }} - {{ Math.min(endIndex, filteredDishes.length) }}</strong> {{ langStore.isEnglish ? 'of' : 'trong tổng số' }} <strong>{{ filteredDishes.length }}</strong> {{ langStore.isEnglish ? 'dishes' : 'món ăn' }}
-          </div>
-
-          <nav v-if="totalPages > 1" aria-label="Phân trang món ăn">
-            <ul class="pagination pagination-sm mb-0 gap-1 align-items-center">
-              <!-- Nút Trang Trước -->
-              <li :class="['page-item', currentPage <= 1 ? 'disabled' : '']">
-                <button
-                  @click="prevPage"
-                  :disabled="currentPage <= 1"
-                  class="page-item-btn rounded-circle"
-                  title="Trang trước"
-                >
-                  <i class="fa-solid fa-chevron-left"></i>
-                </button>
-              </li>
-
-              <!-- Danh sách số trang -->
-              <li v-for="page in totalPages" :key="page" :class="['page-item', currentPage === page ? 'active' : '']">
-                <button
-                  @click="goToPage(page)"
-                  :class="['page-item-btn rounded-circle fw-bold', currentPage === page ? 'btn-danger text-white border-danger shadow-2xs' : '']"
-                >
-                  {{ page }}
-                </button>
-              </li>
-
-              <!-- Nút Trang Sau (Bị khóa khi đến trang cuối) -->
-              <li :class="['page-item', currentPage >= totalPages ? 'disabled' : '']">
-                <button
-                  @click="nextPage"
-                  :disabled="currentPage >= totalPages"
-                  class="page-item-btn rounded-circle"
-                  title="Trang tiếp theo"
-                >
-                  <i class="fa-solid fa-chevron-right"></i>
-                </button>
-              </li>
-            </ul>
-          </nav>
-        </div>
-      </div>
-
-      <!-- Empty State (Chỉ hiện khi bộ lọc không khớp món nào) -->
-      <div v-else class="text-center py-5 glass-card rounded-5 bg-white shadow-sm">
-        <i class="fa-solid fa-utensils display-2 text-muted mb-3 d-block"></i>
-        <h4 class="fw-bold text-dark">{{ langStore.isEnglish ? 'No Dishes Found' : 'Không Tìm Thấy Món Ăn Nào' }}</h4>
-        <p class="text-muted small">{{ langStore.isEnglish ? 'Please try selecting another region or category' : 'Vui lòng thử chọn lại vùng miền hoặc danh mục khác' }}</p>
-        <button @click="resetFilters" class="btn btn-outline-danger rounded-pill px-4 btn-sm">
-          {{ langStore.isEnglish ? 'Reset Filters' : 'Thiết Lập Lại Bộ Lọc' }}
-        </button>
+        </section>
       </div>
     </div>
   </div>
@@ -247,7 +213,6 @@ import { useAuthStore } from "../../stores/authStore";
 import { useRoute, useRouter } from "vue-router";
 import { getImageUrl } from "../../utils/imageHelper";
 import { toast } from "../../composables/useToast";
-import DishSkeletonCard from "../../components/common/DishSkeletonCard.vue";
 
 const menuStore = useMenuStore();
 const langStore = useLangStore();
@@ -255,12 +220,50 @@ const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 
+const isEn = computed(() => langStore.isEnglish);
+
 const searchQuery = ref(route.query.search || route.query.q || "");
 const selectedRegion = ref(route.query.region || "");
 const selectedCategory = ref(route.query.category || "");
 const selectedSort = ref("DEFAULT");
 const currentPage = ref(1);
 const itemsPerPage = 12;
+
+const regionOptions = [
+  { value: "", vi: "Cả ba miền", en: "All regions", cls: "" },
+  { value: "Bắc", vi: "Miền Bắc", en: "North", cls: "region-bac" },
+  { value: "Trung", vi: "Miền Trung", en: "Central", cls: "region-trung" },
+  { value: "Nam", vi: "Miền Nam", en: "South", cls: "region-nam" },
+];
+
+const regionClass = (region) =>
+  region === "Bắc" ? "region-bac" : region === "Trung" ? "region-trung" : region === "Nam" ? "region-nam" : "";
+
+const regionLabel = (region) => {
+  const opt = regionOptions.find((r) => r.value === region);
+  if (!opt) return region || "";
+  return isEn.value ? opt.en : opt.vi;
+};
+
+const formatPrice = (price) => `${Number(price || 0).toLocaleString("vi-VN")}đ`;
+
+const categoryIdOf = (dish) => (typeof dish.category === "object" ? dish.category?._id : dish.category);
+
+const hasFilter = computed(() => !!(searchQuery.value.trim() || selectedRegion.value || selectedCategory.value));
+
+const regionCount = (region) =>
+  (menuStore.dishes || []).filter((d) => {
+    if (region && d.region !== region) return false;
+    if (selectedCategory.value && categoryIdOf(d) !== selectedCategory.value) return false;
+    return true;
+  }).length;
+
+const categoryCount = (catId) =>
+  (menuStore.dishes || []).filter((d) => {
+    if (catId && categoryIdOf(d) !== catId) return false;
+    if (selectedRegion.value && d.region !== selectedRegion.value) return false;
+    return true;
+  }).length;
 
 const removeVietnameseTones = (str) => {
   return (str || "")
@@ -273,8 +276,8 @@ const removeVietnameseTones = (str) => {
 
 const handleToggleFav = async (dish) => {
   if (!authStore.isAuthenticated) {
-    toast.info("Vui lòng đăng nhập để lưu món ăn yêu thích!");
-    router.push("/dang-nhap");
+    toast.info(isEn.value ? "Sign in to save favourite dishes." : "Đăng nhập để lưu món yêu thích.");
+    router.push({ path: "/login", query: { redirect: route.fullPath } });
     return;
   }
   try {
@@ -319,6 +322,11 @@ const resetFilters = () => {
   router.replace({ query: {} });
 };
 
+const reload = () => {
+  menuStore.fetchCategories();
+  menuStore.fetchDishes();
+};
+
 const calculateRelevanceScore = (dish, query, cleanQuery) => {
   const name = (dish.name || "").toLowerCase();
   const cleanName = removeVietnameseTones(name);
@@ -329,33 +337,24 @@ const calculateRelevanceScore = (dish, query, cleanQuery) => {
 
   let score = 0;
 
-  // 1. EXACT MATCH TÊN MÓN: +1000 điểm
   if (name === query) score += 1000;
   else if (cleanName === cleanQuery) score += 950;
-
-  // 2. TÊN BẮT ĐẦU BẰNG TỪ KHÓA: +600 điểm
   else if (name.startsWith(query)) score += 600;
   else if (cleanName.startsWith(cleanQuery)) score += 550;
-
-  // 3. TÊN CHỨA CỤM TỪ KHÓA NGUYÊN VẸN: +400 điểm
   else if (name.includes(query)) score += 400;
   else if (cleanName.includes(cleanQuery)) score += 350;
 
-  // 4. KHỚP TỪNG TỪ ĐƠN TRONG TÊN: +100 đến +200 điểm
   const tokens = cleanQuery.split(/\s+/).filter(Boolean);
   if (tokens.length > 1) {
     const matchedTokens = tokens.filter((t) => cleanName.includes(t));
     score += (matchedTokens.length / tokens.length) * 200;
   }
 
-  // 5. KHỚP VÙNG MIỀN: +80 điểm
   if (reg === query || cleanReg === cleanQuery) score += 80;
   else if (reg.includes(query) || cleanReg.includes(cleanQuery)) score += 40;
 
-  // 6. KHỚP MÔ TẢ MÓN ĂN: +20 điểm
   if (desc.includes(query) || cleanDesc.includes(cleanQuery)) score += 20;
 
-  // 7. BONUS ĐỘ CÔ ĐỌNG:
   if (score >= 100) {
     score += Math.max(0, 30 - Math.floor(cleanName.length / 2));
   }
@@ -363,23 +362,23 @@ const calculateRelevanceScore = (dish, query, cleanQuery) => {
   return score;
 };
 
+const categoryOrder = computed(() => {
+  const map = new Map();
+  (menuStore.categories || []).forEach((c, i) => map.set(c._id, i));
+  return map;
+});
+
+const groupedByCategory = computed(() => selectedSort.value === "DEFAULT" && !searchQuery.value.trim());
+
 const filteredDishes = computed(() => {
   const rawQ = searchQuery.value.trim();
   const q = rawQ.toLowerCase();
   const cleanQ = removeVietnameseTones(q);
 
   let list = (menuStore.dishes || []).filter((dish) => {
-    if (selectedRegion.value && dish.region !== selectedRegion.value) {
-      return false;
-    }
-    if (selectedCategory.value) {
-      const catId = typeof dish.category === "object" ? dish.category?._id : dish.category;
-      if (catId !== selectedCategory.value) return false;
-    }
-    if (rawQ) {
-      const score = calculateRelevanceScore(dish, q, cleanQ);
-      return score > 0;
-    }
+    if (selectedRegion.value && dish.region !== selectedRegion.value) return false;
+    if (selectedCategory.value && categoryIdOf(dish) !== selectedCategory.value) return false;
+    if (rawQ) return calculateRelevanceScore(dish, q, cleanQ) > 0;
     return true;
   });
 
@@ -390,12 +389,15 @@ const filteredDishes = computed(() => {
   } else if (selectedSort.value === "NAME_ASC") {
     list.sort((a, b) => a.name.localeCompare(b.name, "vi"));
   } else if (rawQ) {
-    // Mặc định khi có tìm kiếm: Sắp xếp theo điểm khớp (Relevance score) từ cao xuống thấp
-    list.sort((a, b) => {
-      const scoreA = calculateRelevanceScore(a, q, cleanQ);
-      const scoreB = calculateRelevanceScore(b, q, cleanQ);
-      return scoreB - scoreA;
-    });
+    list.sort((a, b) => calculateRelevanceScore(b, q, cleanQ) - calculateRelevanceScore(a, q, cleanQ));
+  } else {
+    // Mặc định: gom món theo thứ tự danh mục để hiển thị như tờ thực đơn
+    const order = categoryOrder.value;
+    const rank = (d) => (order.has(categoryIdOf(d)) ? order.get(categoryIdOf(d)) : 9999);
+    list = list
+      .map((d, i) => ({ d, i }))
+      .sort((a, b) => rank(a.d) - rank(b.d) || a.i - b.i)
+      .map((x) => x.d);
   }
 
   return list;
@@ -423,40 +425,58 @@ const totalPages = computed(() => Math.max(1, Math.ceil(filteredDishes.value.len
 const startIndex = computed(() => (currentPage.value - 1) * itemsPerPage);
 const endIndex = computed(() => startIndex.value + itemsPerPage);
 
-const paginatedDishes = computed(() => {
-  return filteredDishes.value.slice(startIndex.value, endIndex.value);
+const paginatedDishes = computed(() => filteredDishes.value.slice(startIndex.value, endIndex.value));
+
+const categoryName = (dish) => {
+  if (typeof dish.category === "object" && dish.category?.name) return dish.category.name;
+  const cat = (menuStore.categories || []).find((c) => c._id === dish.category);
+  return cat?.name || (isEn.value ? "Other dishes" : "Món khác");
+};
+
+const pageGroups = computed(() => {
+  const items = paginatedDishes.value;
+  if (!groupedByCategory.value || selectedCategory.value) {
+    return [{ key: "all", title: "", items }];
+  }
+  const groups = [];
+  for (const dish of items) {
+    const key = categoryIdOf(dish) || "other";
+    const last = groups[groups.length - 1];
+    if (last && last.key === key) last.items.push(dish);
+    else groups.push({ key, title: categoryName(dish), items: [dish] });
+  }
+  return groups;
 });
 
-// Điều hướng trang an toàn có chốt chặn biên
+const scrollToList = () => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+};
+
 const prevPage = () => {
   if (currentPage.value > 1) {
     currentPage.value--;
-    window.scrollTo({ top: 220, behavior: "smooth" });
+    scrollToList();
   }
 };
 
 const nextPage = () => {
   if (currentPage.value < totalPages.value) {
     currentPage.value++;
-    window.scrollTo({ top: 220, behavior: "smooth" });
+    scrollToList();
   }
 };
 
 const goToPage = (page) => {
   if (page >= 1 && page <= totalPages.value) {
     currentPage.value = page;
-    window.scrollTo({ top: 220, behavior: "smooth" });
+    scrollToList();
   }
 };
 
-// Tự động kiểm tra ép trang về phạm vi hợp lệ khi bộ lọc thay đổi
 watch(totalPages, (newTotal) => {
-  if (currentPage.value > newTotal) {
-    currentPage.value = newTotal;
-  }
-  if (currentPage.value < 1) {
-    currentPage.value = 1;
-  }
+  if (currentPage.value > newTotal) currentPage.value = newTotal;
+  if (currentPage.value < 1) currentPage.value = 1;
 });
 
 onMounted(() => {
@@ -466,34 +486,395 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.page-item-btn {
-  width: 34px;
-  height: 34px;
-  border: 1px solid #dee2e6;
-  background: white;
-  color: #333;
+.menu-page {
+  padding: 2.5rem 0 4rem;
+  min-height: 70vh;
+}
+
+.menu-head {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.85rem;
-  transition: all 0.2s ease;
-  cursor: pointer;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  padding-bottom: 1.25rem;
+  margin-bottom: 2rem;
+  border-bottom: 2px solid var(--cham);
 }
-.page-item-btn:hover:not(:disabled) {
-  background: #f8f9fa;
-  border-color: #dc3545;
-  color: #dc3545;
+.menu-title {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  color: var(--cua);
+  line-height: 0.95;
+  margin: 0;
 }
-.page-item-btn:disabled,
-.page-item.disabled .page-item-btn {
-  opacity: 0.35;
-  cursor: not-allowed !important;
-  background: #f1f5f9;
-  border-color: #e2e8f0;
-  color: #94a3b8;
+.menu-lede {
+  margin: 0;
+  color: var(--muted);
+  max-width: 46ch;
+}
+
+.menu-layout {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+/* ---------- Bộ lọc ---------- */
+.menu-filters {
+  position: sticky;
+  top: 96px;
+}
+.search-box {
+  position: relative;
+  margin-bottom: 1.75rem;
+}
+.search-box > i {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
   pointer-events: none;
 }
-.scrollbar-none::-webkit-scrollbar {
-  display: none;
+.search-box .form-control {
+  padding-left: 2.4rem;
+  padding-right: 2.2rem;
+  height: 44px;
+}
+.search-box input[type="search"]::-webkit-search-cancel-button { display: none; }
+.search-clear {
+  position: absolute;
+  right: 0.35rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-sm);
+}
+.search-clear:hover { color: var(--cua); }
+
+.filter-heading {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 0 0 0.6rem;
+}
+
+.region-filter {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 1.75rem;
+}
+.region-opt {
+  --region: var(--cham);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--region);
+  background: var(--vo-so);
+  border-radius: var(--r-sm);
+  padding: 0.6rem 0.8rem;
+  font-weight: 600;
+  color: var(--cham);
+  text-align: left;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.region-opt:hover { border-color: var(--region); }
+.region-opt.on {
+  background: var(--region);
+  border-color: var(--region);
+  color: #fff;
+}
+.region-opt.region-trung.on { color: var(--cham-deep); }
+.region-opt-count {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+
+.cat-filter {
+  display: grid;
+  gap: 0.1rem;
+}
+.cat-opt {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--r-sm);
+  color: var(--cham);
+}
+.cat-opt:hover { background: rgba(28, 42, 74, 0.06); }
+.cat-opt.on {
+  background: var(--cua-soft);
+  color: var(--cua-dark);
+  font-weight: 600;
+}
+.cat-count {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Danh sách món ---------- */
+.menu-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.result-line {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.link-reset {
+  border: 0;
+  background: none;
+  color: var(--cua);
+  font-weight: 600;
+  padding: 0 0 0 0.5rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sort-label .form-select {
+  min-width: 190px;
+}
+
+.dish-group + .dish-group { margin-top: 2.25rem; }
+.group-title {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--cham);
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.dish-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 0.25rem 2rem;
+}
+
+.dish-row {
+  --region: var(--muted);
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px dashed var(--line);
+}
+.dish-link {
+  display: flex;
+  gap: 1rem;
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  padding-right: 2.5rem;
+}
+.dish-thumb {
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: var(--r-md);
+  background: var(--suong);
+  border-bottom: 4px solid var(--region);
+}
+.dish-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  flex: 1;
+}
+.dish-top {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.dish-name {
+  font-weight: 700;
+  font-size: 1.0625rem;
+  color: var(--cham);
+  line-height: 1.3;
+}
+.dish-link:hover .dish-name {
+  color: var(--cua);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dish-leader {
+  flex: 1;
+  min-width: 1rem;
+  border-bottom: 2px dotted #b9c1bd;
+  transform: translateY(-0.3em);
+}
+.dish-price {
+  font-weight: 700;
+  color: var(--cua);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.dish-desc {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.dish-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.sold-out {
+  margin-left: 0.4rem;
+  color: var(--cua-dark);
+  font-weight: 600;
+}
+
+.fav-btn {
+  position: absolute;
+  right: 0;
+  bottom: 0.9rem;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--vo-so);
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+}
+.fav-btn:hover { color: var(--cua); border-color: var(--cua); }
+.fav-btn.on { color: var(--cua); border-color: var(--cua-soft); background: var(--cua-soft); }
+
+/* Skeleton */
+.dish-row.skeleton { border-bottom-style: solid; }
+.sk {
+  background: linear-gradient(90deg, #e4e8e5 0%, #f2f4f2 50%, #e4e8e5 100%);
+  background-size: 200% 100%;
+  animation: sk 1.2s linear infinite;
+  border-radius: var(--r-sm);
+}
+.sk-line { height: 12px; margin-bottom: 10px; }
+.dish-thumb.sk { border-bottom: 0; }
+@keyframes sk { to { background-position: -200% 0; } }
+
+/* Phân trang */
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: center;
+  margin-top: 2.5rem;
+}
+.pager-btn {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 0.6rem;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--vo-so);
+  color: var(--cham);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pager-btn:hover:not(:disabled) { border-color: var(--cham); }
+.pager-btn.on { background: var(--cham); border-color: var(--cham); color: #fff; }
+.pager-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Trống */
+.menu-empty {
+  padding: 3rem 1.5rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-lg);
+  background: var(--vo-so);
+  text-align: center;
+}
+.empty-title {
+  font-weight: 700;
+  font-size: 1.125rem;
+  color: var(--cham);
+  margin-bottom: 0.35rem;
+}
+.empty-text {
+  color: var(--muted);
+  margin-bottom: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk { animation: none; }
+}
+
+@media (max-width: 991.98px) {
+  .menu-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .menu-filters { position: static; }
+  .search-box { margin-bottom: 1rem; }
+  .filter-heading { display: none; }
+  .region-filter {
+    grid-template-columns: repeat(4, 1fr);
+    margin-bottom: 0.75rem;
+  }
+  .region-opt {
+    border-left-width: 1px;
+    border-top: 4px solid var(--region);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    padding: 0.5rem 0.6rem;
+    font-size: 0.875rem;
+  }
+  .cat-filter {
+    display: flex;
+    overflow-x: auto;
+    gap: 0.35rem;
+    padding-bottom: 0.25rem;
+    scrollbar-width: none;
+  }
+  .cat-filter::-webkit-scrollbar { display: none; }
+  .cat-opt {
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    background: var(--vo-so);
+    white-space: nowrap;
+  }
+  .cat-opt.on { border-color: var(--cua); }
+}
+
+@media (max-width: 575.98px) {
+  .menu-page { padding-top: 1.5rem; }
+  .menu-head { margin-bottom: 1.25rem; }
+  .region-filter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dish-list { grid-template-columns: minmax(0, 1fr); }
+  .dish-thumb { width: 76px; height: 76px; }
+  .dish-top { flex-wrap: wrap; }
+  .dish-leader { display: none; }
+  .dish-price { width: 100%; }
+  .menu-toolbar { flex-wrap: wrap; }
 }
 </style>

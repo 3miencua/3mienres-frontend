@@ -1,158 +1,67 @@
 <template>
-  <div class="modal d-block bg-dark bg-opacity-50" tabindex="-1">
+  <div class="modal d-block pos-backdrop" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="mg-title" @click.self="!loading && $emit('close')">
     <div class="modal-dialog modal-dialog-centered modal-lg">
-      <div class="modal-content rounded-5 p-3 p-md-4 shadow-lg border-0">
-        <!-- Header -->
-        <div class="modal-header border-0 pb-1">
+      <form class="modal-content pos-modal" @submit.prevent="submitMerge">
+        <header class="pos-modal-head">
           <div>
-            <h5 class="modal-title fw-bold brand-font text-danger mb-0">
-              <i class="fa-solid fa-code-merge me-2"></i>Gộp Bàn & Gom Hóa Đơn Khi Đang Ăn
-            </h5>
-            <small class="text-muted fs-8">
-              Xử lý trường hợp khách ở 2 bàn nhận ra nhau mid-meal và muốn gộp chung thành 1 bàn / 1 hóa đơn
-            </small>
+            <h2 id="mg-title" class="sign pos-modal-title">Gộp vào bàn {{ tableNumbers(targetSession) }}</h2>
+            <p class="pos-modal-sub">Khi khách ở hai bàn muốn ngồi chung và trả một hóa đơn.</p>
           </div>
-          <button @click="$emit('close')" type="button" class="btn-close" :disabled="loading"></button>
-        </div>
+          <button type="button" class="btn-close" aria-label="Đóng" :disabled="loading" @click="$emit('close')"></button>
+        </header>
 
-        <div class="modal-body py-3">
-          <div class="row g-3">
-            <!-- Cột trái: Chọn bàn muốn gộp -->
-            <div class="col-md-7 border-end-md">
-              <!-- Bàn chính giữ lại -->
-              <div class="p-3 bg-danger bg-opacity-10 border border-danger rounded-4 mb-3">
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                  <span class="badge bg-danger rounded-pill px-2.5 py-1 fs-9 fw-bold">
-                    <i class="fa-solid fa-star me-1"></i>Bàn Chính Giữ Lại
-                  </span>
-                  <span class="text-danger fw-bold fs-7">{{ targetSession.sessionCode }}</span>
-                </div>
-                <h5 class="fw-bold text-dark mb-1">
-                  Bàn {{ tableNumbers(targetSession) }}
-                </h5>
-                <div class="small text-muted d-flex justify-content-between">
-                  <span>Khách: <strong>{{ targetSession.customerName || 'Khách vãng lai' }}</strong></span>
-                  <span>{{ targetSession.actualGuestsCount || 1 }} người · {{ targetSession.elapsedMinutes || 0 }} phút</span>
-                </div>
-              </div>
+        <div class="pos-modal-body pos-modal-scroll">
+          <fieldset class="mb-4">
+            <legend class="field-label">Bàn nào gộp sang?</legend>
 
-              <!-- Danh sách bàn phụ muốn gộp vào -->
-              <label class="form-label fw-semibold fs-7 text-dark mb-2">
-                <i class="fa-solid fa-utensils text-danger me-1"></i>Chọn bàn phụ muốn gộp vào bàn chính trên:
+            <div v-if="otherSessions.length === 0" class="pos-empty">
+              Không còn bàn nào khác đang ăn để gộp.
+            </div>
+
+            <div v-else class="sources">
+              <label v-for="s in otherSessions" :key="s._id" class="source" :class="{ on: selectedSourceId === s._id }">
+                <input v-model="selectedSourceId" type="radio" name="merge-source" :value="s._id" class="visually-hidden" />
+                <span class="source-num sign">{{ tableNumbers(s) }}</span>
+                <span class="source-info">
+                  <strong>{{ s.customerName || 'Khách tại quán' }}</strong>
+                  <span>{{ s.actualGuestsCount || 1 }} người, ngồi {{ s.elapsedMinutes || 0 }} phút</span>
+                </span>
+                <i v-if="selectedSourceId === s._id" class="fa-solid fa-check source-check" aria-hidden="true"></i>
               </label>
-
-              <div v-if="otherSessions.length === 0" class="text-center py-4 border rounded-4 bg-light text-muted small">
-                <i class="fa-solid fa-chair fs-3 d-block mb-1.5 opacity-50"></i>
-                Không có bàn nào khác đang hoạt động để gộp
-              </div>
-
-              <div v-else class="table-select-scroll border rounded-4 p-2 bg-light">
-                <div
-                  v-for="s in otherSessions"
-                  :key="s._id"
-                  @click="selectedSourceId = s._id"
-                  :class="[
-                    'p-3 rounded-3 border mb-2 cursor-pointer transition-all bg-white',
-                    selectedSourceId === s._id ? 'border-danger bg-danger bg-opacity-10 shadow-sm' : ''
-                  ]"
-                >
-                  <div class="d-flex justify-content-between align-items-center mb-1">
-                    <strong class="text-danger fs-7">
-                      <i class="fa-solid fa-table me-1"></i>Bàn {{ tableNumbers(s) }}
-                    </strong>
-                    <span class="badge bg-danger bg-opacity-15 text-danger rounded-pill px-2 py-0.5 fs-9 fw-bold">
-                      {{ s.actualGuestsCount || 1 }} người
-                    </span>
-                  </div>
-                  <div class="d-flex justify-content-between align-items-center small text-muted">
-                    <span>Khách: <strong>{{ s.customerName || 'Khách vãng lai' }}</strong></span>
-                    <span>Mã: {{ s.sessionCode }} · {{ s.elapsedMinutes || 0 }} phút</span>
-                  </div>
-                </div>
-              </div>
             </div>
+          </fieldset>
 
-            <!-- Cột phải: Thiết lập phương án ghép & tóm tắt -->
-            <div class="col-md-5">
-              <div v-if="selectedSource" class="d-flex flex-column h-100 justify-content-between">
-                <div>
-                  <h6 class="fw-bold text-dark mb-2.5">
-                    <i class="fa-solid fa-sliders text-danger me-1"></i>Phương Án Bàn Ăn:
-                  </h6>
-
-                  <!-- Radio Options -->
-                  <div class="p-3 bg-light rounded-4 border mb-3">
-                    <div class="form-check mb-2.5">
-                      <input
-                        class="form-check-input"
-                        type="radio"
-                        id="keepSourceRadio"
-                        :value="true"
-                        v-model="keepSourceTable"
-                      />
-                      <label class="form-check-label fs-8 text-dark" for="keepSourceRadio">
-                        <strong>Kê thêm bàn (Ghép cả 2 bàn)</strong>
-                        <small class="d-block text-muted">Giữ cả 2 bàn thành 1 cụm lớn để khách ngồi rộng rãi.</small>
-                      </label>
-                    </div>
-
-                    <div class="form-check">
-                      <input
-                        class="form-check-input"
-                        type="radio"
-                        id="releaseSourceRadio"
-                        :value="false"
-                        v-model="keepSourceTable"
-                      />
-                      <label class="form-check-label fs-8 text-dark" for="releaseSourceRadio">
-                        <strong>Khách sang ngồi chung bàn chính</strong>
-                        <small class="d-block text-success fw-semibold">Tự động trả bàn phụ về TRỐNG để đón khách mới!</small>
-                      </label>
-                    </div>
-                  </div>
-
-                  <!-- Tóm tắt kết quả sau gộp -->
-                  <div class="alert alert-warning py-2.5 px-3 rounded-4 mb-0 small">
-                    <div class="fw-bold text-dark mb-1">
-                      <i class="fa-solid fa-receipt text-warning me-1"></i>Sau khi gộp:
-                    </div>
-                    <ul class="ps-3 mb-0 text-secondary">
-                      <li>Toàn bộ món đã gọi của <strong>{{ selectedSource.sessionCode }}</strong> sẽ chuyển sang <strong>{{ targetSession.sessionCode }}</strong>.</li>
-                      <li>Tổng số khách phục vụ: <strong>{{ (targetSession.actualGuestsCount || 1) + (selectedSource.actualGuestsCount || 1) }} người</strong>.</li>
-                      <li>Thu ngân chỉ cần **in 1 Hóa Đơn và thanh toán 1 lần duy nhất**!</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-
-              <div v-else class="text-center py-5 text-muted small h-100 d-flex flex-column justify-content-center align-items-center border rounded-4 bg-light">
-                <i class="fa-solid fa-arrow-left fs-3 mb-2 opacity-50"></i>
-                <span>Vui lòng chọn 1 bàn phụ ở danh sách bên trái để xem phương án gộp</span>
-              </div>
+          <fieldset v-if="selectedSource" class="mb-3">
+            <legend class="field-label">Sắp chỗ ngồi thế nào?</legend>
+            <div class="options">
+              <label class="option" :class="{ on: keepSourceTable === true }">
+                <input v-model="keepSourceTable" type="radio" name="merge-keep" :value="true" class="visually-hidden" />
+                <strong>Kê hai bàn lại với nhau</strong>
+                <span>Giữ cả bàn {{ tableNumbers(selectedSource) }} và bàn {{ tableNumbers(targetSession) }} cho nhóm khách.</span>
+              </label>
+              <label class="option" :class="{ on: keepSourceTable === false }">
+                <input v-model="keepSourceTable" type="radio" name="merge-keep" :value="false" class="visually-hidden" />
+                <strong>Khách chuyển sang bàn {{ tableNumbers(targetSession) }}</strong>
+                <span>Bàn {{ tableNumbers(selectedSource) }} được trả về trống để đón khách mới.</span>
+              </label>
             </div>
+          </fieldset>
+
+          <div v-if="selectedSource" class="after" aria-live="polite">
+            Sau khi gộp, bàn {{ tableNumbers(targetSession) }} có {{ totalGuests }} khách. Mọi món đã gọi ở bàn {{ tableNumbers(selectedSource) }} chuyển sang, và quầy chỉ in một hóa đơn.
           </div>
 
-          <div v-if="error" class="alert alert-danger small rounded-3 mt-3 mb-0">
-            <i class="fa-solid fa-circle-exclamation me-1"></i>{{ error }}
-          </div>
+          <div v-if="error" class="alert alert-danger py-2 px-3 small mt-3 mb-0" role="alert">{{ error }}</div>
         </div>
 
-        <!-- Footer -->
-        <div class="modal-footer border-0 pt-0">
-          <button @click="$emit('close')" class="btn btn-light rounded-pill px-4" :disabled="loading">
-            Hủy Bỏ
+        <footer class="pos-modal-foot">
+          <button type="button" class="btn btn-outline-dark" :disabled="loading" @click="$emit('close')">Đóng</button>
+          <button type="submit" class="btn btn-dark btn-lg" :disabled="!selectedSourceId || loading">
+            <span v-if="loading" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            {{ selectedSource ? `Gộp bàn ${tableNumbers(selectedSource)} vào ${tableNumbers(targetSession)}` : 'Chọn bàn để gộp' }}
           </button>
-          <button
-            @click="submitMerge"
-            :disabled="!selectedSourceId || loading"
-            class="btn btn-danger rounded-pill px-5 fw-bold shadow-sm"
-          >
-            <span v-if="loading" class="spinner-border spinner-border-sm me-1.5"></span>
-            <i v-else class="fa-solid fa-code-merge me-1.5"></i>
-            Xác Nhận Gộp Bàn & Gom Hóa Đơn
-          </button>
-        </div>
-      </div>
+        </footer>
+      </form>
     </div>
   </div>
 </template>
@@ -192,9 +101,13 @@ const selectedSource = computed(() => {
   return otherSessions.value.find((s) => s._id === selectedSourceId.value);
 });
 
+const totalGuests = computed(
+  () => (props.targetSession.actualGuestsCount || 1) + (selectedSource.value?.actualGuestsCount || 1),
+);
+
 const tableNumbers = (session) => {
   const tables = session.tables || [];
-  return tables.map((t) => t.tableNumber || t).join(" + ") || "Bàn";
+  return tables.map((t) => t.tableNumber || t).join(" + ") || "?";
 };
 
 const submitMerge = () => {
@@ -208,17 +121,74 @@ const submitMerge = () => {
 </script>
 
 <style scoped>
-.table-select-scroll {
-  max-height: 300px;
-  overflow-y: auto;
+fieldset { border: 0; padding: 0; }
+legend { float: none; }
+
+.sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.5rem;
 }
-.transition-all {
-  transition: all 0.2s ease;
+.source {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 2px solid var(--line);
+  border-radius: var(--r-sm);
+  background: #fff;
+  cursor: pointer;
 }
-@media (min-width: 768px) {
-  .border-end-md {
-    border-right: 1px solid #dee2e6;
-    padding-right: 1.5rem;
-  }
+.source:hover { border-color: var(--cham); }
+.source:focus-within { outline: 3px solid var(--cua); outline-offset: 2px; }
+.source-num {
+  flex-shrink: 0;
+  min-width: 3rem;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--cham);
+}
+.source-info { display: flex; flex-direction: column; min-width: 0; font-size: 0.875rem; color: var(--muted); }
+.source-info strong { color: var(--cham); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.source.on { background: var(--cham); border-color: var(--cham); }
+.source.on .source-num,
+.source.on .source-info strong { color: #fff; }
+.source.on .source-info { color: rgba(255, 255, 255, 0.75); }
+.source-check { position: absolute; top: 0.5rem; right: 0.6rem; color: #fff; font-size: 0.8rem; }
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 0.9rem;
+  border: 2px solid var(--line);
+  border-radius: var(--r-sm);
+  background: #fff;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.option strong { color: var(--cham); font-size: 0.9375rem; }
+.option:hover { border-color: var(--cham); }
+.option:focus-within { outline: 3px solid var(--cua); outline-offset: 2px; }
+.option.on { border-color: var(--cua); background: var(--cua-soft); }
+
+.after {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--cham);
+  background: #fff;
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  color: var(--cham);
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 575.98px) {
+  .options { grid-template-columns: 1fr; }
 }
 </style>

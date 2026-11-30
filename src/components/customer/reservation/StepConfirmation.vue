@@ -1,188 +1,91 @@
 <template>
-  <div class="wizard-panel">
-    <h4 class="fw-bold text-danger brand-font mb-4 d-flex align-items-center gap-2">
-      <i class="fa-solid fa-clipboard-check"></i>
-      {{ isEnglish ? 'Step 4: Review Booking & Special Requests' : 'Bước 4: Xem Lại & Hoàn Tất Đơn Đặt Bàn' }}
-    </h4>
+  <div class="step-panel">
+    <h2 class="panel-title">{{ isEnglish ? 'Check and confirm' : 'Kiểm tra và xác nhận' }}</h2>
+    <p class="confirm-line">{{ summarySentence }}</p>
 
-    <div class="row g-4 mb-4">
-      <!-- Left: Summary Info & Voucher & Notes -->
-      <div class="col-lg-7">
-        <div class="p-4 bg-light rounded-4 border mb-3">
-          <h6 class="fw-bold text-dark mb-3">
-            <i class="fa-solid fa-circle-info text-danger me-2"></i>{{ isEnglish ? 'Reservation Overview' : 'Tóm Tắt Đơn Đặt Bàn' }}
-          </h6>
-
-          <div class="row g-2 mb-2">
-            <div class="col-sm-6">
-              <div class="p-2.5 bg-white rounded-3 border">
-                <small class="text-muted d-block fs-8">{{ isEnglish ? 'Customer Name' : 'Tên người đặt' }}</small>
-                <strong class="text-dark fs-7">{{ form.customerName }}</strong>
-              </div>
-            </div>
-            <div class="col-sm-6">
-              <div class="p-2.5 bg-white rounded-3 border">
-                <small class="text-muted d-block fs-8">{{ isEnglish ? 'Phone Number' : 'Số điện thoại' }}</small>
-                <strong class="text-dark fs-7">{{ form.customerPhone }}</strong>
-              </div>
-            </div>
-            <div class="col-sm-6">
-              <div class="p-2.5 bg-white rounded-3 border">
-                <small class="text-muted d-block fs-8">{{ isEnglish ? 'Dining Time' : 'Thời gian dùng bữa' }}</small>
-                <strong class="text-dark fs-7">{{ form.startAt ? new Date(form.startAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : '---' }}</strong>
-              </div>
-            </div>
-            <div class="col-sm-6">
-              <div class="p-2.5 bg-white rounded-3 border">
-                <small class="text-muted d-block fs-8">{{ isEnglish ? 'Guests' : 'Số khách' }}</small>
-                <strong class="text-dark fs-7">{{ form.guestsCount }} {{ isEnglish ? 'pax' : 'người' }}</strong>
-              </div>
-            </div>
-            <div class="col-12" v-if="selectedTables.length > 0">
-              <div class="p-2.5 bg-white rounded-3 border">
-                <small class="text-muted d-block fs-8">{{ isEnglish ? 'Assigned Tables' : 'Bàn đã chọn' }}</small>
-                <strong class="text-danger fs-7">{{ selectedTables.map(t => 'Bàn ' + t.tableNumber).join(' + ') }}</strong>
-              </div>
-            </div>
-            <div class="col-12">
-              <div class="p-2.5 bg-white rounded-3 border d-flex justify-content-between align-items-center">
-                <div>
-                  <small class="text-muted d-block fs-8">{{ isEnglish ? 'Booking Type' : 'Loại hình đặt chỗ' }}</small>
-                  <strong class="text-dark fs-7">
-                    {{ form.type === 'EVENT' ? (isEnglish ? '🎉 Event & Party Booking' : '🎉 Đặt Tiệc & Sự Kiện') : (isEnglish ? '🍽️ Standard Dining' : '🍽️ Dùng Bữa Thông Thường') }}
-                  </strong>
-                </div>
-                <span class="badge bg-light text-danger border border-danger rounded-pill px-2.5 py-1 fs-8 fw-semibold">
-                  <i class="fa-regular fa-clock me-1"></i>{{ form.type === 'EVENT' ? `${form.durationMinutes / 60} giờ (${form.durationMinutes}p)` : '120 phút (2 giờ)' }}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Special Request / Notes -->
-        <div class="mb-3">
-          <label class="form-label fw-semibold fs-7 text-dark">
-            <i class="fa-solid fa-comment-dots text-danger me-1"></i>
-            {{ isEnglish ? 'Special Request / Notes' : 'Ghi chú đặc biệt (Trang trí tiệc, ghế trẻ em, dị ứng...)' }}
-          </label>
-          <textarea
-            v-model="form.notes"
-            rows="2"
-            class="form-control fs-7 rounded-3"
-            :placeholder="isEnglish ? 'E.g: Birthday decor, baby chair, window seat...' : 'Ví dụ: Cần ghế trẻ em, trang trí sinh nhật, bàn gần cửa sổ...'"
-          ></textarea>
-        </div>
-      </div>
-
-      <!-- Right: Deposit Breakdown Box & Voucher Box -->
-      <div class="col-lg-5">
-        <div class="p-4 rounded-4 border bg-white shadow-sm h-100 d-flex flex-column justify-content-between">
-          <div>
-            <h6 class="fw-bold text-danger mb-3 pb-2 border-bottom d-flex align-items-center gap-2">
-              <i class="fa-solid fa-shield-halved"></i>
-              {{ isEnglish ? 'Deposit Payment Calculation' : 'Tính Toán Tiền Cọc Giữ Bàn' }}
-            </h6>
-
-            <!-- Khối Nhập Mã Giảm Giá / Voucher -->
-            <div class="p-3 bg-light rounded-4 border mb-3">
-              <label class="form-label fw-semibold fs-8 text-dark mb-1.5 d-flex align-items-center justify-content-between">
-                <span><i class="fa-solid fa-ticket text-danger me-1"></i>{{ isEnglish ? 'Voucher / Coupon Code' : 'Mã Giảm Giá & Ưu Đãi' }}</span>
-                <span v-if="appliedVoucher" class="badge bg-success rounded-pill px-2 py-0.5 fs-9">
-                  <i class="fa-solid fa-check me-1"></i>{{ isEnglish ? 'Applied' : 'Đã áp dụng' }}
-                </span>
-              </label>
-
-              <div v-if="!appliedVoucher" class="input-group input-group-sm">
-                <input
-                  v-model="voucherInput"
-                  type="text"
-                  class="form-control text-uppercase fw-bold fs-8"
-                  :placeholder="isEnglish ? 'Enter promo code (e.g. TRIAN2THANG9)' : 'Nhập mã (VD: TRIAN2THANG9)'"
-                  :disabled="checkingVoucher"
-                  @keyup.enter="handleApplyVoucher"
-                />
-                <button
-                  type="button"
-                  class="btn btn-danger fw-bold px-3"
-                  :disabled="!voucherInput.trim() || checkingVoucher"
-                  @click="handleApplyVoucher"
-                >
-                  <span v-if="checkingVoucher" class="spinner-border spinner-border-sm me-1"></span>
-                  <span v-else>{{ isEnglish ? 'Apply' : 'Áp Dụng' }}</span>
-                </button>
-              </div>
-
-              <!-- Thẻ Voucher Đã Áp Dụng -->
-              <div v-else class="d-flex justify-content-between align-items-center p-2 bg-success bg-opacity-10 border border-success rounded-3">
-                <div>
-                  <strong class="text-success fs-8 d-block">{{ appliedVoucher.title }}</strong>
-                  <small class="text-muted fs-9">Mã: <strong>{{ appliedVoucher.code }}</strong> · Giảm {{ (voucherDiscount || 0).toLocaleString('vi-VN') }}đ</small>
-                </div>
-                <button
-                  type="button"
-                  @click="handleRemoveVoucher"
-                  class="btn btn-sm btn-outline-danger rounded-circle p-1"
-                  style="width: 26px; height: 26px; line-height: 1;"
-                  title="Hủy mã"
-                >
-                  <i class="fa-solid fa-xmark fs-9"></i>
-                </button>
-              </div>
-
-              <small v-if="voucherError" class="text-danger fs-9 d-block mt-1">
-                <i class="fa-solid fa-circle-exclamation me-1"></i>{{ voucherError }}
-              </small>
-            </div>
-
-            <!-- Breakdown chi tiết tiền -->
-            <div class="space-y-2 mb-3">
-              <div class="d-flex justify-content-between fs-8 text-muted py-1">
-                <span>{{ isEnglish ? 'Table deposit base:' : 'Tiền cọc giữ bàn:' }}</span>
-                <span class="text-dark fw-semibold">{{ baseDeposit.toLocaleString('vi-VN') }}đ</span>
-              </div>
-              <div v-if="preOrderTotal > 0" class="d-flex justify-content-between fs-8 text-muted py-1">
-                <span>{{ isEnglish ? 'Pre-order deposit (50%):' : 'Cọc món ăn trước (50%):' }}</span>
-                <span class="text-dark fw-semibold">{{ (preOrderTotal * 0.5).toLocaleString('vi-VN') }}đ</span>
-              </div>
-              <div v-if="voucherDiscount > 0" class="d-flex justify-content-between fs-8 text-success py-1 fw-bold">
-                <span><i class="fa-solid fa-tag me-1"></i>{{ isEnglish ? 'Discount voucher:' : 'Mã giảm giá (' + (appliedVoucher?.code || '') + '):' }}</span>
-                <span>-{{ voucherDiscount.toLocaleString('vi-VN') }}đ</span>
-              </div>
-              <div class="d-flex justify-content-between fs-8 text-muted py-1 border-top pt-2">
-                <span class="fw-bold text-dark">{{ isEnglish ? 'Total deposit required:' : 'Tổng tiền cọc VietQR:' }}</span>
-                <strong class="text-danger fs-6">{{ finalDeposit.toLocaleString('vi-VN') }}đ</strong>
-              </div>
-            </div>
-
-            <div class="alert alert-info rounded-3 p-2.5 small mb-0 fs-8">
-              <i class="fa-solid fa-circle-info me-1"></i>
-              {{ isEnglish ? 'Deposit will be 100% deducted from your final bill during checkout.' : 'Tiền cọc sẽ được cấn trừ 100% vào hóa đơn thanh toán khi bạn dùng bữa xong tại nhà hàng.' }}
-            </div>
-          </div>
-
-          <div v-if="error" class="alert alert-danger py-2 px-3 rounded-3 small mt-3 mb-0">
-            <i class="fa-solid fa-circle-exclamation me-1"></i>{{ error }}
-          </div>
-        </div>
-      </div>
+    <div class="mb-4">
+      <label class="field-label" for="rv-notes">
+        {{ isEnglish ? 'Anything we should know?' : 'Quán cần lưu ý gì không?' }}
+        <span class="optional">{{ isEnglish ? '(optional)' : '(không bắt buộc)' }}</span>
+      </label>
+      <textarea
+        id="rv-notes"
+        v-model="form.notes"
+        rows="3"
+        class="form-control"
+        :placeholder="isEnglish ? 'Baby chair, birthday decorations, allergies, a window table…' : 'Ghế trẻ em, trang trí sinh nhật, dị ứng món, bàn gần cửa sổ…'"
+      ></textarea>
     </div>
 
-    <!-- Navigation Buttons -->
-    <div class="d-flex justify-content-between align-items-center pt-3 border-top">
-      <button type="button" @click="$emit('back')" class="btn btn-outline-secondary rounded-pill px-4 fw-bold">
-        <i class="fa-solid fa-arrow-left me-2"></i> {{ isEnglish ? 'Back' : 'Quay Lại' }}
-      </button>
+    <div class="mb-4">
+      <label class="field-label" for="rv-voucher">{{ isEnglish ? 'Voucher code' : 'Mã giảm giá' }}</label>
+      <div v-if="!appliedVoucher" class="voucher-row">
+        <input
+          id="rv-voucher"
+          v-model="voucherInput"
+          type="text"
+          class="form-control voucher-input"
+          :disabled="checkingVoucher"
+          :aria-invalid="!!voucherError"
+          :aria-describedby="voucherError ? 'rv-voucher-err' : undefined"
+          autocomplete="off"
+          @keyup.enter="handleApplyVoucher"
+        />
+        <button
+          type="button"
+          class="btn btn-outline-dark"
+          :disabled="!voucherInput.trim() || checkingVoucher"
+          @click="handleApplyVoucher"
+        >
+          <span v-if="checkingVoucher" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+          <span v-else>{{ isEnglish ? 'Apply' : 'Áp dụng' }}</span>
+        </button>
+      </div>
+      <div v-else class="voucher-on">
+        <div>
+          <strong>{{ appliedVoucher.code }}</strong>
+          <span>{{ appliedVoucher.title }}, {{ isEnglish ? 'saves' : 'giảm' }} {{ (voucherDiscount || 0).toLocaleString('vi-VN') }}đ</span>
+        </div>
+        <button type="button" class="link-inline" @click="handleRemoveVoucher">
+          {{ isEnglish ? 'Remove' : 'Bỏ mã' }}
+        </button>
+      </div>
+      <small v-if="voucherError" id="rv-voucher-err" class="voucher-err" role="alert">{{ voucherError }}</small>
+    </div>
 
-      <button
-        type="button"
-        @click="handleSubmit"
-        :disabled="loading"
-        class="btn btn-danger btn-lg rounded-pill px-5 fw-bold shadow-sm"
-      >
-        <span v-if="loading" class="spinner-border spinner-border-sm me-2"></span>
-        <i v-else class="fa-solid fa-calendar-check me-2"></i>
-        {{ isEnglish ? 'Confirm Booking Now' : 'Xác Nhận & Đặt Bàn Ngay' }}
+    <dl class="bill">
+      <div class="bill-row">
+        <dt>{{ isEnglish ? 'Table deposit' : 'Cọc giữ bàn' }}</dt>
+        <dd>{{ baseDeposit.toLocaleString('vi-VN') }}đ</dd>
+      </div>
+      <div v-if="preOrderTotal > 0" class="bill-row">
+        <dt>{{ isEnglish ? 'Pre-order deposit (50%)' : 'Cọc món đặt trước (50%)' }}</dt>
+        <dd>{{ (preOrderTotal * 0.5).toLocaleString('vi-VN') }}đ</dd>
+      </div>
+      <div v-if="voucherDiscount > 0" class="bill-row discount">
+        <dt>{{ isEnglish ? 'Voucher' : 'Mã giảm giá' }} {{ appliedVoucher?.code }}</dt>
+        <dd>−{{ voucherDiscount.toLocaleString('vi-VN') }}đ</dd>
+      </div>
+      <div class="bill-row total">
+        <dt>{{ isEnglish ? 'Deposit to pay now' : 'Cọc cần chuyển khoản' }}</dt>
+        <dd>{{ finalDeposit.toLocaleString('vi-VN') }}đ</dd>
+      </div>
+    </dl>
+    <p class="bill-note">
+      {{ finalDeposit > 0
+        ? (isEnglish ? 'You pay by VietQR on the next screen. The deposit comes off your final bill.' : 'Bạn chuyển khoản qua VietQR ở màn hình kế tiếp. Tiền cọc được trừ vào hóa đơn cuối.')
+        : (isEnglish ? 'No deposit needed for this booking.' : 'Đơn này không cần đặt cọc.') }}
+    </p>
+
+    <div v-if="error" class="alert alert-danger py-2 px-3 small mb-4" role="alert">{{ error }}</div>
+
+    <div class="panel-actions">
+      <button type="button" @click="$emit('back')" class="btn btn-outline-dark">
+        {{ isEnglish ? 'Back' : 'Quay lại' }}
+      </button>
+      <button type="button" @click="handleSubmit" :disabled="loading" class="btn btn-danger btn-lg px-4">
+        <span v-if="loading" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+        {{ isEnglish ? 'Book this table' : 'Đặt bàn' }}
       </button>
     </div>
   </div>
@@ -234,6 +137,20 @@ const checkingVoucher = ref(false);
 const selectedTables = computed(() => {
   const ids = new Set(props.form.tableIds || []);
   return props.tables.filter((t) => ids.has(t._id));
+});
+
+// Một câu tóm tắt để khách đọc lại trước khi bấm đặt
+const summarySentence = computed(() => {
+  const en = props.isEnglish;
+  const t = selectedTables.value[0];
+  const d = props.form.startAt ? new Date(props.form.startAt) : null;
+  const when = d && !Number.isNaN(d.getTime())
+    ? `${d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}, ${d.toLocaleDateString(en ? "en-GB" : "vi-VN", { weekday: "long", day: "numeric", month: "numeric" })}`
+    : "";
+  const table = t ? `${en ? "Table" : "Bàn"} ${t.tableNumber}` : (en ? "A table" : "Một bàn");
+  return en
+    ? `${table} at ${when}, for ${props.form.guestsCount} guests, booked by ${props.form.customerName}.`
+    : `${table} lúc ${when}, cho ${props.form.guestsCount} người, đặt bởi ${props.form.customerName}.`;
 });
 
 const preOrderTotal = computed(() => {
@@ -304,7 +221,81 @@ const handleSubmit = () => {
 </script>
 
 <style scoped>
-.space-y-2 > * + * {
-  margin-top: 0.5rem;
+.confirm-line {
+  font-size: 1.0625rem;
+  color: var(--cham);
+  background: var(--suong);
+  border-left: 4px solid var(--cham);
+  border-radius: var(--r-sm);
+  padding: 0.75rem 1rem;
+  margin: 0 0 1.5rem;
+}
+.optional { font-weight: 400; color: var(--muted); }
+.voucher-row .btn { white-space: nowrap; flex-shrink: 0; }
+.voucher-row {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 420px;
+}
+.voucher-input { text-transform: uppercase; font-weight: 600; }
+.voucher-on {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 420px;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--mien-nam);
+  background: #ecf5ef;
+  border-radius: var(--r-sm);
+  font-size: 0.9375rem;
+}
+.voucher-on strong { color: var(--mien-nam); margin-right: 0.4rem; }
+.voucher-on span { color: var(--cham); }
+.voucher-err {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--cua-dark);
+  font-size: 0.875rem;
+}
+.link-inline {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--cua);
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.bill {
+  margin: 0;
+  max-width: 420px;
+}
+.bill-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem 0;
+  font-size: 0.9375rem;
+}
+.bill-row dt { font-weight: 400; color: var(--muted); }
+.bill-row dd { margin: 0; color: var(--cham); font-variant-numeric: tabular-nums; }
+.bill-row.discount dt,
+.bill-row.discount dd { color: var(--mien-nam); font-weight: 600; }
+.bill-row.total {
+  border-top: 2px solid var(--cham);
+  margin-top: 0.35rem;
+  padding-top: 0.6rem;
+}
+.bill-row.total dt { color: var(--cham); font-weight: 700; }
+.bill-row.total dd { color: var(--cua); font-weight: 700; font-size: 1.25rem; }
+.bill-note {
+  max-width: 420px;
+  font-size: 0.875rem;
+  color: var(--muted);
+  margin: 0.35rem 0 1.5rem;
 }
 </style>

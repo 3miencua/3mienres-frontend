@@ -86,8 +86,15 @@
                 ? (isEnglish ? 'Deposit Confirmed' : 'Đã xác nhận nộp cọc')
                 : (isEnglish ? 'Pending deposit confirmation' : 'Chờ xác nhận cọc') }}
           </small>
+          <router-link
+            v-if="r.depositStatus === 'UNPAID' && r.depositAmount > 0 && ['PENDING', 'CONFIRMED'].includes(r.status)"
+            :to="`/thanh-toan/coc/${r.reservationCode}`"
+            class="btn btn-danger btn-sm rounded-pill fw-bold w-100 mt-2"
+          >
+            <i class="fa-solid fa-credit-card me-1"></i> {{ isEnglish ? 'Pay deposit online' : 'Trả cọc online' }}
+          </router-link>
           <button
-            v-if="r.depositStatus === 'UNPAID' && r.depositAmount > 0 && r.status !== 'CANCELLED'"
+            v-if="demoPayment && r.depositStatus === 'UNPAID' && r.depositAmount > 0 && r.status !== 'CANCELLED'"
             @click="$emit('demo-deposit', r)"
             class="btn btn-warning btn-sm rounded-pill fw-bold w-100 mt-2 shadow-2xs text-dark"
             style="font-size: 0.72rem;"
@@ -208,7 +215,7 @@
                     :alt="item.dish?.name"
                     class="rounded-3 object-fit-cover flex-shrink-0"
                     style="width: 44px; height: 44px;"
-                    onerror="this.src='/images/dishes/default-dish.jpg'"
+                    onerror="this.src='/placeholders/dish.svg'"
                   />
                   <div>
                     <div class="fw-bold text-dark fs-7 lh-sm">{{ item.dish?.name || (isEnglish ? 'Dish' : 'Món ăn') }}</div>
@@ -272,7 +279,7 @@
                       :alt="item.dish?.name"
                       class="rounded-2 object-fit-cover flex-shrink-0"
                       style="width: 32px; height: 32px;"
-                      onerror="this.src='/images/dishes/default-dish.jpg'"
+                      onerror="this.src='/placeholders/dish.svg'"
                     />
                     <span class="text-dark fs-7 fw-medium">{{ item.dish?.name || (isEnglish ? 'Dish' : 'Món') }}</span>
                   </div>
@@ -316,6 +323,9 @@ const props = defineProps({
 });
 
 defineEmits(["demo-deposit", "reschedule", "cancel"]);
+
+// Nút giả lập nộp cọc chỉ hiện khi demo (VITE_DEMO_PAYMENT=true, backend cũng phải bật DEMO_PAYMENT=true)
+const demoPayment = import.meta.env.VITE_DEMO_PAYMENT === "true";
 
 const FLOW = ["PENDING", "CONFIRMED", "ARRIVED", "COMPLETED"];
 

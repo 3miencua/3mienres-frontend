@@ -1,28 +1,38 @@
-// Đường dẫn gốc định nghĩa cho ảnh món ăn tĩnh và backend server
-const BACKEND_URL = "http://localhost:3000";
-const BASE_UPLOADS_URL = "/uploads/dishes/";
+// Mọi hình (món, mâm, hero, bản đồ, khu vực...) nằm trên Cloudflare R2.
+// Key giữ nguyên cấu trúc thư mục docs/redesign/assets, VD "dishes/bac/pho-bo/card.webp".
+// FE chỉ giữ logo/favicon và hình chờ (skeleton, loading) trong /public.
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:3000";
+const R2_BASE = (import.meta.env.VITE_R2_PUBLIC_URL || "").replace(/\/+$/, "") || "/r2-dev";
 
-export function getImageUrl(imageNameOrPath) {
-  if (!imageNameOrPath || imageNameOrPath === "default-dish.jpg" || imageNameOrPath.includes("dish-placeholder")) {
-    return `${BASE_UPLOADS_URL}cua-rang-me-ca-mau.jpg`;
-  }
+export const PLACEHOLDER_DISH = "/placeholders/dish.svg";
+export const LOADING_IMG = "/placeholders/loading.svg";
 
-  // 1. Nếu là URL tuyệt đối đầy đủ (http:// hoặc https://)
-  if (imageNameOrPath.startsWith("http://") || imageNameOrPath.startsWith("https://")) {
-    return imageNameOrPath;
-  }
-
-  // 2. Nếu là đường dẫn bắt đầu bằng /uploads/
-  if (imageNameOrPath.startsWith("/uploads/")) {
-    // Nếu là file tĩnh cục bộ có sẵn trong /uploads/dishes/ hoặc /uploads/banners/
-    if (imageNameOrPath.startsWith("/uploads/dishes/") || imageNameOrPath.startsWith("/uploads/banners/")) {
-      return imageNameOrPath;
-    }
-    // Nếu là ảnh upload mới trên backend (/uploads/img-... hoặc /uploads/lau-...)
-    return `${BACKEND_URL}${imageNameOrPath}`;
-  }
-
-  // 3. Nếu truyền dạng filename thuần túy (e.g. "cua-rang-me-ca-mau.jpg")
-  const fileName = imageNameOrPath.split("/").pop();
-  return `${BASE_UPLOADS_URL}${fileName}`;
+/** URL tuyệt đối cho một key trên R2. */
+export function asset(key) {
+  return `${R2_BASE}/${String(key).replace(/^\/+/, "")}`;
 }
+
+/**
+ * Ảnh món / mâm cơm.
+ * - Rỗng → ảnh skeleton
+ * - URL đầy đủ → giữ nguyên
+ * - "/uploads/..." → ảnh cũ trên backend (giai đoạn chuyển tiếp)
+ * - Key R2 không đuôi ("dishes/bac/pho-bo") → ghép biến thể: card | thumb | hero
+ * - Key R2 có đuôi → dùng thẳng
+ */
+export function getImageUrl(image, variant = "card") {
+  if (!image || image === "default-dish.jpg" || image.includes("dish-placeholder")) return PLACEHOLDER_DISH;
+  if (/^https?:\/\//.test(image) || image.startsWith("data:")) return image;
+  if (image.startsWith("/uploads/")) return `${BACKEND_URL}${image}`;
+  const key = image.replace(/^\/+/, "");
+  if (/\.(webp|png|jpe?g|svg|gif)$/i.test(key)) return asset(key);
+  return asset(`${key}/${variant}.webp`);
+}
+
+/** Dùng cho @error của <img>: thay bằng skeleton, tránh lặp vô hạn. */
+export function onImgError(e) {
+  if (!e.target.src.endsWith(PLACEHOLDER_DISH)) e.target.src = PLACEHOLDER_DISH;
+}
+
+/** Ảnh hero trang chủ theo miền: bac | trung | nam. */
+export const heroImage = (region, size = "desktop") => asset(`hero/${region}/${size}.webp`);

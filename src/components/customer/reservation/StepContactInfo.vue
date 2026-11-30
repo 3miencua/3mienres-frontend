@@ -1,198 +1,95 @@
 <template>
-  <div class="wizard-panel">
-    <h4 class="fw-bold text-danger brand-font mb-4 d-flex align-items-center gap-2">
-      <i class="fa-solid fa-address-card"></i>
-      {{ isEnglish ? 'Step 1: Customer Contact & Booking Type' : 'Bước 1: Thông Tin & Loại Hình Đặt Bàn' }}
-    </h4>
+  <div class="step-panel">
+    <h2 class="panel-title">{{ isEnglish ? 'What is the occasion?' : 'Bạn đặt bàn cho dịp gì?' }}</h2>
 
-    <!-- ═══ 1. LỰA CHỌN LOẠI HÌNH ĐẶT BÀN (BOOKING TYPE) ═══ -->
-    <div class="mb-4">
-      <label class="form-label fw-bold fs-7 text-dark mb-2">
-        <i class="fa-solid fa-champagne-glasses text-danger me-1"></i>
-        {{ isEnglish ? 'Select Booking Type' : 'Chọn Loại Hình Dùng Bữa / Đặt Tiệc' }} <span class="text-danger">*</span>
-      </label>
+    <div class="type-grid" role="radiogroup" :aria-label="isEnglish ? 'Booking type' : 'Loại đặt bàn'">
+      <button
+        type="button"
+        role="radio"
+        :aria-checked="form.type === 'NORMAL'"
+        :class="['type-opt', { on: form.type === 'NORMAL' }]"
+        @click="selectBookingType('NORMAL')"
+      >
+        <span class="type-name">{{ isEnglish ? 'A regular meal' : 'Bữa ăn thường' }}</span>
+        <span class="type-desc">{{ isEnglish ? 'Family, friends, lunch or dinner. Table held for 2 hours.' : 'Gia đình, bạn bè, bữa trưa hay tối. Giữ bàn 2 tiếng.' }}</span>
+      </button>
+      <button
+        type="button"
+        role="radio"
+        :aria-checked="form.type === 'EVENT'"
+        :class="['type-opt', { on: form.type === 'EVENT' }]"
+        @click="selectBookingType('EVENT')"
+      >
+        <span class="type-name">{{ isEnglish ? 'A party or event' : 'Tiệc, sự kiện' }}</span>
+        <span class="type-desc">{{ isEnglish ? 'Birthdays, company dinners, year-end parties. 3 to 8 hours.' : 'Sinh nhật, thôi nôi, liên hoan công ty, tất niên. Từ 3 đến 8 tiếng.' }}</span>
+      </button>
+    </div>
 
-      <div class="row g-3">
-        <!-- Option 1: Dùng bữa thông thường -->
-        <div class="col-md-6">
-          <div
-            @click="selectBookingType('NORMAL')"
-            :class="[
-              'p-3 rounded-4 border-2 cursor-pointer transition-all h-100',
-              form.type === 'NORMAL' ? 'border-danger bg-danger bg-opacity-10 shadow-sm' : 'border bg-white hover-shadow'
-            ]"
-          >
-            <div class="d-flex align-items-center justify-content-between mb-1">
-              <div class="d-flex align-items-center gap-2">
-                <i class="fa-solid fa-utensils text-danger fs-5"></i>
-                <strong class="text-dark fs-7">
-                  {{ isEnglish ? 'Standard Dining' : 'Dùng Bữa Thông Thường' }}
-                </strong>
-              </div>
-              <span class="badge bg-danger rounded-pill fs-9" v-if="form.type === 'NORMAL'">
-                <i class="fa-solid fa-check"></i>
-              </span>
-            </div>
-            <p class="text-muted fs-8 mb-1">
-              {{ isEnglish ? 'For family meals, friend gatherings, lunch & dinner.' : 'Phù hợp cho bữa ăn gia đình, bạn bè, ăn trưa hoặc ăn tối thường nhật.' }}
-            </p>
-            <span class="badge bg-white text-danger border border-danger rounded-pill px-2.5 py-0.5 fs-9 fw-semibold">
-              <i class="fa-regular fa-clock me-1"></i>Thời lượng tiêu chuẩn: 120 phút (2 giờ)
-            </span>
-          </div>
-        </div>
-
-        <!-- Option 2: Đặt tiệc & Sự kiện -->
-        <div class="col-md-6">
-          <div
-            @click="selectBookingType('EVENT')"
-            :class="[
-              'p-3 rounded-4 border-2 cursor-pointer transition-all h-100',
-              form.type === 'EVENT' ? 'border-danger bg-danger bg-opacity-10 shadow-sm' : 'border bg-white hover-shadow'
-            ]"
-          >
-            <div class="d-flex align-items-center justify-content-between mb-1">
-              <div class="d-flex align-items-center gap-2">
-                <i class="fa-solid fa-cake-candles text-danger fs-5"></i>
-                <strong class="text-dark fs-7">
-                  {{ isEnglish ? 'Party & Event Booking' : 'Đặt Tiệc & Sự Kiện' }}
-                </strong>
-              </div>
-              <span class="badge bg-danger rounded-pill fs-9" v-if="form.type === 'EVENT'">
-                <i class="fa-solid fa-check"></i>
-              </span>
-            </div>
-            <p class="text-muted fs-8 mb-1">
-              {{ isEnglish ? 'Birthday, anniversary, company year-end, meetings.' : 'Tiệc sinh nhật, thôi nôi, liên hoan công ty, hội nghị, tất niên...' }}
-            </p>
-            <span class="badge bg-warning text-dark rounded-pill px-2.5 py-0.5 fs-9 fw-bold">
-              <i class="fa-solid fa-sparkles me-1"></i>Thời lượng mở rộng: 3 – 8 tiếng
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Thời lượng tùy chỉnh cho Sự kiện -->
-      <div v-if="form.type === 'EVENT'" class="p-3 bg-light rounded-4 border mt-3 animate-fade">
-        <label class="form-label fw-semibold fs-8 text-dark mb-1.5 d-flex align-items-center justify-content-between">
-          <span><i class="fa-regular fa-hourglass-half text-danger me-1"></i>{{ isEnglish ? 'Expected Event Duration:' : 'Thời Lượng Dự Kiến Diễn Ra Tiệc:' }}</span>
-          <span class="text-danger fw-bold fs-8">{{ form.durationMinutes / 60 }} giờ ({{ form.durationMinutes }} phút)</span>
-        </label>
-        <div class="d-flex flex-wrap gap-2">
-          <button
-            v-for="d in durationOptions"
-            :key="d.minutes"
-            type="button"
-            @click="form.durationMinutes = d.minutes"
-            :class="[
-              'btn btn-sm rounded-pill px-3 fs-8 fw-semibold transition-all',
-              form.durationMinutes === d.minutes ? 'btn-danger shadow-sm' : 'btn-white border text-dark'
-            ]"
-          >
-            {{ d.label }}
-          </button>
-        </div>
-        <small class="text-muted fs-9 d-block mt-1.5">
-          <i class="fa-solid fa-circle-info text-primary me-1"></i>Hệ thống sẽ giữ bàn và chuẩn bị không gian chu đáo xuyên suốt toàn bộ thời lượng sự kiện của bạn.
-        </small>
+    <div v-if="form.type === 'EVENT'" class="duration">
+      <p class="field-label" id="dur-label">{{ isEnglish ? 'How long will the party run?' : 'Tiệc kéo dài bao lâu?' }}</p>
+      <div class="chip-row" role="radiogroup" aria-labelledby="dur-label">
+        <button
+          v-for="d in durationOptions"
+          :key="d.minutes"
+          type="button"
+          role="radio"
+          :aria-checked="form.durationMinutes === d.minutes"
+          :class="['chip', { on: form.durationMinutes === d.minutes }]"
+          @click="form.durationMinutes = d.minutes"
+        >
+          {{ isEnglish ? d.en : d.label }}
+        </button>
       </div>
     </div>
 
-    <!-- ═══ 2. THÔNG TIN LIÊN HỆ NGƯỜI ĐẶT BÀN ═══ -->
-    <div class="row g-4 mb-4">
+    <h2 class="panel-title mt-4">{{ isEnglish ? 'Who is booking?' : 'Ai là người đặt?' }}</h2>
+    <div class="row g-3 mb-4">
       <div class="col-md-6">
-        <label class="form-label fw-semibold fs-7 text-dark">
-          {{ isEnglish ? 'Full Name' : 'Họ và tên người đặt' }} <span class="text-danger">*</span>
-        </label>
-        <div class="form-control-icon">
-          <input
-            v-model="form.customerName"
-            type="text"
-            class="form-control py-3 fs-7"
-            placeholder="Ví dụ: Nguyễn Văn A"
-            required
-          />
-          <i class="fa-solid fa-user"></i>
-        </div>
+        <label class="field-label" for="rv-name">{{ isEnglish ? 'Full name' : 'Họ và tên' }}</label>
+        <input id="rv-name" v-model="form.customerName" type="text" class="form-control" autocomplete="name" required />
       </div>
-
       <div class="col-md-6">
-        <label class="form-label fw-semibold fs-7 text-dark">
-          {{ isEnglish ? 'Phone Number' : 'Số điện thoại liên hệ' }} <span class="text-danger">*</span>
-        </label>
-        <div class="form-control-icon">
-          <input
-            v-model="form.customerPhone"
-            type="tel"
-            class="form-control py-3 fs-7"
-            placeholder="Ví dụ: 0988776655"
-            required
-          />
-          <i class="fa-solid fa-phone"></i>
-        </div>
+        <label class="field-label" for="rv-phone">{{ isEnglish ? 'Phone number' : 'Số điện thoại' }}</label>
+        <input id="rv-phone" v-model="form.customerPhone" type="tel" class="form-control" autocomplete="tel" inputmode="tel" required />
       </div>
-
       <div class="col-md-6">
-        <label class="form-label fw-semibold fs-7 text-dark">
-          {{ isEnglish ? 'Number of Guests' : 'Số lượng khách (Số người)' }} <span class="text-danger">*</span>
-        </label>
-        <div class="input-group">
+        <label class="field-label" for="rv-guests">{{ isEnglish ? 'Number of guests' : 'Số khách' }}</label>
+        <div class="stepper">
           <button
             type="button"
-            class="btn btn-outline-secondary px-3 py-2.5"
+            class="stepper-btn"
+            :disabled="form.guestsCount <= 1"
+            :aria-label="isEnglish ? 'One fewer guest' : 'Bớt một khách'"
             @click="form.guestsCount > 1 ? form.guestsCount-- : null"
           >
             <i class="fa-solid fa-minus"></i>
           </button>
-          <input
-            v-model.number="form.guestsCount"
-            type="number"
-            min="1"
-            max="100"
-            class="form-control text-center fw-bold fs-6 py-2.5"
-            placeholder="Số người"
-            required
-          />
+          <input id="rv-guests" v-model.number="form.guestsCount" type="number" min="1" max="100" class="form-control stepper-input" required />
           <button
             type="button"
-            class="btn btn-outline-secondary px-3 py-2.5"
+            class="stepper-btn"
+            :aria-label="isEnglish ? 'One more guest' : 'Thêm một khách'"
             @click="form.guestsCount++"
           >
             <i class="fa-solid fa-plus"></i>
           </button>
         </div>
-        <small class="text-muted fs-8 mt-1 d-block">
-          {{ isEnglish ? 'Specify how many guests will dine at the restaurant.' : 'Nhập chính xác số người để nhà hàng chuẩn bị không gian chu đáo.' }}
-        </small>
       </div>
-
       <div class="col-md-6">
-        <label class="form-label fw-semibold fs-7 text-dark">
-          {{ isEnglish ? 'Email (Optional)' : 'Địa chỉ Email (Nhận mã vé đặt bàn)' }}
+        <label class="field-label" for="rv-email">
+          {{ isEnglish ? 'Email' : 'Email' }} <span class="optional">{{ isEnglish ? '(optional)' : '(không bắt buộc)' }}</span>
         </label>
-        <div class="form-control-icon">
-          <input
-            v-model="form.customerEmail"
-            type="email"
-            class="form-control py-3 fs-7"
-            placeholder="email@example.com"
-          />
-          <i class="fa-solid fa-envelope"></i>
-        </div>
-        <small class="text-muted fs-8 mt-1 d-block">
-          {{ isEnglish ? 'Used to receive booking confirmation card.' : 'Dùng để gửi thẻ vé check-in và hóa đơn điện tử.' }}
-        </small>
+        <input id="rv-email" v-model="form.customerEmail" type="email" class="form-control" autocomplete="email" aria-describedby="rv-email-hint" />
+        <small id="rv-email-hint" class="field-hint">{{ isEnglish ? 'We send your check-in code here.' : 'Quán gửi mã check-in vào email này.' }}</small>
       </div>
     </div>
 
-    <div v-if="error" class="alert alert-danger py-2 px-3 rounded-3 small mb-4">
-      <i class="fa-solid fa-circle-exclamation me-1"></i>{{ error }}
-    </div>
+    <div v-if="error" class="alert alert-danger py-2 px-3 small mb-4" role="alert">{{ error }}</div>
 
-    <div class="d-flex justify-content-end pt-3">
-      <button type="button" @click="$emit('next')" class="btn btn-danger btn-lg rounded-pill px-5 fw-bold shadow-sm">
-        {{ isEnglish ? 'Next: Select Table' : 'Tiếp Theo: Chọn Thời Gian & Bàn' }}
-        <i class="fa-solid fa-arrow-right ms-2"></i>
+    <div class="panel-actions">
+      <span></span>
+      <button type="button" @click="$emit('next')" class="btn btn-danger btn-lg px-4">
+        {{ isEnglish ? 'Choose time and table' : 'Chọn giờ và bàn' }}
       </button>
     </div>
   </div>
@@ -217,10 +114,10 @@ const props = defineProps({
 defineEmits(["next"]);
 
 const durationOptions = [
-  { label: "3 tiếng (180 phút)", minutes: 180 },
-  { label: "4 tiếng (240 phút)", minutes: 240 },
-  { label: "5 tiếng (300 phút)", minutes: 300 },
-  { label: "Cả ngày (8 tiếng - 480 phút)", minutes: 480 },
+  { label: "3 tiếng", en: "3 hours", minutes: 180 },
+  { label: "4 tiếng", en: "4 hours", minutes: 240 },
+  { label: "5 tiếng", en: "5 hours", minutes: 300 },
+  { label: "Cả ngày (8 tiếng)", en: "All day (8 hours)", minutes: 480 },
 ];
 
 const selectBookingType = (type) => {
@@ -234,27 +131,55 @@ const selectBookingType = (type) => {
 </script>
 
 <style scoped>
-.form-control-icon {
-  position: relative;
+.type-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
 }
-.form-control-icon i {
-  position: absolute;
-  top: 50%;
-  right: 1.25rem;
-  transform: translateY(-50%);
-  color: #a0aec0;
+.type-opt {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  text-align: left;
+  padding: 1rem 1.1rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--vo-so);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
-.cursor-pointer {
-  cursor: pointer;
+.type-opt:hover { border-color: var(--cham); }
+.type-opt.on {
+  border-color: var(--cua);
+  background: var(--cua-soft);
+  box-shadow: inset 4px 0 0 var(--cua);
 }
-.hover-shadow:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  border-color: #fca5a5 !important;
+.type-name { font-weight: 700; color: var(--cham); }
+.type-desc { font-size: 0.875rem; color: var(--muted); }
+.duration { margin-top: 1rem; }
+.optional { font-weight: 400; color: var(--muted); }
+.stepper {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: var(--vo-so);
 }
-.transition-all {
-  transition: all 0.2s ease;
+.stepper-btn {
+  width: 48px;
+  border: 0;
+  background: var(--suong);
+  color: var(--cham);
 }
-.btn-white {
-  background: #ffffff;
+.stepper-btn:hover:not(:disabled) { background: #e2e7e3; }
+.stepper-btn:disabled { opacity: 0.4; }
+.stepper-input {
+  border: 0;
+  border-radius: 0;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+@media (max-width: 575.98px) {
+  .type-grid { grid-template-columns: 1fr; }
 }
 </style>
