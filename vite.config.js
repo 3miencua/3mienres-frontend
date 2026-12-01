@@ -27,4 +27,11 @@ const r2DevAssets = () => ({
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [vue(), r2DevAssets()],
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
+  test: {
+    environment: 'jsdom',
+    include: ['src/**/*.test.js'],
+  },
 })
