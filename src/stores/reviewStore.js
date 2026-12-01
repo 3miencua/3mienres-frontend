@@ -1,14 +1,16 @@
 import { defineStore } from "pinia";
-import api from "../services/api";
+import { reviews as reviewsApi, feedbacks as feedbacksApi } from "@/api";
+
+const EMPTY_META = { page: 1, limit: 10, total: 0, totalPages: 0 };
 
 export const useReviewStore = defineStore("review", {
   state: () => ({
     allReviews: [],
-    reviewMeta: { page: 1, limit: 10, total: 0, totalPages: 0 },
+    reviewMeta: { ...EMPTY_META },
     reviewStats: null,
 
     allFeedbacks: [],
-    feedbackMeta: { page: 1, limit: 10, total: 0, totalPages: 0 },
+    feedbackMeta: { ...EMPTY_META },
     feedbackStats: null,
 
     loading: false,
@@ -18,136 +20,76 @@ export const useReviewStore = defineStore("review", {
     // ═══ REVIEWS (ĐÁNH GIÁ MÓN ĂN) ═══
     async fetchDishReviews(dishId) {
       try {
-        const res = await api.get(`/reviews/dish/${dishId}`);
-        return res.data.data.reviews || [];
+        return (await reviewsApi.byDish(dishId)) || [];
       } catch (err) {
         console.error("Lỗi tải đánh giá món ăn:", err);
         return [];
       }
     },
-
-    async submitReview({ dishId, rating, comment }) {
-      try {
-        const res = await api.post("/reviews", { dishId, rating, comment });
-        return res.data;
-      } catch (err) {
-        throw new Error(err.response?.data?.message || "Gửi đánh giá thất bại!");
-      }
+    submitReview({ dishId, rating, comment }) {
+      return reviewsApi.create({ dishId, rating, comment });
     },
-
     async fetchAllReviews(params = {}) {
       this.loading = true;
       try {
-        const res = await api.get("/reviews", { params });
-        this.allReviews = res.data.data.reviews || [];
-        this.reviewMeta = {
-          page: res.data.page || 1,
-          limit: res.data.limit || 10,
-          total: res.data.total || 0,
-          totalPages: res.data.totalPages || 0,
-        };
-        return res.data;
+        const { items, meta } = await reviewsApi.list(params);
+        this.allReviews = items;
+        this.reviewMeta = { ...EMPTY_META, ...meta };
       } catch (err) {
         console.error("Lỗi lấy danh sách đánh giá:", err);
-        return { data: { reviews: [] } };
       } finally {
         this.loading = false;
       }
+      return this.allReviews;
     },
-
     async fetchReviewStats() {
       try {
-        const res = await api.get("/reviews/stats");
-        this.reviewStats = res.data.data;
-        return res.data.data;
+        this.reviewStats = await reviewsApi.stats();
       } catch (err) {
         console.error("Lỗi lấy thống kê đánh giá:", err);
       }
+      return this.reviewStats;
     },
-
-    async replyReview(reviewId, replyComment) {
-      try {
-        const res = await api.patch(`/reviews/${reviewId}/reply`, { replyComment });
-        return res.data;
-      } catch (err) {
-        throw new Error(err.response?.data?.message || "Phản hồi đánh giá thất bại!");
-      }
+    replyReview(reviewId, replyComment) {
+      return reviewsApi.reply(reviewId, replyComment);
     },
-
-    async toggleReviewStatus(reviewId, status) {
-      try {
-        const res = await api.patch(`/reviews/${reviewId}/status`, { status });
-        return res.data;
-      } catch (err) {
-        throw new Error(err.response?.data?.message || "Đổi trạng thái đánh giá thất bại!");
-      }
+    toggleReviewStatus(reviewId, status) {
+      return reviewsApi.setStatus(reviewId, { status });
     },
-
-    async deleteReview(reviewId) {
-      try {
-        const res = await api.delete(`/reviews/${reviewId}`);
-        return res.data;
-      } catch (err) {
-        throw new Error(err.response?.data?.message || "Xóa đánh giá thất bại!");
-      }
+    deleteReview(reviewId) {
+      return reviewsApi.remove(reviewId);
     },
 
     // ═══ FEEDBACKS (GÓP Ý & PHẢN HỒI DỊCH VỤ) ═══
-    async submitFeedback(payload) {
-      try {
-        const res = await api.post("/feedbacks", payload);
-        return res.data;
-      } catch (err) {
-        throw new Error(err.response?.data?.message || "Gửi góp ý thất bại!");
-      }
+    submitFeedback(payload) {
+      return feedbacksApi.create(payload);
     },
-
     async fetchAllFeedbacks(params = {}) {
       this.loading = true;
       try {
-        const res = await api.get("/feedbacks", { params });
-        this.allFeedbacks = res.data.data.feedbacks || [];
-        this.feedbackMeta = {
-          page: res.data.page || 1,
-          limit: res.data.limit || 10,
-          total: res.data.total || 0,
-          totalPages: res.data.totalPages || 0,
-        };
-        return res.data;
+        const { items, meta } = await feedbacksApi.list(params);
+        this.allFeedbacks = items;
+        this.feedbackMeta = { ...EMPTY_META, ...meta };
       } catch (err) {
         console.error("Lỗi lấy danh sách phản hồi:", err);
-        return { data: { feedbacks: [] } };
       } finally {
         this.loading = false;
       }
+      return this.allFeedbacks;
     },
-
     async fetchFeedbackStats() {
       try {
-        const res = await api.get("/feedbacks/stats");
-        this.feedbackStats = res.data.data;
-        return res.data.data;
+        this.feedbackStats = await feedbacksApi.stats();
       } catch (err) {
         console.error("Lỗi lấy thống kê phản hồi:", err);
       }
+      return this.feedbackStats;
     },
-
-    async updateFeedbackStatus(feedbackId, { status, adminNote }) {
-      try {
-        const res = await api.patch(`/feedbacks/${feedbackId}`, { status, adminNote });
-        return res.data;
-      } catch (err) {
-        throw new Error(err.response?.data?.message || "Cập nhật phản hồi thất bại!");
-      }
+    updateFeedbackStatus(feedbackId, { status, adminNote }) {
+      return feedbacksApi.update(feedbackId, { status, adminNote });
     },
-
-    async deleteFeedback(feedbackId) {
-      try {
-        const res = await api.delete(`/feedbacks/${feedbackId}`);
-        return res.data;
-      } catch (err) {
-        throw new Error(err.response?.data?.message || "Xóa phản hồi thất bại!");
-      }
+    deleteFeedback(feedbackId) {
+      return feedbacksApi.remove(feedbackId);
     },
   },
 });

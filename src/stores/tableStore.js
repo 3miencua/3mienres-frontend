@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import api from "../services/api";
+import { tables as tablesApi, errorMessage } from "@/api";
 
 export const useTableStore = defineStore("table", {
   state: () => ({
@@ -13,103 +13,74 @@ export const useTableStore = defineStore("table", {
   actions: {
     async fetchAreas() {
       try {
-        const res = await api.get("/areas");
-        this.areas = res.data.data.areas;
+        this.areas = await tablesApi.areas();
       } catch (err) {
         console.error("Lỗi lấy danh sách khu vực:", err);
       }
+      return this.areas;
     },
     async fetchTables(params = {}) {
       this.loading = true;
+      this.error = null;
       try {
-        const res = await api.get("/tables", { params });
-        this.tables = res.data.data.tables;
+        this.tables = await tablesApi.listAll(params);
       } catch (err) {
-        this.error = err.response?.data?.message || "Lỗi tải sơ đồ bàn";
+        this.error = errorMessage(err) || "Lỗi tải sơ đồ bàn";
       } finally {
         this.loading = false;
       }
+      return this.tables;
     },
     async fetchConnections() {
       try {
-        const res = await api.get("/table-connections");
-        this.connections = res.data.data.connections;
+        this.connections = await tablesApi.connections();
       } catch (err) {
         console.error("Lỗi lấy danh sách liên kết ghép bàn:", err);
       }
+      return this.connections;
     },
     async checkAvailability(startAt, endAt, guestsCount) {
       this.loading = true;
       try {
-        const res = await api.get("/tables/availability", {
-          params: { startAt, endAt, guestsCount },
-        });
-        this.availabilityResult = res.data.data;
-        return res.data.data;
+        this.availabilityResult = await tablesApi.availability({ startAt, endAt, guestsCount });
+        return this.availabilityResult;
       } catch (err) {
-        this.error = err.response?.data?.message || "Lỗi kiểm tra bàn trống";
-        throw new Error(this.error);
+        this.error = errorMessage(err);
+        throw err;
       } finally {
         this.loading = false;
       }
     },
     async createTable(tableData) {
-      try {
-        const res = await api.post("/tables", tableData);
-        await this.fetchTables();
-        return res.data;
-      } catch (err) {
-        throw new Error(err.response?.data?.message || "Không thể tạo bàn mới!");
-      }
+      const res = await tablesApi.create(tableData);
+      await this.fetchTables();
+      return res;
     },
     async updateTable(tableId, tableData) {
-      try {
-        const res = await api.patch(`/tables/${tableId}`, tableData);
-        await this.fetchTables();
-        return res.data;
-      } catch (err) {
-        throw new Error(err.response?.data?.message || "Không thể cập nhật bàn ăn!");
-      }
+      const res = await tablesApi.update(tableId, tableData);
+      await this.fetchTables();
+      return res;
     },
     async deleteTable(tableId) {
-      try {
-        const res = await api.delete(`/tables/${tableId}`);
-        await this.fetchTables();
-        await this.fetchConnections();
-        return res.data;
-      } catch (err) {
-        throw new Error(err.response?.data?.message || "Không thể xóa bàn ăn!");
-      }
+      const res = await tablesApi.remove(tableId);
+      await Promise.all([this.fetchTables(), this.fetchConnections()]);
+      return res;
     },
     async createConnection(tableA, tableB, note) {
-      try {
-        const res = await api.post("/table-connections", { tableA, tableB, note });
-        await this.fetchConnections();
-        return res.data;
-      } catch (err) {
-        throw new Error(err.response?.data?.message || "Không thể tạo liên kết ghép bàn!");
-      }
+      const res = await tablesApi.createConnection({ tableA, tableB, note });
+      await this.fetchConnections();
+      return res;
     },
     async updateConnection(connectionId, payload) {
-      try {
-        const res = await api.patch(`/table-connections/${connectionId}`, payload);
-        const idx = this.connections.findIndex((c) => c._id === connectionId);
-        if (idx !== -1) {
-          this.connections[idx] = res.data.data.connection;
-        }
-        return res.data;
-      } catch (err) {
-        throw new Error(err.response?.data?.message || "Không thể cập nhật liên kết ghép bàn!");
-      }
+      const res = await tablesApi.updateConnection(connectionId, payload);
+      const idx = this.connections.findIndex((c) => c.id === connectionId);
+      if (idx !== -1) this.connections[idx] = res.data;
+      return res;
     },
     async deleteConnection(connectionId) {
-      try {
-        const res = await api.delete(`/table-connections/${connectionId}`);
-        await this.fetchConnections();
-        return res.data;
-      } catch (err) {
-        throw new Error(err.response?.data?.message || "Không thể xóa liên kết ghép bàn!");
-      }
+      const res = await tablesApi.removeConnection(connectionId);
+      await this.fetchConnections();
+      return res;
     },
   },
 });

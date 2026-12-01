@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import api from "../services/api";
+import { menu as menuApi, errorMessage } from "@/api";
 
 export const useMenuStore = defineStore("menu", {
   state: () => ({
@@ -13,82 +13,59 @@ export const useMenuStore = defineStore("menu", {
   actions: {
     async fetchCategories() {
       try {
-        const res = await api.get("/categories");
-        this.categories = res.data.data.categories;
+        this.categories = await menuApi.categories();
       } catch (err) {
         console.error("Lỗi lấy danh mục:", err);
       }
+      return this.categories;
     },
+    // Lỗi chỉ ghi vào state.error (các trang khách hiển thị khối "tải lại")
     async fetchDishes(params = {}) {
       this.loading = true;
+      this.error = null;
       try {
-        const res = await api.get("/dishes", { params });
-        this.dishes = res.data.data.dishes;
-        this.dishesMeta = {
-          page: res.data.page || 1,
-          limit: res.data.limit || 100,
-          total: res.data.total || 0,
-          totalPages: res.data.totalPages || 0,
-        };
-        return res.data;
+        const { items, meta } = await menuApi.dishes(params);
+        this.dishes = items;
+        this.dishesMeta = { page: 1, limit: 100, total: 0, totalPages: 0, ...meta };
       } catch (err) {
-        this.error = err.response?.data?.message || "Lỗi tải danh sách món ăn";
+        this.error = errorMessage(err) || "Lỗi tải danh sách món ăn";
       } finally {
         this.loading = false;
       }
+      return this.dishes;
     },
     async fetchDishBySlug(slug) {
       this.loading = true;
       try {
-        const res = await api.get(`/dishes/slug/${slug}`);
-        this.currentDish = res.data.data.dish;
-        return res.data.data.dish;
+        this.currentDish = await menuApi.dishBySlug(slug);
+        return this.currentDish;
       } catch (err) {
-        this.error = err.response?.data?.message || "Không tìm thấy món ăn";
-        throw new Error(this.error);
+        this.error = errorMessage(err);
+        throw err;
       } finally {
         this.loading = false;
       }
     },
     async toggleAvailability(dishId) {
-      try {
-        const res = await api.patch(`/dishes/${dishId}/toggle-availability`);
-        const updatedDish = res.data.data.dish;
-        const idx = this.dishes.findIndex((d) => d._id === dishId);
-        if (idx !== -1) {
-          this.dishes[idx].availability = updatedDish.availability;
-        }
-        return res.data;
-      } catch (err) {
-        throw new Error(err.response?.data?.message || "Lỗi cập nhật trạng thái món ăn");
-      }
+      const res = await menuApi.toggleAvailability(dishId);
+      const dish = this.dishes.find((d) => d.id === dishId);
+      if (dish) dish.availability = res.data.availability;
+      return res;
     },
     async createDish(payload) {
-      try {
-        const res = await api.post("/dishes", payload);
-        await this.fetchDishes();
-        return res.data;
-      } catch (err) {
-        throw new Error(err.response?.data?.message || "Lỗi tạo món ăn mới");
-      }
+      const res = await menuApi.createDish(payload);
+      await this.fetchDishes();
+      return res;
     },
     async updateDish(dishId, payload) {
-      try {
-        const res = await api.patch(`/dishes/${dishId}`, payload);
-        await this.fetchDishes();
-        return res.data;
-      } catch (err) {
-        throw new Error(err.response?.data?.message || "Lỗi cập nhật món ăn");
-      }
+      const res = await menuApi.updateDish(dishId, payload);
+      await this.fetchDishes();
+      return res;
     },
     async deleteDish(dishId) {
-      try {
-        const res = await api.delete(`/dishes/${dishId}`);
-        this.dishes = this.dishes.filter((d) => d._id !== dishId);
-        return res.data;
-      } catch (err) {
-        throw new Error(err.response?.data?.message || "Lỗi xóa món ăn");
-      }
+      const res = await menuApi.removeDish(dishId);
+      this.dishes = this.dishes.filter((d) => d.id !== dishId);
+      return res;
     },
   },
 });

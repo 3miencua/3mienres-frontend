@@ -5,7 +5,7 @@ import { io } from "socket.io-client";
 // Access token được gửi khi bắt tay để backend xếp nhân viên vào room "staff";
 // khách chưa đăng nhập chỉ nhận các tín hiệu "có thay đổi" công khai.
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:3000";
+import { BACKEND_URL } from "../config";
 let socket = null;
 
 export function connectSocket() {

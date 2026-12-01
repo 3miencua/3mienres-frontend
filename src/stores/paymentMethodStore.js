@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import api from "../services/api";
+import { paymentMethods as pmApi } from "@/api";
 
 // Thẻ đã lưu qua VNPay Token. Server chỉ trả hãng thẻ, 4 số cuối, ngân hàng: không bao giờ có số thẻ hay token.
 export const usePaymentMethodStore = defineStore("paymentMethod", {
@@ -16,11 +16,11 @@ export const usePaymentMethodStore = defineStore("paymentMethod", {
     async fetchCards() {
       this.loading = true;
       try {
-        const res = await api.get("/payment-methods");
-        this.cards = res.data.cards || [];
-        this.tokenEnabled = Boolean(res.data.tokenEnabled);
+        const data = await pmApi.list();
+        this.cards = data?.cards || [];
+        this.tokenEnabled = Boolean(data?.tokenEnabled);
         this.loaded = true;
-      } catch (err) {
+      } catch {
         this.cards = [];
         this.tokenEnabled = false;
       } finally {
@@ -29,28 +29,16 @@ export const usePaymentMethodStore = defineStore("paymentMethod", {
     },
     // Trả về link VNPay để khách nhập thẻ; trình duyệt sẽ quay về /ho-so?tab=payment&card=...
     async startAddCard(cardType) {
-      try {
-        const res = await api.post("/payment-methods/vnpay", { cardType });
-        return res.data.url;
-      } catch (err) {
-        throw new Error(err.response?.data?.message || "Chưa mở được trang lưu thẻ, bạn thử lại nhé");
-      }
+      const res = await pmApi.startAddVnpay({ cardType });
+      return res.data.url;
     },
     async removeCard(id) {
-      try {
-        await api.delete(`/payment-methods/${id}`);
-        await this.fetchCards();
-      } catch (err) {
-        throw new Error(err.response?.data?.message || "Chưa xóa được thẻ, bạn thử lại nhé");
-      }
+      await pmApi.remove(id);
+      await this.fetchCards();
     },
     async setDefault(id) {
-      try {
-        await api.patch(`/payment-methods/${id}/default`);
-        await this.fetchCards();
-      } catch (err) {
-        throw new Error(err.response?.data?.message || "Chưa đổi được thẻ mặc định, bạn thử lại nhé");
-      }
+      await pmApi.setDefault(id);
+      await this.fetchCards();
     },
   },
 });
