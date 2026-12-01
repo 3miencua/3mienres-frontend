@@ -14,12 +14,12 @@
           <fieldset>
             <legend class="pos-pick-area">Khách đang ngồi</legend>
             <div class="pos-pick-grid">
-              <label v-for="t in currentList" :key="t._id" class="pos-pick" :class="{ on: isPicked(t._id) }">
-                <input v-model="selectedTableIds" type="checkbox" :value="t._id" />
-                <i v-if="isPicked(t._id)" class="fa-solid fa-check pos-pick-check" aria-hidden="true"></i>
+              <label v-for="t in currentList" :key="t.id" class="pos-pick" :class="{ on: isPicked(t.id) }">
+                <input v-model="selectedTableIds" type="checkbox" :value="t.id" />
+                <i v-if="isPicked(t.id)" class="fa-solid fa-check pos-pick-check" aria-hidden="true"></i>
                 <span class="pos-pick-num">{{ t.tableNumber }}</span>
                 <span class="pos-pick-cap">{{ t.capacity }} chỗ</span>
-                <span class="pos-pick-note">{{ isPicked(t._id) ? 'Giữ lại' : 'Sẽ trả bàn' }}</span>
+                <span class="pos-pick-note">{{ isPicked(t.id) ? 'Giữ lại' : 'Sẽ trả bàn' }}</span>
               </label>
             </div>
           </fieldset>
@@ -30,12 +30,12 @@
             <div v-else class="pos-pick-grid">
               <label
                 v-for="t in freeList"
-                :key="t._id"
+                :key="t.id"
                 class="pos-pick"
-                :class="{ on: isPicked(t._id), soon: !isPicked(t._id) && t.upcomingReservation }"
+                :class="{ on: isPicked(t.id), soon: !isPicked(t.id) && t.upcomingReservation }"
               >
-                <input v-model="selectedTableIds" type="checkbox" :value="t._id" />
-                <i v-if="isPicked(t._id)" class="fa-solid fa-check pos-pick-check" aria-hidden="true"></i>
+                <input v-model="selectedTableIds" type="checkbox" :value="t.id" />
+                <i v-if="isPicked(t.id)" class="fa-solid fa-check pos-pick-check" aria-hidden="true"></i>
                 <span class="pos-pick-num">{{ t.tableNumber }}</span>
                 <span class="pos-pick-cap">{{ t.capacity }} chỗ</span>
                 <span v-if="t.upcomingReservation" class="pos-pick-note">Có khách đặt {{ timeOf(t.upcomingReservation.startAt) }}</span>
@@ -84,22 +84,22 @@ const props = defineProps({
 
 const emit = defineEmits(["close", "submit"]);
 
-const initialIds = (props.session.tables || []).map((t) => t._id || t);
+const initialIds = (props.session.tables || []).map((t) => t.id || t);
 const selectedTableIds = ref([...initialIds]);
 
 const currentTables = computed(() => {
   return (props.session.tables || []).map((t) => t.tableNumber).join(" + ");
 });
 
-const currentList = computed(() => (props.session.tables || []).filter((t) => t && t._id));
+const currentList = computed(() => (props.session.tables || []).filter((t) => t && t.id));
 
-const freeList = computed(() => props.availableTables.filter((t) => !initialIds.includes(t._id)));
+const freeList = computed(() => props.availableTables.filter((t) => !initialIds.includes(t.id)));
 
 const allTables = computed(() => [...currentList.value, ...freeList.value]);
 
 const isPicked = (id) => selectedTableIds.value.includes(id);
 
-const pickedList = computed(() => allTables.value.filter((t) => isPicked(t._id)));
+const pickedList = computed(() => allTables.value.filter((t) => isPicked(t.id)));
 const pickedNumbers = computed(() => pickedList.value.map((t) => t.tableNumber).join(" + "));
 const totalCapacity = computed(() => pickedList.value.reduce((sum, t) => sum + (t.capacity || 0), 0));
 const guests = computed(() => props.session.actualGuestsCount || 1);

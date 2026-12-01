@@ -92,8 +92,8 @@
             </tr>
           </thead>
           <tbody>
-            <template v-for="order in invoice.orders" :key="order._id">
-              <tr v-for="item in order.items" :key="item._id || item.dish?._id">
+            <template v-for="order in invoice.orders" :key="order.id">
+              <tr v-for="item in order.items" :key="item.id || item.dish?.id">
                 <td><strong class="text-dark">{{ item.dish?.name || 'Món' }}</strong></td>
                 <td class="text-center">{{ item.quantity }}</td>
                 <td class="text-end text-muted">{{ (item.price || 0).toLocaleString('vi-VN') }}</td>
@@ -159,7 +159,7 @@
 <script setup>
 import { ref, computed, onMounted } from "vue";
 import { useRoute } from "vue-router";
-import api from "../../services/api";
+import { diningSessions, orders as ordersApi, invoices } from "@/api";
 import { toast } from "../../composables/useToast";
 
 const route = useRoute();
@@ -193,10 +193,11 @@ onMounted(async () => {
   try {
     if (isPreCheck.value) {
       // Tải thông tin phiên ăn và các đơn gọi món để tạo phiếu tạm tính
-      const sessionRes = await api.get(`/dining-sessions/${route.params.sessionId}`);
-      const ordersRes = await api.get(`/orders/session/${route.params.sessionId}`);
-      const session = sessionRes.data.data.session;
-      const orders = ordersRes.data.data.orders || [];
+      const [session, orderList] = await Promise.all([
+        diningSessions.byId(route.params.sessionId),
+        ordersApi.bySession(route.params.sessionId),
+      ]);
+      const orders = orderList || [];
 
       let total = 0;
       orders.forEach((o) => {
@@ -220,8 +221,7 @@ onMounted(async () => {
         paidAt: null,
       };
     } else {
-      const res = await api.get(`/invoices/session/${route.params.sessionId}`);
-      invoice.value = res.data.data.invoice;
+      invoice.value = await invoices.bySession(route.params.sessionId);
     }
   } catch (err) {
     toast.error("Không tải được thông tin: " + err.message);

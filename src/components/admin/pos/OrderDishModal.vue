@@ -44,10 +44,10 @@
             <div class="od-grid">
               <button
                 v-for="dish in filteredDishes"
-                :key="dish._id"
+                :key="dish.id"
                 type="button"
                 class="od-dish"
-                :class="{ has: qtyOf(dish._id) > 0, off: dish.availability === false }"
+                :class="{ has: qtyOf(dish.id) > 0, off: dish.availability === false }"
                 :disabled="dish.availability === false"
                 :aria-label="`Thêm ${dish.name}, ${money(dish.price)}`"
                 @click="addDishToOrder(dish)"
@@ -57,7 +57,7 @@
                   <span class="od-dish-price">{{ money(dish.price) }}</span>
                   <span class="od-dish-station">{{ dish.station === 'BAR' ? 'Quầy nước' : 'Bếp' }}</span>
                 </span>
-                <span v-if="qtyOf(dish._id) > 0" class="od-dish-qty" aria-hidden="true">{{ qtyOf(dish._id) }}</span>
+                <span v-if="qtyOf(dish.id) > 0" class="od-dish-qty" aria-hidden="true">{{ qtyOf(dish.id) }}</span>
                 <span v-if="dish.availability === false" class="od-dish-out">Hết</span>
               </button>
               <p v-if="!filteredDishes.length" class="od-empty">
@@ -224,12 +224,12 @@ const itemCount = computed(() => basket.value.reduce((n, i) => n + i.quantity, 0
 const basketTotal = computed(() => basket.value.reduce((sum, item) => sum + item.price * item.quantity, 0));
 
 const addDishToOrder = (dish) => {
-  const existing = basket.value.find((b) => b.dishId === dish._id);
+  const existing = basket.value.find((b) => b.dishId === dish.id);
   if (existing) {
     existing.quantity += 1;
   } else {
     basket.value.push({
-      dishId: dish._id,
+      dishId: dish.id,
       name: dish.name,
       price: dish.price,
       quantity: 1,

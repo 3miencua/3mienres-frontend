@@ -31,7 +31,7 @@
             </ul>
 
             <ol class="tickets">
-              <li v-for="(ord, i) in orders" :key="ord._id" class="ticket" :class="`st-${ord.status}`">
+              <li v-for="(ord, i) in orders" :key="ord.id" class="ticket" :class="`st-${ord.status}`">
                 <div class="ticket-head">
                   <div>
                     <span class="ticket-round">Lượt {{ i + 1 }}</span>

@@ -19,14 +19,14 @@
             </div>
 
             <div v-else class="sources">
-              <label v-for="s in otherSessions" :key="s._id" class="source" :class="{ on: selectedSourceId === s._id }">
-                <input v-model="selectedSourceId" type="radio" name="merge-source" :value="s._id" class="visually-hidden" />
+              <label v-for="s in otherSessions" :key="s.id" class="source" :class="{ on: selectedSourceId === s.id }">
+                <input v-model="selectedSourceId" type="radio" name="merge-source" :value="s.id" class="visually-hidden" />
                 <span class="source-num sign">{{ tableNumbers(s) }}</span>
                 <span class="source-info">
                   <strong>{{ s.customerName || 'Khách tại quán' }}</strong>
                   <span>{{ s.actualGuestsCount || 1 }} người, ngồi {{ s.elapsedMinutes || 0 }} phút</span>
                 </span>
-                <i v-if="selectedSourceId === s._id" class="fa-solid fa-check source-check" aria-hidden="true"></i>
+                <i v-if="selectedSourceId === s.id" class="fa-solid fa-check source-check" aria-hidden="true"></i>
               </label>
             </div>
           </fieldset>
@@ -94,11 +94,11 @@ const selectedSourceId = ref("");
 const keepSourceTable = ref(true);
 
 const otherSessions = computed(() => {
-  return props.activeSessions.filter((s) => s._id !== props.targetSession._id);
+  return props.activeSessions.filter((s) => s.id !== props.targetSession.id);
 });
 
 const selectedSource = computed(() => {
-  return otherSessions.value.find((s) => s._id === selectedSourceId.value);
+  return otherSessions.value.find((s) => s.id === selectedSourceId.value);
 });
 
 const totalGuests = computed(

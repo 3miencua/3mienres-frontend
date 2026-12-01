@@ -66,12 +66,12 @@
               <div class="pos-pick-grid">
                 <label
                   v-for="t in tablesInArea"
-                  :key="t._id"
+                  :key="t.id"
                   class="pos-pick"
-                  :class="{ on: form.tableIds.includes(t._id), soon: t.upcomingReservation && !form.tableIds.includes(t._id) }"
+                  :class="{ on: form.tableIds.includes(t.id), soon: t.upcomingReservation && !form.tableIds.includes(t.id) }"
                 >
-                  <input v-model="form.tableIds" type="checkbox" :value="t._id" />
-                  <i v-if="form.tableIds.includes(t._id)" class="fa-solid fa-check pos-pick-check" aria-hidden="true"></i>
+                  <input v-model="form.tableIds" type="checkbox" :value="t.id" />
+                  <i v-if="form.tableIds.includes(t.id)" class="fa-solid fa-check pos-pick-check" aria-hidden="true"></i>
                   <span class="pos-pick-num">{{ t.tableNumber }}</span>
                   <span class="pos-pick-cap">{{ t.capacity }} chỗ</span>
                   <span v-if="t.upcomingReservation" class="pos-pick-note">Có khách đặt {{ timeOf(t.upcomingReservation.startAt) }}</span>
@@ -141,7 +141,7 @@ const form = reactive({
 const timeOf = (d) => new Date(d).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
 
 const selectedTablesList = computed(() => {
-  return props.availableTables.filter((t) => form.tableIds.includes(t._id));
+  return props.availableTables.filter((t) => form.tableIds.includes(t.id));
 });
 
 const pickedNumbers = computed(() => selectedTablesList.value.map((t) => t.tableNumber).join(" + "));

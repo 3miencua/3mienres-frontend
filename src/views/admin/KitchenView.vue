@@ -84,7 +84,7 @@
 
           <div
             v-for="order in filteredOrdersByStatus(col.key)"
-            :key="order._id"
+            :key="order.id"
             class="kitchen-ticket rounded-4 p-3 mb-3 border position-relative transition-all"
             :class="isDarkMode ? 'kds-ticket-dark border-secondary' : 'bg-white border-light shadow-2xs'"
           >
@@ -151,8 +151,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from "vue";
-import api from "../../services/api";
+import { ref, onMounted, onBeforeUnmount } from "vue";
+import { orders as ordersApi, errorMessage } from "@/api";
 import { onSocketEvent } from "../../services/socket";
 import { toast } from "../../composables/useToast";
 import soundHelper from "../../utils/soundHelper";
@@ -230,9 +230,9 @@ const testChime = () => {
 const fetchOrders = async (isFromSocket = false) => {
   if (!isFromSocket) loading.value = true;
   try {
-    const res = await api.get("/orders/kitchen");
+    const list = await ordersApi.kitchen();
     const prevPendingCount = orders.value.filter((o) => o.status === "PENDING").length;
-    orders.value = res.data.data.orders || [];
+    orders.value = list || [];
 
     const newPendingCount = orders.value.filter((o) => o.status === "PENDING").length;
     if (isFromSocket && newPendingCount > prevPendingCount) {
@@ -248,11 +248,11 @@ const fetchOrders = async (isFromSocket = false) => {
 
 const advance = async (order, status) => {
   try {
-    await api.patch(`/orders/${order._id}/status`, { status });
+    await ordersApi.updateStatus(order.id, status);
     toast.success(`Đã chuyển ${order.orderCode} sang ${status === 'PREPARING' ? 'Đang chế biến' : 'Đã phục vụ'}`);
     await fetchOrders();
   } catch (err) {
-    toast.error(err.response?.data?.message || "Lỗi chuyển trạng thái");
+    toast.error(errorMessage(err) || "Lỗi chuyển trạng thái");
   }
 };
 
