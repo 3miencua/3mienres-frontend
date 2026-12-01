@@ -128,7 +128,6 @@ export const dictionary = {
         totalReservations: 'Đơn Đặt Bàn Trong Ngày',
         activeSessions: 'Bàn Đang Dùng Bữa',
         topDishes: 'Top 5 Món Bán Chạy Nhất',
-        lowStock: 'Cảnh Báo Kho Nguyên Liệu',
         recentInvoices: 'Lịch Sử Hóa Đơn Thanh Toán',
       },
       tables: {
@@ -281,7 +280,6 @@ export const dictionary = {
         totalReservations: 'Daily Bookings',
         activeSessions: 'Active Dining Tables',
         topDishes: 'Top 5 Best Selling Dishes',
-        lowStock: 'Low Stock Inventory Alerts',
         recentInvoices: 'Recent Payment Invoices',
       },
       tables: {

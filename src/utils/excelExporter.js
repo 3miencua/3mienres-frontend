@@ -15,7 +15,7 @@ export function exportToCSV(columns, data, filename = "Bao-Cao.csv") {
   const rows = data.map((item) => {
     return columns
       .map((col) => {
-        let val = "";
+        let val;
         if (typeof col.key === "function") {
           val = col.key(item);
         } else {

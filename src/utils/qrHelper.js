@@ -160,11 +160,7 @@ export async function downloadCheckInCard(reservation, filename) {
     ctx.fillStyle = "#64748b";
     ctx.font = "italic 13px 'Segoe UI', Arial, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(
-      "Quý khách vui lòng xuất trình thẻ này tại quầy để nhân viên check-in tức thì.",
-      300,
-      775
-    );
+    ctx.fillText("Quý khách vui lòng xuất trình thẻ này tại quầy để nhân viên check-in tức thì.", 300, 775);
     ctx.font = "12px 'Segoe UI', Arial, sans-serif";
     ctx.fillStyle = "#94a3b8";
     ctx.fillText("Hệ Thống Quản Lý Nhà Hàng 3 Miền Cua", 300, 800);
@@ -214,35 +210,33 @@ export function sanitizeReservationCode(raw) {
  * Đọc và giải mã mã QR từ file ảnh với đa thuật toán (BarcodeDetector + Multi-scale jsQR)
  */
 export async function decodeQRFromImageFile(imageFile) {
-  return new Promise(async (resolve, reject) => {
-    if (!imageFile) {
-      return reject(new Error("Vui lòng chọn một file ảnh"));
-    }
+  if (!imageFile) throw new Error("Vui lòng chọn một file ảnh");
 
-    const previewUrl = URL.createObjectURL(imageFile);
+  const previewUrl = URL.createObjectURL(imageFile);
 
-    // 1. Thử nghiệm phần cứng Native BarcodeDetector (Chrome, Edge, Safari)
-    if (typeof window !== "undefined" && "BarcodeDetector" in window) {
-      try {
-        const detector = new window.BarcodeDetector({ formats: ["qr_code"] });
-        const bitmap = await createImageBitmap(imageFile);
-        const barcodes = await detector.detect(bitmap);
-        if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
-          const raw = barcodes[0].rawValue;
-          const clean = sanitizeReservationCode(raw);
-          return resolve({
-            success: true,
-            data: clean,
-            rawData: raw,
-            previewUrl,
-          });
-        }
-      } catch (err) {
-        console.warn("BarcodeDetector fallback to multi-scale canvas:", err);
+  // 1. Thử nghiệm phần cứng Native BarcodeDetector (Chrome, Edge, Safari)
+  if (typeof window !== "undefined" && "BarcodeDetector" in window) {
+    try {
+      const detector = new window.BarcodeDetector({ formats: ["qr_code"] });
+      const bitmap = await createImageBitmap(imageFile);
+      const barcodes = await detector.detect(bitmap);
+      if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+        const raw = barcodes[0].rawValue;
+        const clean = sanitizeReservationCode(raw);
+        return {
+          success: true,
+          data: clean,
+          rawData: raw,
+          previewUrl,
+        };
       }
+    } catch (err) {
+      console.warn("BarcodeDetector fallback to multi-scale canvas:", err);
     }
+  }
 
-    // 2. Fallback: Multi-scale Canvas scan with jsQR
+  // 2. Fallback: Multi-scale Canvas scan with jsQR
+  return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (e) => {
       const img = new Image();

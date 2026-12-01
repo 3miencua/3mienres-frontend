@@ -1,7 +1,7 @@
 // Mọi hình (món, mâm, hero, bản đồ, khu vực...) nằm trên Cloudflare R2.
 // Key giữ nguyên cấu trúc thư mục docs/redesign/assets, VD "dishes/bac/pho-bo/card.webp".
 // FE chỉ giữ logo/favicon và hình chờ (skeleton, loading) trong /public.
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:3000";
+import { BACKEND_URL } from "../config";
 const R2_BASE = (import.meta.env.VITE_R2_PUBLIC_URL || "").replace(/\/+$/, "") || "/r2-dev";
 
 export const PLACEHOLDER_DISH = "/placeholders/dish.svg";
