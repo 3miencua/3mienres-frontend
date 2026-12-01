@@ -28,8 +28,8 @@
         <tbody>
           <tr
             v-for="res in reservations"
-            :key="res._id"
-            :class="{ 'table-success border-2 border-success': activeReservationId === res._id }"
+            :key="res.id"
+            :class="{ 'table-success border-2 border-success': activeReservationId === res.id }"
           >
             <td>
               <strong class="text-danger fs-6 brand-font">{{ res.reservationCode }}</strong>
@@ -48,7 +48,7 @@
             </td>
             <td>
               <div v-if="res.tables && res.tables.length > 0" class="d-flex gap-1 flex-wrap">
-                <span v-for="t in res.tables" :key="t._id" class="badge bg-danger rounded-pill">
+                <span v-for="t in res.tables" :key="t.id" class="badge bg-danger rounded-pill">
                   Bàn {{ t.tableNumber }}
                 </span>
               </div>

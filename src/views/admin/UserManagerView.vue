@@ -140,7 +140,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="c in customers" :key="c._id" :class="{ 'table-danger-subtle': c.isActive === false }">
+            <tr v-for="c in customers" :key="c.id" :class="{ 'table-danger-subtle': c.isActive === false }">
               <td>
                 <div class="d-flex align-items-center gap-2.5">
                   <div class="p-2 rounded-circle bg-danger bg-opacity-10 text-danger d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px;">
@@ -329,7 +329,7 @@
 
 <script setup>
 import { ref, reactive, onMounted } from "vue";
-import api from "../../services/api";
+import { users as usersApi, errorMessage } from "@/api";
 import { toast } from "../../composables/useToast";
 import ConfirmModal from "../../components/common/ConfirmModal.vue";
 import { exportToCSV } from "../../utils/excelExporter";
@@ -380,8 +380,7 @@ const pendingAction = ref(null);
 
 const fetchCustomerStats = async () => {
   try {
-    const res = await api.get("/users/customer-stats");
-    customerStats.value = res.data.data;
+    customerStats.value = await usersApi.customerStats();
   } catch (err) {
     console.warn("Lỗi lấy thống kê khách hàng:", err);
   }
@@ -394,16 +393,11 @@ const fetchCustomerList = async (page = 1) => {
     if (filters.search) params.search = filters.search.trim();
     if (filters.isActive !== "") params.isActive = filters.isActive;
 
-    const res = await api.get("/users", { params });
-    customers.value = res.data.data.users || [];
-    meta.value = {
-      page: res.data.page || 1,
-      limit: res.data.limit || 15,
-      total: res.data.total || 0,
-      totalPages: res.data.totalPages || 0,
-    };
+    const res = await usersApi.list(params);
+    customers.value = res.items;
+    meta.value = { page: 1, limit: 15, total: 0, totalPages: 0, ...res.meta };
   } catch (err) {
-    toast.error(err.response?.data?.message || "Lỗi tải danh sách khách hàng");
+    toast.error(errorMessage(err) || "Lỗi tải danh sách khách hàng");
   } finally {
     loading.value = false;
   }
@@ -425,12 +419,12 @@ const confirmToggleLock = (c) => {
 
   pendingAction.value = async () => {
     try {
-      await api.patch(`/users/${c._id}`, { isActive: !isLocking });
+      await usersApi.update(c.id, { isActive: !isLocking });
       c.isActive = !isLocking;
       toast.success(`Đã ${isLocking ? "KHÓA" : "MỞ KHÓA"} tài khoản '${c.name}' thành công!`);
       await fetchCustomerStats();
     } catch (err) {
-      toast.error(err.response?.data?.message || "Lỗi cập nhật trạng thái");
+      toast.error(errorMessage(err) || "Lỗi cập nhật trạng thái");
     }
   };
   showConfirmDialog.value = true;
@@ -454,7 +448,7 @@ const submitEditCustomer = async () => {
   modalError.value = "";
   modalSaving.value = true;
   try {
-    await api.patch(`/users/${editingCustomer.value._id}`, {
+    await usersApi.update(editingCustomer.value.id, {
       name: editForm.name,
       phone: editForm.phone,
       totalSpent: editForm.totalSpent,
@@ -464,7 +458,7 @@ const submitEditCustomer = async () => {
     showEditModal.value = false;
     await Promise.all([fetchCustomerStats(), fetchCustomerList(meta.value.page)]);
   } catch (err) {
-    modalError.value = err.response?.data?.message || "Lỗi lưu thông tin khách hàng";
+    modalError.value = errorMessage(err) || "Lỗi lưu thông tin khách hàng";
   } finally {
     modalSaving.value = false;
   }
@@ -478,11 +472,11 @@ const confirmDeleteCustomer = (c) => {
 
   pendingAction.value = async () => {
     try {
-      await api.delete(`/users/${c._id}`);
+      await usersApi.remove(c.id);
       toast.success("Đã xóa tài khoản khách hàng");
       await Promise.all([fetchCustomerStats(), fetchCustomerList(meta.value.page)]);
     } catch (err) {
-      toast.error(err.response?.data?.message || "Lỗi xóa tài khoản");
+      toast.error(errorMessage(err) || "Lỗi xóa tài khoản");
     }
   };
   showConfirmDialog.value = true;

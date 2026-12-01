@@ -31,7 +31,7 @@
                   <label class="form-label fw-semibold fs-7 text-dark">Danh mục <span class="text-danger">*</span></label>
                   <select v-model="form.category" class="form-select py-2 fs-7" required>
                     <option value="" disabled>-- Chọn danh mục --</option>
-                    <option v-for="cat in categories" :key="cat._id" :value="cat._id">
+                    <option v-for="cat in categories" :key="cat.id" :value="cat.id">
                       {{ cat.name }}
                     </option>
                   </select>
@@ -121,7 +121,7 @@
 
 <script setup>
 import { ref, reactive, computed, watch } from "vue";
-import api from "../../../services/api";
+import { uploads, errorMessage } from "@/api";
 import { getImageUrl } from "../../../utils/imageHelper";
 
 const props = defineProps({
@@ -142,14 +142,14 @@ const props = defineProps({
 const emit = defineEmits(["close", "submit"]);
 
 const findCategoryId = () => {
-  if (!props.dish.category) return props.categories[0]?._id || "";
-  if (typeof props.dish.category === "object" && props.dish.category?._id) {
-    return props.dish.category._id;
+  if (!props.dish.category) return props.categories[0]?.id || "";
+  if (typeof props.dish.category === "object" && props.dish.category?.id) {
+    return props.dish.category.id;
   }
   const matched = props.categories.find(
-    (c) => c._id === props.dish.category || c.name === props.dish.category
+    (c) => c.id === props.dish.category || c.name === props.dish.category
   );
-  return matched ? matched._id : props.dish.category;
+  return matched ? matched.id : props.dish.category;
 };
 
 const form = reactive({
@@ -196,12 +196,8 @@ const submitForm = async () => {
 
     // Nếu người dùng đã chọn tệp ảnh mới từ máy tính -> upload lên server
     if (imageFile.value) {
-      const formData = new FormData();
-      formData.append("image", imageFile.value);
-      const uploadRes = await api.post(`/uploads?name=${encodeURIComponent(form.name || props.dish?.name || "dish")}`, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-      finalImageUrl = uploadRes.data.url;
+      const uploaded = await uploads.image(imageFile.value, form.name || props.dish?.name || "dish");
+      finalImageUrl = uploaded.url;
     }
 
     emit("submit", {
@@ -209,7 +205,7 @@ const submitForm = async () => {
       image: finalImageUrl,
     });
   } catch (err) {
-    displayError.value = err.response?.data?.message || err.message || "Lỗi tải ảnh lên server!";
+    displayError.value = errorMessage(err) || err.message || "Lỗi tải ảnh lên server!";
     submitting.value = false;
   }
 };

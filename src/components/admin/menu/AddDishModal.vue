@@ -31,7 +31,7 @@
                   <label class="form-label fw-semibold fs-7 text-dark">Danh mục món ăn <span class="text-danger">*</span></label>
                   <select v-model="form.category" class="form-select py-2 fs-7" required>
                     <option value="" disabled>-- Chọn danh mục --</option>
-                    <option v-for="cat in categories" :key="cat._id" :value="cat._id">
+                    <option v-for="cat in categories" :key="cat.id" :value="cat.id">
                       {{ cat.name }}
                     </option>
                   </select>
@@ -126,7 +126,7 @@
 
 <script setup>
 import { ref, reactive, watch } from "vue";
-import api from "../../../services/api";
+import { uploads, errorMessage } from "@/api";
 
 const props = defineProps({
   categories: {
@@ -144,7 +144,7 @@ const emit = defineEmits(["close", "submit"]);
 const form = reactive({
   name: "",
   region: "Nam",
-  category: props.categories[0]?._id || "",
+  category: props.categories[0]?.id || "",
   price: 150000,
   description: "",
   image: "",
@@ -154,7 +154,6 @@ const form = reactive({
 const imageFile = ref(null);
 const previewUrl = ref(null);
 const submitting = ref(false);
-const localError = ref("");
 
 const displayError = ref("");
 
@@ -166,7 +165,7 @@ watch(
   () => props.categories,
   (newCats) => {
     if (newCats.length > 0 && !form.category) {
-      form.category = newCats[0]._id;
+      form.category = newCats[0].id;
     }
   },
   { immediate: true }
@@ -195,12 +194,8 @@ const submitForm = async () => {
 
     // Nếu người dùng đã chọn tệp ảnh từ máy tính -> upload lên server trước
     if (imageFile.value) {
-      const formData = new FormData();
-      formData.append("image", imageFile.value);
-      const uploadRes = await api.post(`/uploads?name=${encodeURIComponent(form.name || "dish")}`, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-      finalImageUrl = uploadRes.data.url;
+      const uploaded = await uploads.image(imageFile.value, form.name || "dish");
+      finalImageUrl = uploaded.url;
     }
 
     emit("submit", {
@@ -208,7 +203,7 @@ const submitForm = async () => {
       image: finalImageUrl,
     });
   } catch (err) {
-    displayError.value = err.response?.data?.message || err.message || "Lỗi tải ảnh lên server!";
+    displayError.value = errorMessage(err) || err.message || "Lỗi tải ảnh lên server!";
     submitting.value = false;
   }
 };

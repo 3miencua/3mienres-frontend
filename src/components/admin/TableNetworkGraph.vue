@@ -18,14 +18,14 @@ const graph = computed(() => {
 
   // Collect connected IDs & build adjacency
   const adj = {}
-  const tableMap = Object.fromEntries(tables.map(t => [t._id, t]))
+  const tableMap = Object.fromEntries(tables.map(t => [t.id, t]))
   const connectedIds = new Set()
 
   connections.forEach(c => {
-    const a = c.tableA._id, b = c.tableB._id
+    const a = c.tableA.id, b = c.tableB.id
     connectedIds.add(a); connectedIds.add(b)
-    if (!tableMap[a]) tableMap[a] = { _id: a, tableNumber: c.tableA.tableNumber, capacity: c.tableA.capacity, status: 'AVAILABLE' }
-    if (!tableMap[b]) tableMap[b] = { _id: b, tableNumber: c.tableB.tableNumber, capacity: c.tableB.capacity, status: 'AVAILABLE' }
+    if (!tableMap[a]) tableMap[a] = { id: a, tableNumber: c.tableA.tableNumber, capacity: c.tableA.capacity, status: 'AVAILABLE' }
+    if (!tableMap[b]) tableMap[b] = { id: b, tableNumber: c.tableB.tableNumber, capacity: c.tableB.capacity, status: 'AVAILABLE' }
     ;(adj[a] ||= []).push(b)
     ;(adj[b] ||= []).push(a)
   })
@@ -60,7 +60,7 @@ const graph = computed(() => {
 
     comp.forEach((id, i) => {
       const angle = n === 1 ? 0 : (2 * Math.PI * i) / n - Math.PI / 2
-      const t = tableMap[id] || { _id: id, tableNumber: '?', capacity: 0, status: 'AVAILABLE' }
+      const t = tableMap[id] || { id: id, tableNumber: '?', capacity: 0, status: 'AVAILABLE' }
       totalCap += t.capacity || 0
       nodes[id] = { ...t, x: cx + clusterR * Math.cos(angle), y: CY + clusterR * Math.sin(angle) }
     })
@@ -78,7 +78,7 @@ const graph = computed(() => {
   })
 
   const edges = connections.map(c => ({
-    id: c._id, a: c.tableA._id, b: c.tableB._id, note: c.note || '',
+    id: c.id, a: c.tableA.id, b: c.tableB.id, note: c.note || '',
   }))
 
   const svgW = offsetX
@@ -116,14 +116,17 @@ function tooltip(n) {
     <svg :width="graph.svgW" :height="MAX_H" :viewBox="`0 0 ${graph.svgW} ${MAX_H}`">
       <!-- cluster backgrounds -->
       <g v-for="(box, i) in graph.clusterBoxes" :key="'c' + i">
-        <rect :x="box.x" :y="box.y" :width="box.w" :height="box.h"
+        <rect
+:x="box.x" :y="box.y" :width="box.w" :height="box.h"
               rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-dasharray="5,4" stroke-width="1" />
-        <text :x="box.x + box.w / 2" :y="box.y + 14" text-anchor="middle"
+        <text
+:x="box.x + box.w / 2" :y="box.y + 14" text-anchor="middle"
               font-size="11" fill="#64748b">{{ box.label }}</text>
       </g>
 
       <!-- edges -->
-      <line v-for="e in graph.edges" :key="e.id"
+      <line
+v-for="e in graph.edges" :key="e.id"
             :x1="graph.nodes[e.a]?.x" :y1="graph.nodes[e.a]?.y"
             :x2="graph.nodes[e.b]?.x" :y2="graph.nodes[e.b]?.y"
             stroke="#94a3b8" :stroke-width="2" :opacity="edgeOpacity(e)">
@@ -131,13 +134,15 @@ function tooltip(n) {
       </line>
 
       <!-- nodes -->
-      <g v-for="n in graph.nodes" :key="n._id"
+      <g
+v-for="n in graph.nodes" :key="n.id"
          :transform="`translate(${n.x},${n.y})`"
-         :opacity="nodeOpacity(n._id)"
+         :opacity="nodeOpacity(n.id)"
          style="cursor:pointer"
-         @mouseenter="hoveredNodeId = n._id" @mouseleave="hoveredNodeId = null">
+         @mouseenter="hoveredNodeId = n.id" @mouseleave="hoveredNodeId = null">
         <!-- glow ring -->
-        <circle v-if="hoveredNodeId === n._id" :r="R + 5"
+        <circle
+v-if="hoveredNodeId === n.id" :r="R + 5"
                 :fill="STATUS_COLOR[n.status] || '#94a3b8'" opacity="0.18" />
         <circle :r="R" :fill="STATUS_COLOR[n.status] || '#94a3b8'" stroke="#fff" stroke-width="2" />
         <text text-anchor="middle" dy="-4" fill="#fff" font-size="12" font-weight="700">

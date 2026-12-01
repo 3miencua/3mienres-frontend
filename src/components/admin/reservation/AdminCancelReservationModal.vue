@@ -123,7 +123,7 @@ const handleSubmit = () => {
     return;
   }
   emit("submit", {
-    reservationId: props.reservation._id,
+    reservationId: props.reservation.id,
     reason: reason.value.trim(),
   });
 };

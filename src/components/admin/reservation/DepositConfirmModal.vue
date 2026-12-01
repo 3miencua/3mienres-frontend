@@ -131,7 +131,7 @@ const formatFullTime = (iso) => {
 
 const handleSubmit = () => {
   emit("submit", {
-    reservationId: props.reservation._id,
+    reservationId: props.reservation.id,
     paymentMethod: selectedMethod.value,
   });
 };

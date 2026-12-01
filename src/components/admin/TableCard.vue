@@ -44,7 +44,7 @@ const upcomingTooltip = computed(() => {
 })
 
 function onDragStart(e) {
-  e.dataTransfer.setData('text/plain', props.table._id)
+  e.dataTransfer.setData('text/plain', props.table.id)
   e.dataTransfer.effectAllowed = 'link'
   emit('drag-start', props.table)
 }

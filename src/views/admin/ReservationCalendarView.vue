@@ -82,7 +82,7 @@
 
         <select v-model="filterArea" class="form-select form-select-sm fs-8 fw-semibold" style="width: 160px;">
           <option value="">Tất cả khu vực</option>
-          <option v-for="area in tableStore.areas" :key="area._id" :value="area._id">
+          <option v-for="area in tableStore.areas" :key="area.id" :value="area.id">
             {{ area.name }}
           </option>
         </select>
@@ -146,315 +146,27 @@
       <p class="text-muted small mt-2">Đang tải dữ liệu lịch đặt bàn...</p>
     </div>
 
-    <!-- A. MONTH VIEW -->
-    <div v-else-if="currentViewMode === 'month'" class="month-calendar-wrapper bg-white rounded-4 border shadow-2xs p-3">
-      <!-- Weekday Headers (7 columns) -->
-      <div class="calendar-grid-7 text-center fw-bold text-secondary mb-2" style="font-size: 0.78rem;">
-        <div class="weekday-header-cell py-2 rounded-3 bg-light">Thứ Hai</div>
-        <div class="weekday-header-cell py-2 rounded-3 bg-light">Thứ Ba</div>
-        <div class="weekday-header-cell py-2 rounded-3 bg-light">Thứ Tư</div>
-        <div class="weekday-header-cell py-2 rounded-3 bg-light">Thứ Năm</div>
-        <div class="weekday-header-cell py-2 rounded-3 bg-light">Thứ Sáu</div>
-        <div class="weekday-header-cell py-2 rounded-3 bg-light text-danger">Thứ Bảy</div>
-        <div class="weekday-header-cell py-2 rounded-3 bg-light text-danger">Chủ Nhật</div>
-      </div>
+    <CalendarMonthGrid
+      v-else-if="currentViewMode === 'month'"
+      :days="monthCalendarDays"
+      @day-click="openDayDetail"
+      @open="openReservationDetail"
+    />
+    <CalendarWeekGrid v-else-if="currentViewMode === 'week'" :days="weekDays" @open="openReservationDetail" />
+    <CalendarDayTable
+      v-else-if="currentViewMode === 'day'"
+      :date="selectedDate"
+      :reservations="dayViewReservations"
+      @open="openReservationDetail"
+    />
 
-      <!-- Month Day Grid (7 columns CSS Grid) -->
-      <div class="calendar-grid-7">
-        <div
-          v-for="day in monthCalendarDays"
-          :key="day.dateString"
-          class="month-day-cell p-2 rounded-3 border position-relative transition-all"
-          :class="{
-            'bg-light opacity-50': !day.isCurrentMonth,
-            'is-today-cell border-danger bg-danger bg-opacity-5': day.isToday,
-            'bg-white': day.isCurrentMonth && !day.isToday,
-          }"
-          @click="openDayDetail(day)"
-        >
-          <!-- Day Header -->
-          <div class="d-flex justify-content-between align-items-center mb-1.5">
-            <span
-              :class="[
-                'day-number-badge fs-8 fw-bold',
-                day.isToday ? 'bg-danger text-white rounded-circle shadow-2xs' : (day.isCurrentMonth ? 'text-dark' : 'text-muted')
-              ]"
-            >
-              {{ day.dayNumber }}
-            </span>
-            <span v-if="day.reservations.length > 0" class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-1.5 py-0.5 fs-9">
-              {{ day.reservations.length }} đơn ({{ day.totalGuests }}k)
-            </span>
-          </div>
-
-          <!-- Day Reservation Event Chips (Up to 3 chips) -->
-          <div class="day-events-list d-flex flex-column gap-1 overflow-hidden">
-            <div
-              v-for="res in day.reservations.slice(0, 3)"
-              :key="res._id"
-              class="calendar-event-chip p-1 px-1.5 rounded-2 cursor-pointer transition-all shadow-2xs"
-              :class="statusChipClass(res.status)"
-              @click.stop="openReservationDetail(res)"
-              :title="`${res.reservationCode} - ${res.customerName} (${res.guestsCount} khách)`"
-            >
-              <div class="d-flex justify-content-between align-items-center gap-1">
-                <span class="fw-bold fs-9 text-truncate">
-                  {{ formatHour(res.startAt) }} {{ res.customerName }}
-                </span>
-                <span class="fs-9 opacity-85 flex-shrink-0">{{ res.guestsCount }}k</span>
-              </div>
-            </div>
-
-            <!-- If more than 3 events -->
-            <span v-if="day.reservations.length > 3" class="fs-9 text-muted text-center fw-semibold mt-0.5">
-              + {{ day.reservations.length - 3 }} đơn nữa...
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- B. WEEK VIEW -->
-    <div v-else-if="currentViewMode === 'week'" class="week-calendar-wrapper bg-white rounded-4 border shadow-2xs p-3">
-      <div class="calendar-grid-7">
-        <div
-          v-for="day in weekDays"
-          :key="day.dateString"
-          class="week-day-column p-2 rounded-4 border bg-light"
-          :class="{ 'border-danger bg-danger bg-opacity-5 is-today-cell': day.isToday }"
-        >
-          <!-- Column Header -->
-          <div class="text-center p-2 rounded-3 bg-white border mb-2 shadow-2xs">
-            <span class="d-block fw-bold fs-8 text-secondary">{{ day.weekdayName }}</span>
-            <strong :class="['fs-6 d-block', day.isToday ? 'text-danger fw-extrabold' : 'text-dark']">
-              {{ day.formattedDate }}
-            </strong>
-            <span v-if="day.reservations.length > 0" class="badge bg-danger rounded-pill fs-9 mt-1">
-              {{ day.reservations.length }} đơn · {{ day.totalGuests }} khách
-            </span>
-            <span v-else class="text-muted fs-9 d-block mt-1">Trống</span>
-          </div>
-
-          <!-- Events in Day Column -->
-          <div class="week-events-list d-flex flex-column gap-2">
-            <div
-              v-for="res in day.reservations"
-              :key="res._id"
-              class="week-event-card p-2.5 rounded-3 bg-white border shadow-2xs cursor-pointer transition-all hover-lift"
-              @click="openReservationDetail(res)"
-            >
-              <div class="d-flex justify-content-between align-items-start mb-1">
-                <span class="badge bg-light text-danger border fs-9 fw-bold">{{ res.reservationCode }}</span>
-                <span :class="['badge rounded-pill fs-9', statusBadgeClass(res.status)]">
-                  {{ res.status }}
-                </span>
-              </div>
-              <strong class="d-block text-dark fs-7 text-truncate mb-1">{{ res.customerName }}</strong>
-              <div class="d-flex justify-content-between small text-muted fs-8">
-                <span><i class="fa-solid fa-clock text-danger me-1"></i>{{ formatHour(res.startAt) }}</span>
-                <span><i class="fa-solid fa-user text-muted me-1"></i>{{ res.guestsCount }} khách</span>
-              </div>
-              <div v-if="res.tables && res.tables.length > 0" class="mt-1 pt-1 border-top text-secondary fs-9 text-truncate">
-                <i class="fa-solid fa-chair text-danger me-1"></i>Bàn:
-                <strong>{{ res.tables.map(t => t.tableNumber || t).join(', ') }}</strong>
-              </div>
-            </div>
-
-            <div v-if="day.reservations.length === 0" class="text-center py-4 text-muted fs-9 opacity-60">
-              Không có đơn
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- C. DAY VIEW (Detailed Hour by Hour Timeline) -->
-    <div v-else-if="currentViewMode === 'day'" class="day-calendar-wrapper bg-white rounded-4 border shadow-2xs p-3">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="fw-bold brand-font text-dark mb-0 fs-6">
-          <i class="fa-solid fa-clock text-danger me-1.5"></i>Lịch Trình Chi Tiết Ngày {{ formatDateVn(selectedDate) }}
-        </h5>
-        <span class="badge bg-danger rounded-pill px-3 py-1.5 fs-8">
-          {{ dayViewReservations.length }} đơn đặt trong ngày
-        </span>
-      </div>
-
-      <div class="table-responsive border rounded-4">
-        <table class="table table-bordered align-middle mb-0" style="font-size: 0.78rem;">
-          <thead class="bg-light text-center">
-            <tr>
-              <th style="width: 100px;">Khung Giờ</th>
-              <th>Đơn Đặt Bàn Tiếp Nhận</th>
-              <th style="width: 140px;">Số Khách</th>
-              <th style="width: 140px;">Bàn Gán</th>
-              <th style="width: 130px;">Trạng Thái</th>
-              <th style="width: 100px;">Hành Động</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="res in dayViewReservations" :key="res._id" class="hover-row">
-              <td class="text-center fw-bold text-danger bg-light-subtle">
-                {{ formatHour(res.startAt) }} - {{ formatHour(res.endAt) }}
-              </td>
-              <td>
-                <strong class="text-dark d-block">{{ res.customerName }}</strong>
-                <small class="text-muted">{{ res.customerPhone }} · Mã: {{ res.reservationCode }}</small>
-              </td>
-              <td class="text-center">
-                <span class="badge bg-secondary bg-opacity-10 text-dark rounded-pill px-2.5 py-1 fw-bold">
-                  {{ res.guestsCount }} người
-                </span>
-              </td>
-              <td class="text-center">
-                <span v-if="res.tables && res.tables.length > 0" class="badge bg-danger rounded-3 px-2 py-1 text-white fw-bold">
-                  {{ res.tables.map(t => t.tableNumber || t).join(', ') }}
-                </span>
-                <span v-else class="text-muted fs-8">Chưa gán</span>
-              </td>
-              <td class="text-center">
-                <span :class="['badge rounded-pill px-2.5 py-1 fs-9', statusBadgeClass(res.status)]">
-                  {{ res.status }}
-                </span>
-              </td>
-              <td class="text-center">
-                <button
-                  @click="openReservationDetail(res)"
-                  class="btn btn-outline-danger btn-sm rounded-pill px-2.5 py-0.5 fs-9"
-                >
-                  Chi tiết
-                </button>
-              </td>
-            </tr>
-
-            <tr v-if="dayViewReservations.length === 0">
-              <td colspan="6" class="text-center py-5 text-muted">
-                <i class="fa-solid fa-calendar-xmark fs-2 text-secondary mb-2 d-block opacity-50"></i>
-                Hôm nay không có lượt đặt bàn nào.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ═══ 5. RESERVATION DETAIL MODAL ═══ -->
-    <div v-if="selectedReservation" class="modal d-block bg-dark bg-opacity-50" tabindex="-1">
-      <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content rounded-5 p-3 p-md-4 shadow-lg border-0">
-          <div class="modal-header border-0 pb-2">
-            <div>
-              <span class="badge bg-danger rounded-pill px-3 py-1 fs-8 fw-bold me-2">
-                {{ selectedReservation.reservationCode }}
-              </span>
-              <h5 class="modal-title fw-bold brand-font text-dark d-inline">
-                Chi Tiết Đơn Đặt Bàn
-              </h5>
-            </div>
-            <button @click="selectedReservation = null" type="button" class="btn-close"></button>
-          </div>
-
-          <div class="modal-body py-2">
-            <div class="row g-3">
-              <!-- Customer Info -->
-              <div class="col-md-6">
-                <div class="p-3 bg-light rounded-4 border h-100">
-                  <h6 class="fw-bold text-dark mb-2 fs-7">
-                    <i class="fa-solid fa-user text-danger me-1.5"></i>Thông Tin Khách Hàng
-                  </h6>
-                  <div class="small text-secondary mb-1">
-                    Họ tên: <strong class="text-dark">{{ selectedReservation.customerName }}</strong>
-                  </div>
-                  <div class="small text-secondary mb-1">
-                    Số điện thoại: <strong class="text-dark">{{ selectedReservation.customerPhone }}</strong>
-                  </div>
-                  <div v-if="selectedReservation.customerEmail" class="small text-secondary mb-1">
-                    Email: <span class="text-dark">{{ selectedReservation.customerEmail }}</span>
-                  </div>
-                  <div class="small text-secondary mb-1">
-                    Số lượng khách: <span class="badge bg-danger rounded-pill">{{ selectedReservation.guestsCount }} người</span>
-                  </div>
-                  <div v-if="selectedReservation.notes" class="small text-muted mt-2 pt-2 border-top">
-                    <em>Ghi chú: {{ selectedReservation.notes }}</em>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Time & Table Info -->
-              <div class="col-md-6">
-                <div class="p-3 bg-light rounded-4 border h-100">
-                  <h6 class="fw-bold text-dark mb-2 fs-7">
-                    <i class="fa-solid fa-chair text-danger me-1.5"></i>Bàn & Khung Giờ
-                  </h6>
-                  <div class="small text-secondary mb-1">
-                    Khung giờ: <strong class="text-danger">{{ formatFullDateTime(selectedReservation.startAt) }}</strong>
-                  </div>
-                  <div class="small text-secondary mb-1">
-                    Dự kiến kết thúc: <span class="text-dark">{{ formatHour(selectedReservation.endAt) }}</span>
-                  </div>
-                  <div class="small text-secondary mb-1">
-                    Bàn gán:
-                    <strong class="text-dark">
-                      {{ (selectedReservation.tables || []).map(t => t.tableNumber || t).join(', ') || 'Chưa gán' }}
-                    </strong>
-                  </div>
-                  <div class="small text-secondary mb-1">
-                    Trạng thái cọc:
-                    <strong :class="selectedReservation.depositStatus === 'PAID' ? 'text-success' : 'text-warning'">
-                      {{ selectedReservation.depositAmount > 0 ? selectedReservation.depositAmount.toLocaleString('vi-VN') + 'đ (' + selectedReservation.depositStatus + ')' : 'Không cọc' }}
-                    </strong>
-                  </div>
-                  <div class="small text-secondary mb-1">
-                    Trạng thái đơn:
-                    <span :class="['badge rounded-pill fs-9', statusBadgeClass(selectedReservation.status)]">
-                      {{ selectedReservation.status }}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Pre-order Dishes (if any) -->
-              <div v-if="selectedReservation.preOrderDishes && selectedReservation.preOrderDishes.length > 0" class="col-12">
-                <div class="p-3 bg-light rounded-4 border">
-                  <h6 class="fw-bold text-dark mb-2 fs-7">
-                    <i class="fa-solid fa-utensils text-danger me-1.5"></i>Món Đặt Trước (Pre-order)
-                  </h6>
-                  <div class="d-flex flex-wrap gap-2">
-                    <span
-                      v-for="(item, idx) in selectedReservation.preOrderDishes"
-                      :key="idx"
-                      class="badge bg-white text-dark border p-2 rounded-3 shadow-2xs"
-                    >
-                      {{ item.dish?.name || 'Món ăn' }} x <strong>{{ item.quantity }}</strong>
-                      <span class="text-danger ms-1">({{ (item.priceAtBooking * item.quantity).toLocaleString('vi-VN') }}đ)</span>
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="modal-footer border-0 pt-2">
-            <button @click="selectedReservation = null" class="btn btn-secondary btn-sm rounded-pill px-4">
-              Đóng
-            </button>
-            <button
-              v-if="selectedReservation.depositAmount > 0 && selectedReservation.depositStatus !== 'PAID' && (selectedReservation.status === 'CONFIRMED' || selectedReservation.status === 'PENDING')"
-              @click="openDepositModal(selectedReservation)"
-              class="btn btn-warning btn-sm rounded-pill px-3 fw-bold text-dark shadow-sm"
-            >
-              <i class="fa-solid fa-money-bill-transfer me-1"></i> Thu Cọc (Tiền Mặt/CK)
-            </button>
-            <button
-              v-if="selectedReservation.status === 'CONFIRMED' || selectedReservation.status === 'PENDING'"
-              @click="handleCheckInFromModal(selectedReservation)"
-              class="btn btn-success btn-sm rounded-pill px-4 fw-bold shadow-sm"
-            >
-              <i class="fa-solid fa-right-to-bracket me-1"></i> Check-in Mở Bàn Ngay
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <ReservationDetailModal
+      v-if="selectedReservation"
+      :reservation="selectedReservation"
+      @close="selectedReservation = null"
+      @deposit="openDepositModal"
+      @check-in="handleCheckInFromModal"
+    />
 
     <!-- Modal Xác Nhận Thu Cọc -->
     <DepositConfirmModal
@@ -466,15 +178,19 @@
     />
   </div>
 </template>
-
 <script setup>
 import { ref, computed, onMounted } from "vue";
 import { useReservationStore } from "../../stores/reservationStore";
 import { useTableStore } from "../../stores/tableStore";
 import { useSessionStore } from "../../stores/sessionStore";
 import { toast } from "../../composables/useToast";
-import api from "../../services/api";
+import { reservations as rsvApi } from "@/api";
 import DepositConfirmModal from "../../components/admin/reservation/DepositConfirmModal.vue";
+import ReservationDetailModal from "@/components/admin/reservation/ReservationDetailModal.vue";
+import CalendarMonthGrid from "@/components/admin/reservation/CalendarMonthGrid.vue";
+import CalendarWeekGrid from "@/components/admin/reservation/CalendarWeekGrid.vue";
+import CalendarDayTable from "@/components/admin/reservation/CalendarDayTable.vue";
+import { getStartOfWeek } from "@/utils/reservationCalendar";
 
 const reservationStore = useReservationStore();
 const tableStore = useTableStore();
@@ -494,10 +210,7 @@ const rawReservations = ref([]);
 const fetchReservations = async () => {
   loading.value = true;
   try {
-    const res = await api.get("/reservations", {
-      params: { limit: 500 },
-    });
-    rawReservations.value = res.data?.data?.reservations || [];
+    rawReservations.value = await rsvApi.listAll();
   } catch (err) {
     toast.error("Không tải được dữ liệu đặt bàn: " + err.message);
     rawReservations.value = [];
@@ -512,7 +225,7 @@ const filteredReservations = computed(() => {
     if (filterStatus.value && r.status !== filterStatus.value) return false;
     if (filterArea.value) {
       const hasArea = r.tables && r.tables.some((t) => {
-        const areaId = (t.area?._id || t.area || t.areaId || "").toString();
+        const areaId = (t.area?.id || t.area || t.areaId || "").toString();
         return areaId === filterArea.value.toString();
       });
       if (!hasArea) return false;
@@ -583,7 +296,6 @@ const monthCalendarDays = computed(() => {
 
   // 2. Ngày trong tháng hiện tại
   for (let i = 1; i <= lastDayOfMonth.getDate(); i++) {
-    const d = new Date(year, month, i);
     const dateString = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
     days.push({
       dateString,
@@ -643,14 +355,6 @@ const dayViewReservations = computed(() => {
 });
 
 // ═══ DATE UTILS ═══
-function getStartOfWeek(d) {
-  const date = new Date(d);
-  let day = date.getDay() - 1;
-  if (day === -1) day = 6;
-  date.setDate(date.getDate() - day);
-  return date;
-}
-
 function getReservationsForDate(dateString) {
   return filteredReservations.value.filter((r) => {
     const rDate = new Date(r.startAt).toISOString().split("T")[0];
@@ -700,7 +404,7 @@ const handleDepositModalSubmit = async ({ reservationId, paymentMethod }) => {
     const res = await reservationStore.confirmDeposit(reservationId, paymentMethod);
     toast.success(res.message || "Xác nhận thu cọc thành công!");
     depositModalReservation.value = null;
-    if (selectedReservation.value && selectedReservation.value._id === reservationId) {
+    if (selectedReservation.value && selectedReservation.value.id === reservationId) {
       selectedReservation.value.depositStatus = "PAID";
       selectedReservation.value.depositMethod = paymentMethod;
     }
@@ -715,52 +419,14 @@ const handleDepositModalSubmit = async ({ reservationId, paymentMethod }) => {
 const handleCheckInFromModal = async (reservation) => {
   try {
     const tableIds = reservation.tables && reservation.tables.length > 0
-      ? reservation.tables.map((t) => t._id || t)
+      ? reservation.tables.map((t) => t.id || t)
       : [];
-    await sessionStore.checkInReservation(reservation._id, reservation.guestsCount, tableIds);
+    await sessionStore.checkInReservation(reservation.id, reservation.guestsCount, tableIds);
     toast.success(`Check-in mở bàn thành công cho khách hàng ${reservation.customerName}!`);
     selectedReservation.value = null;
     await fetchReservations();
   } catch (err) {
     toast.error("Lỗi Check-in: " + err.message);
-  }
-};
-
-const formatHour = (iso) => {
-  if (!iso) return "";
-  return new Date(iso).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
-};
-
-const formatDateVn = (d) => {
-  if (!d) return "";
-  return new Date(d).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
-};
-
-const formatFullDateTime = (iso) => {
-  if (!iso) return "";
-  const d = new Date(iso);
-  return `${d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} - ${d.toLocaleDateString('vi-VN')}`;
-};
-
-const statusChipClass = (status) => {
-  switch (status) {
-    case "CONFIRMED": return "bg-success text-white";
-    case "ARRIVED": return "bg-primary text-white";
-    case "NO_SHOW": return "bg-dark text-white";
-    case "CANCELLED": return "bg-danger bg-opacity-25 text-danger";
-    case "COMPLETED": return "bg-secondary text-white";
-    default: return "bg-warning text-dark";
-  }
-};
-
-const statusBadgeClass = (status) => {
-  switch (status) {
-    case "CONFIRMED": return "bg-success text-white";
-    case "ARRIVED": return "bg-primary text-white";
-    case "NO_SHOW": return "bg-dark text-white";
-    case "CANCELLED": return "bg-danger text-white";
-    case "COMPLETED": return "bg-secondary text-white";
-    default: return "bg-warning text-dark";
   }
 };
 
@@ -772,59 +438,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.calendar-grid-7 {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
-  width: 100%;
-}
-.weekday-header-cell {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.month-day-cell {
-  min-height: 115px;
-  cursor: pointer;
-  background-color: #fff;
-  display: flex;
-  flex-direction: column;
-}
-.month-day-cell:hover {
-  border-color: #dc2626 !important;
-  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.12);
-  transform: translateY(-1px);
-}
-.is-today-cell {
-  border: 2px solid #dc2626 !important;
-}
-.day-number-badge {
-  width: 24px;
-  height: 24px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.calendar-event-chip {
-  font-size: 0.68rem;
-  line-height: 1.2;
-}
-.calendar-event-chip:hover {
-  transform: scale(1.02);
-}
-.week-day-column {
-  min-height: 480px;
-}
-.hover-lift {
-  transition: all 0.2s ease;
-}
-.hover-lift:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
-}
-.hover-row:hover {
-  background-color: #fef2f2;
-}
 .shadow-2xs {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }

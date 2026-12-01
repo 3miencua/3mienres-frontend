@@ -54,13 +54,13 @@
           </h6>
         </div>
         <div class="row g-2">
-          <div v-for="table in areaTables" :key="table._id" class="col-xxl-2 col-xl-2 col-lg-3 col-md-4 col-sm-6">
+          <div v-for="table in areaTables" :key="table.id" class="col-xxl-2 col-xl-2 col-lg-3 col-md-4 col-sm-6">
             <TableCard
               :table="table"
-              :connectedNumbers="connectedNumbers(table._id)"
-              :isDragSource="dragTableId === table._id"
-              :isDropTarget="dropTargetId === table._id"
-              :dragSourceNumber="dragSourceTable?.tableNumber || ''"
+              :connected-numbers="connectedNumbers(table.id)"
+              :is-drag-source="dragTableId === table.id"
+              :is-drop-target="dropTargetId === table.id"
+              :drag-source-number="dragSourceTable?.tableNumber || ''"
               @drag-start="onDragStart"
               @drag-end="onDragEnd"
               @drag-over="onDragOver"
@@ -103,14 +103,14 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="conn in tableStore.connections" :key="conn._id">
+            <tr v-for="conn in tableStore.connections" :key="conn.id">
               <td><span class="conn-badge">{{ conn.tableA?.tableNumber }} ({{ conn.tableA?.capacity }} chỗ)</span></td>
               <td class="text-center text-muted"><i class="fa-solid fa-link" style="font-size: 0.55rem"></i></td>
               <td><span class="conn-badge">{{ conn.tableB?.tableNumber }} ({{ conn.tableB?.capacity }} chỗ)</span></td>
               
               <!-- Ghi chú có thể chỉnh sửa -->
               <td style="font-size: 0.75rem">
-                <div v-if="editingConnId === conn._id" class="d-flex align-items-center gap-1.5" style="max-width: 380px;">
+                <div v-if="editingConnId === conn.id" class="d-flex align-items-center gap-1.5" style="max-width: 380px;">
                   <input
                     v-model="editingConnNote"
                     @keydown.enter="saveConnectionNote(conn)"
@@ -172,9 +172,9 @@
     <!-- ═══ 7. MODALS ═══ -->
     <TableFormModal
       v-if="showTableModal"
-      :initialData="tableFormData"
+      :initial-data="tableFormData"
       :areas="areas"
-      :isEditing="isEditingTable"
+      :is-editing="isEditingTable"
       :error="tableModalError"
       @close="showTableModal = false"
       @submit="handleSubmitTable"
@@ -216,7 +216,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from "vue";
 import { useTableStore } from "../../stores/tableStore";
-import api from "../../services/api";
+import { tables as tablesApi, errorMessage } from "@/api";
 import { toast } from "../../composables/useToast";
 import TableCard from "../../components/admin/TableCard.vue";
 import TableNetworkGraph from "../../components/admin/TableNetworkGraph.vue";
@@ -251,7 +251,7 @@ const tableFormData = reactive({
 const areas = computed(() => tableStore.areas);
 
 const dragSourceTable = computed(() =>
-  tableStore.tables.find((t) => t._id === dragTableId.value)
+  tableStore.tables.find((t) => t.id === dragTableId.value)
 );
 
 const tablesByArea = computed(() => {
@@ -266,8 +266,8 @@ const tablesByArea = computed(() => {
 const connectionMap = computed(() => {
   const map = new Map();
   tableStore.connections.forEach((c) => {
-    const a = c.tableA?._id || c.tableA;
-    const b = c.tableB?._id || c.tableB;
+    const a = c.tableA?.id || c.tableA;
+    const b = c.tableB?.id || c.tableB;
     (map.has(a) ? map.get(a) : map.set(a, []).get(a)).push(c.tableB?.tableNumber || b);
     (map.has(b) ? map.get(b) : map.set(b, []).get(b)).push(c.tableA?.tableNumber || a);
   });
@@ -276,20 +276,20 @@ const connectionMap = computed(() => {
 const connectedNumbers = (id) => connectionMap.value.get(id) || [];
 
 // Drag & Drop
-const onDragStart = (table) => { dragTableId.value = table._id; };
+const onDragStart = (table) => { dragTableId.value = table.id; };
 const onDragEnd = () => { dragTableId.value = null; dropTargetId.value = null; };
 const onDragOver = (table) => {
-  if (dragTableId.value && dragTableId.value !== table._id) dropTargetId.value = table._id;
+  if (dragTableId.value && dragTableId.value !== table.id) dropTargetId.value = table.id;
 };
 const onDragLeave = (table) => {
-  if (dropTargetId.value === table._id) dropTargetId.value = null;
+  if (dropTargetId.value === table.id) dropTargetId.value = null;
 };
 
 const onDrop = async (target) => {
-  const source = tableStore.tables.find((t) => t._id === dragTableId.value);
+  const source = tableStore.tables.find((t) => t.id === dragTableId.value);
   dragTableId.value = null;
   dropTargetId.value = null;
-  if (!source || source._id === target._id) return;
+  if (!source || source.id === target.id) return;
   try {
     await tableStore.createConnection(source.tableNumber, target.tableNumber, "Kéo thả ghép bàn");
     toast.success(`Đã ghép bàn ${source.tableNumber} + ${target.tableNumber}`);
@@ -306,7 +306,7 @@ const openCreateTableModal = () => {
   Object.assign(tableFormData, {
     tableNumber: "",
     capacity: 4,
-    area: areas.value.length > 0 ? areas.value[0]._id : "",
+    area: areas.value.length > 0 ? areas.value[0].id : "",
     status: "AVAILABLE",
   });
   showTableModal.value = true;
@@ -314,12 +314,12 @@ const openCreateTableModal = () => {
 
 const openEditTableModal = (table) => {
   isEditingTable.value = true;
-  editingTableId.value = table._id;
+  editingTableId.value = table.id;
   tableModalError.value = "";
   Object.assign(tableFormData, {
     tableNumber: table.tableNumber,
     capacity: table.capacity,
-    area: table.area?._id || table.area || (areas.value.length > 0 ? areas.value[0]._id : ""),
+    area: table.area?.id || table.area || (areas.value.length > 0 ? areas.value[0].id : ""),
     status: table.status || "AVAILABLE",
   });
   showTableModal.value = true;
@@ -364,7 +364,7 @@ const handleDeleteTable = (table) => {
   confirmDialogMessage.value = `Bạn có chắc chắn muốn xóa bàn ${table.tableNumber} (${table.capacity} chỗ)?`;
   pendingAction.value = async () => {
     try {
-      await tableStore.deleteTable(table._id);
+      await tableStore.deleteTable(table.id);
       toast.success(`Đã xóa bàn ${table.tableNumber}`);
     } catch (err) {
       toast.error(err.message);
@@ -379,7 +379,7 @@ const editingConnNote = ref("");
 const savingConnNote = ref(false);
 
 const startEditNote = (conn) => {
-  editingConnId.value = conn._id;
+  editingConnId.value = conn.id;
   editingConnNote.value = conn.note || "";
 };
 
@@ -391,7 +391,7 @@ const cancelEditNote = () => {
 const saveConnectionNote = async (conn) => {
   savingConnNote.value = true;
   try {
-    await tableStore.updateConnection(conn._id, { note: editingConnNote.value });
+    await tableStore.updateConnection(conn.id, { note: editingConnNote.value });
     toast.success(`Đã cập nhật ghi chú cho cặp bàn ${conn.tableA?.tableNumber} ↔ ${conn.tableB?.tableNumber}`);
     editingConnId.value = null;
   } catch (err) {
@@ -417,7 +417,7 @@ const handleDeleteConnection = (conn) => {
   confirmDialogMessage.value = `Gỡ liên kết ghép giữa Bàn ${conn.tableA?.tableNumber} ↔ ${conn.tableB?.tableNumber}?`;
   pendingAction.value = async () => {
     try {
-      await tableStore.deleteConnection(conn._id);
+      await tableStore.deleteConnection(conn.id);
       toast.success("Đã gỡ liên kết ghép bàn");
     } catch (err) {
       toast.error(err.message);
@@ -442,11 +442,11 @@ const openAreaModal = () => {
 
 const submitArea = async (name) => {
   try {
-    await api.post("/areas", { name });
+    await tablesApi.createArea({ name });
     toast.success("Thêm khu vực thành công!");
     await tableStore.fetchAreas();
   } catch (err) {
-    toast.error(err.response?.data?.message || "Thêm khu vực thất bại!");
+    toast.error(errorMessage(err) || "Thêm khu vực thất bại!");
   }
 };
 
@@ -455,11 +455,11 @@ const deleteArea = (area) => {
   confirmDialogMessage.value = `Bạn có chắc chắn muốn xóa khu vực '${area.name}'?`;
   pendingAction.value = async () => {
     try {
-      await api.delete(`/areas/${area._id}`);
+      await tablesApi.removeArea(area.id);
       toast.success("Đã xóa khu vực");
       await tableStore.fetchAreas();
     } catch (err) {
-      toast.error(err.response?.data?.message || "Xóa khu vực thất bại!");
+      toast.error(errorMessage(err) || "Xóa khu vực thất bại!");
     }
   };
   showConfirmDialog.value = true;

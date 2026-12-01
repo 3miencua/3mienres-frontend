@@ -29,7 +29,7 @@
           <div v-if="areas.length > 0">
             <div
               v-for="area in areas"
-              :key="area._id"
+              :key="area.id"
               class="d-flex justify-content-between align-items-center py-1 border-bottom"
               style="font-size: 0.75rem"
             >

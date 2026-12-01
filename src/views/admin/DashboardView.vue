@@ -197,7 +197,7 @@
       <!-- Charts & Top Dishes Row -->
       <div class="row g-4 mb-4">
         <!-- Top 5 Best Sellers -->
-        <div class="col-lg-6">
+        <div class="col-12">
           <div class="glass-card p-4 rounded-4 bg-white shadow-sm h-100">
             <h5 class="fw-bold brand-font text-dark mb-3">
               <i class="fa-solid fa-fire text-danger me-2"></i>{{ langStore.t('admin.dashboard.topDishes') }}
@@ -220,33 +220,6 @@
           </div>
         </div>
 
-        <!-- Inventory Alerts -->
-        <div class="col-lg-6">
-          <div class="glass-card p-4 rounded-4 bg-white shadow-sm h-100">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-              <h5 class="fw-bold brand-font text-dark mb-0">
-                <i class="fa-solid fa-triangle-exclamation text-warning me-2"></i>{{ langStore.t('admin.dashboard.lowStock') }}
-              </h5>
-              <span class="badge bg-warning text-dark rounded-pill px-3 py-1 fw-bold fs-8">
-                {{ lowStockIngredients.length }} nguyên liệu
-              </span>
-            </div>
-            <div v-if="lowStockIngredients.length > 0" class="list-group list-group-flush">
-              <div v-for="ing in lowStockIngredients" :key="ing._id" class="list-group-item px-0 py-2.5 d-flex justify-content-between align-items-center">
-                <div>
-                  <strong class="text-dark fs-7 d-block">{{ ing.name }}</strong>
-                  <small class="text-muted">Ngưỡng cảnh báo: {{ ing.minStockLevel }} {{ ing.unit }}</small>
-                </div>
-                <span class="badge bg-danger rounded-pill px-3 py-1.5 fw-bold fs-8">
-                  Còn: {{ ing.stockQuantity }} {{ ing.unit }}
-                </span>
-              </div>
-            </div>
-            <p v-else class="text-success small py-4 text-center mb-0 fw-semibold">
-              <i class="fa-solid fa-circle-check me-1"></i> Tất cả nguyên liệu kho đều đầy đủ trên ngưỡng an toàn!
-            </p>
-          </div>
-        </div>
       </div>
 
       <!-- Tổng quan trạng thái đặt bàn & đơn món -->
@@ -294,9 +267,9 @@
           {{ langStore.isEnglish ? 'Payment Method Breakdown' : 'Phân Bổ Doanh Thu Theo Phương Thức Thanh Toán' }}
         </h5>
         <div class="row g-3">
-          <div v-for="pm in paymentBreakdown" :key="pm._id" class="col-md-3 col-sm-6">
+          <div v-for="pm in paymentBreakdown" :key="pm.id" class="col-md-3 col-sm-6">
             <div class="p-3 rounded-4 border bg-light">
-              <span class="badge bg-danger rounded-pill px-2.5 py-1 mb-1 fs-8 fw-bold">{{ pm._id }}</span>
+              <span class="badge bg-danger rounded-pill px-2.5 py-1 mb-1 fs-8 fw-bold">{{ pm.id }}</span>
               <strong class="d-block text-dark fs-6 mt-1">{{ pm.total.toLocaleString('vi-VN') }}đ</strong>
               <small class="text-muted fs-8">{{ pm.count }} {{ langStore.isEnglish ? 'invoices' : 'hóa đơn' }}</small>
             </div>
@@ -308,9 +281,9 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from "vue";
+import { ref, onMounted } from "vue";
 import { connectSocket } from "../../services/socket";
-import api from "../../services/api";
+import { dashboard } from "@/api";
 import { useLangStore } from "../../stores/langStore";
 import { toast } from "../../composables/useToast";
 
@@ -318,7 +291,6 @@ const langStore = useLangStore();
 const loading = ref(false);
 const kpis = ref({});
 const topDishes = ref([]);
-const lowStockIngredients = ref([]);
 const paymentBreakdown = ref([]);
 const reservationStatusCounts = ref([]);
 const orderStatusCounts = ref([]);
@@ -329,8 +301,8 @@ const activePreset = ref("today");
 const startDate = ref("");
 const endDate = ref("");
 
-const resStatusCount = (status) => reservationStatusCounts.value.find((s) => s._id === status)?.count || 0;
-const orderStatusCount = (status) => orderStatusCounts.value.find((s) => s._id === status)?.count || 0;
+const resStatusCount = (status) => reservationStatusCounts.value.find((s) => s.id === status)?.count || 0;
+const orderStatusCount = (status) => orderStatusCounts.value.find((s) => s.id === status)?.count || 0;
 
 const isPeakHour = (hour) => {
   return (hour >= 11 && hour <= 13) || (hour >= 18 && hour <= 21);
@@ -380,8 +352,7 @@ const fetchData = async () => {
     if (startDate.value) params.startDate = startDate.value;
     if (endDate.value) params.endDate = endDate.value;
 
-    const res = await api.get("/dashboard/stats", { params });
-    const data = res.data.data;
+    const { stats: data } = await dashboard.stats(params);
     kpis.value = {
       totalRevenue: data.totalRevenue || 0,
       occupancyRate: data.tablesOverview?.occupancyRate || '0%',
@@ -389,7 +360,6 @@ const fetchData = async () => {
       occupiedTables: data.tablesOverview?.occupiedTables || 0,
     };
     topDishes.value = data.topDishes || [];
-    lowStockIngredients.value = data.lowStockAlerts?.ingredients || [];
     paymentBreakdown.value = data.paymentMethodBreakdown || [];
     reservationStatusCounts.value = data.reservationStatusCounts || [];
     orderStatusCounts.value = data.orderStatusCounts || [];
@@ -409,12 +379,9 @@ const exportCsv = async () => {
     if (startDate.value) params.startDate = startDate.value;
     if (endDate.value) params.endDate = endDate.value;
 
-    const res = await api.get("/dashboard/export-invoices", {
-      params,
-      responseType: "blob",
-    });
+    const file = await dashboard.exportInvoices(params);
 
-    const blob = new Blob([res.data], {
+    const blob = new Blob([file], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     });
     const url = window.URL.createObjectURL(blob);

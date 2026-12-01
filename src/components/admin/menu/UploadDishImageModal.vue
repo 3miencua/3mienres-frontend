@@ -51,7 +51,7 @@
 
 <script setup>
 import { ref } from "vue";
-import api from "../../../services/api";
+import { menu, uploads, errorMessage as apiErrorMessage } from "@/api";
 
 const props = defineProps({
   dish: {
@@ -82,22 +82,15 @@ const handleUpload = async () => {
   errorMessage.value = "";
 
   try {
-    const formData = new FormData();
-    formData.append("image", selectedFile.value);
-
     // 1. Upload ảnh lên server (đổi tên theo slug của món ăn)
-    const uploadRes = await api.post(`/uploads?name=${encodeURIComponent(props.dish.name || props.dish.slug || "dish")}`, formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
-
-    const imageUrl = uploadRes.data.url;
+    const { url: imageUrl } = await uploads.image(selectedFile.value, props.dish.name || props.dish.slug || "dish");
 
     // 2. Cập nhật URL ảnh cho món ăn
-    await api.patch(`/dishes/${props.dish._id}`, { image: imageUrl });
+    await menu.updateDish(props.dish.id, { image: imageUrl });
 
     emit("uploaded", imageUrl);
   } catch (err) {
-    errorMessage.value = err.response?.data?.message || err.message || "Tải ảnh thất bại!";
+    errorMessage.value = apiErrorMessage(err) || err.message || "Tải ảnh thất bại!";
   } finally {
     uploading.value = false;
   }

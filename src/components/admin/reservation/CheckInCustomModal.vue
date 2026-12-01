@@ -145,23 +145,23 @@
                     <i class="fa-solid fa-map-pin me-1 text-danger"></i>{{ areaName }}
                   </div>
                   <div class="row g-2">
-                    <div v-for="t in tablesInArea" :key="t._id" class="col-6 col-sm-4">
+                    <div v-for="t in tablesInArea" :key="t.id" class="col-6 col-sm-4">
                       <label
                         :class="[
                           'table-choice-card p-2 rounded-3 border text-center d-block cursor-pointer transition-all',
-                          form.tableIds.includes(t._id) ? 'border-danger bg-danger bg-opacity-10 shadow-sm' : 'bg-white'
+                          form.tableIds.includes(t.id) ? 'border-danger bg-danger bg-opacity-10 shadow-sm' : 'bg-white'
                         ]"
                       >
                         <input
                           type="checkbox"
-                          :value="t._id"
+                          :value="t.id"
                           v-model="form.tableIds"
                           class="d-none"
                           :disabled="loading"
                         />
                         <div class="d-flex justify-content-between align-items-center mb-0.5">
                           <span class="badge bg-light text-dark border fs-8 fw-bold">Bàn {{ t.tableNumber }}</span>
-                          <i v-if="form.tableIds.includes(t._id)" class="fa-solid fa-circle-check text-danger fs-8"></i>
+                          <i v-if="form.tableIds.includes(t.id)" class="fa-solid fa-circle-check text-danger fs-8"></i>
                           <span v-else class="text-success fs-9"><i class="fa-solid fa-circle"></i></span>
                         </div>
                         <small class="text-muted d-block fs-8">{{ t.capacity }} chỗ</small>
@@ -198,11 +198,11 @@
               <div v-else class="table-select-scroll border rounded-4 p-2 bg-light">
                 <div
                   v-for="sess in activeSessionsList"
-                  :key="sess._id"
-                  @click="selectedTargetSessionId = sess._id"
+                  :key="sess.id"
+                  @click="selectedTargetSessionId = sess.id"
                   :class="[
                     'p-3 rounded-3 border mb-2 cursor-pointer transition-all bg-white',
-                    selectedTargetSessionId === sess._id ? 'border-primary bg-primary bg-opacity-10 shadow-sm' : ''
+                    selectedTargetSessionId === sess.id ? 'border-primary bg-primary bg-opacity-10 shadow-sm' : ''
                   ]"
                 >
                   <div class="d-flex justify-content-between align-items-center mb-1">
@@ -362,7 +362,7 @@ const checkinMode = ref("new_table"); // 'new_table' | 'merge_friend'
 const selectedTargetSessionId = ref("");
 const keepReservationTables = ref(false);
 
-const initialTableIds = (props.reservation.tables || []).map((t) => (t._id || t).toString());
+const initialTableIds = (props.reservation.tables || []).map((t) => (t.id || t).toString());
 
 const form = reactive({
   actualGuestsCount: props.reservation.guestsCount || 2,
@@ -374,7 +374,7 @@ const activeSessionsList = computed(() => {
 });
 
 const selectedTargetSession = computed(() => {
-  return activeSessionsList.value.find((s) => s._id === selectedTargetSessionId.value);
+  return activeSessionsList.value.find((s) => s.id === selectedTargetSessionId.value);
 });
 
 const getSessionTableNumbers = (sess) => {
@@ -384,13 +384,13 @@ const getSessionTableNumbers = (sess) => {
 
 const selectableTables = computed(() => {
   return tableStore.tables.filter((t) => {
-    const isAlreadyAssigned = initialTableIds.includes(t._id.toString());
+    const isAlreadyAssigned = initialTableIds.includes(t.id.toString());
     return t.status === "AVAILABLE" || isAlreadyAssigned;
   });
 });
 
 const selectedTablesList = computed(() => {
-  return tableStore.tables.filter((t) => form.tableIds.includes(t._id));
+  return tableStore.tables.filter((t) => form.tableIds.includes(t.id));
 });
 
 const selectedTotalCapacity = computed(() => {
@@ -416,7 +416,7 @@ const increaseGuests = () => {
 
 const handleSubmitNewTable = () => {
   emit("submit", {
-    reservationId: props.reservation._id,
+    reservationId: props.reservation.id,
     actualGuestsCount: form.actualGuestsCount,
     tableIds: form.tableIds,
   });
@@ -424,7 +424,7 @@ const handleSubmitNewTable = () => {
 
 const handleSubmitMergeFriend = () => {
   emit("submit-merge", {
-    reservationId: props.reservation._id,
+    reservationId: props.reservation.id,
     targetSessionId: selectedTargetSessionId.value,
     actualGuestsCount: form.actualGuestsCount,
     keepReservationTables: keepReservationTables.value,

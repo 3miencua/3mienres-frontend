@@ -23,7 +23,7 @@
             <label class="form-label fw-semibold mb-1" style="font-size: 0.72rem">Khu vực <span class="text-danger">*</span></label>
             <select v-model="form.area" class="form-select form-select-sm" style="font-size: 0.75rem" required>
               <option value="" disabled>-- Chọn khu vực --</option>
-              <option v-for="area in areas" :key="area._id" :value="area._id">
+              <option v-for="area in areas" :key="area.id" :value="area.id">
                 {{ area.name }}
               </option>
             </select>

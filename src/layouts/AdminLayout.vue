@@ -118,8 +118,6 @@ const groups = [
     items: [
       { to: "/admin/tables", icon: "fa-solid fa-chair", label: "Cấu hình sơ đồ bàn", labelEn: "Floor plan", roles: MGMT },
       { to: "/admin/menu", icon: "fa-solid fa-book-open", label: "Thực đơn", labelEn: "Menu", roles: MGMT },
-      { to: "/admin/inventory", icon: "fa-solid fa-boxes-stacked", label: "Kho nguyên liệu", labelEn: "Inventory", roles: MGMT },
-      { to: "/admin/suppliers", icon: "fa-solid fa-truck-field", label: "Nhà cung cấp", labelEn: "Suppliers", roles: MGMT },
       { to: "/admin/vouchers", icon: "fa-solid fa-tags", label: "Mã giảm giá", labelEn: "Vouchers", roles: MGMT },
       { to: "/admin/users", icon: "fa-solid fa-users", label: "Khách hàng & hội viên", labelEn: "Customers", roles: MGMT },
       { to: "/admin/reviews", icon: "fa-solid fa-star-half-stroke", label: "Đánh giá & góp ý", labelEn: "Reviews", roles: MGMT },

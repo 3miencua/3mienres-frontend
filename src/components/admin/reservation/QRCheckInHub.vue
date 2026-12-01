@@ -186,7 +186,7 @@
               <div class="col-6">
                 <span class="d-block text-muted fs-8">Bàn dự kiến:</span>
                 <div v-if="matchedReservation.tables && matchedReservation.tables.length" class="d-flex gap-1 flex-wrap">
-                  <span v-for="t in matchedReservation.tables" :key="t._id" class="badge bg-danger rounded-pill px-2 py-1">
+                  <span v-for="t in matchedReservation.tables" :key="t.id" class="badge bg-danger rounded-pill px-2 py-1">
                     Bàn {{ t.tableNumber }}
                   </span>
                 </div>
@@ -251,10 +251,10 @@
 
 <script setup>
 import { ref } from "vue";
-import { decodeQRFromImageFile, generateQRCodeDataUrl } from "../../../utils/qrHelper";
+import { decodeQRFromImageFile } from "../../../utils/qrHelper";
 import { toast } from "../../../composables/useToast";
 
-const props = defineProps({
+defineProps({
   matchedReservation: {
     type: Object,
     default: null,

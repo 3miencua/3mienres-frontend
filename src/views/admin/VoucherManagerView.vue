@@ -71,7 +71,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="v in vouchers" :key="v._id">
+            <tr v-for="v in vouchers" :key="v.id">
               <td><strong class="text-danger">{{ v.code }}</strong></td>
               <td>{{ v.title }}</td>
               <td>
@@ -95,7 +95,7 @@
 
 <script setup>
 import { ref, reactive, onMounted } from "vue";
-import api from "../../services/api";
+import { vouchers as vouchersApi, errorMessage } from "@/api";
 import { toast } from "../../composables/useToast";
 
 const vouchers = ref([]);
@@ -114,8 +114,7 @@ const form = reactive({
 
 const fetchVouchers = async () => {
   try {
-    const res = await api.get("/vouchers");
-    vouchers.value = res.data.data.vouchers;
+    vouchers.value = (await vouchersApi.list()).items;
   } catch (err) {
     toast.error("Lỗi lấy danh sách voucher");
   }
@@ -124,13 +123,13 @@ const fetchVouchers = async () => {
 const submitVoucher = async () => {
   saving.value = true;
   try {
-    await api.post("/vouchers", form);
+    await vouchersApi.create(form);
     toast.success("Tạo voucher thành công!");
     showForm.value = false;
     Object.assign(form, { code: "", title: "", type: "PERCENT", value: 10, minOrderValue: 0, maxDiscount: 0, endDate: "" });
     await fetchVouchers();
   } catch (err) {
-    toast.error(err.response?.data?.message || "Tạo voucher thất bại!");
+    toast.error(errorMessage(err) || "Tạo voucher thất bại!");
   } finally {
     saving.value = false;
   }

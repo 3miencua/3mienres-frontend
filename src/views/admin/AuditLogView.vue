@@ -28,7 +28,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="log in logs" :key="log._id">
+            <tr v-for="log in logs" :key="log.id">
               <td><small>{{ new Date(log.createdAt).toLocaleString('vi-VN') }}</small></td>
               <td><strong class="text-dark">{{ log.userName || 'Hệ thống' }}</strong></td>
               <td><span class="badge bg-secondary rounded-pill">{{ log.userRole || '—' }}</span></td>
@@ -45,7 +45,7 @@
 
 <script setup>
 import { ref, onMounted } from "vue";
-import api from "../../services/api";
+import { auditLogs } from "@/api";
 import { toast } from "../../composables/useToast";
 
 const logs = ref([]);
@@ -59,8 +59,7 @@ const formatDetails = (details) => {
 
 const fetchLogs = async () => {
   try {
-    const res = await api.get("/audit-logs");
-    logs.value = res.data.data.logs;
+    logs.value = (await auditLogs.list()).items;
   } catch (err) {
     toast.error("Lỗi lấy nhật ký thao tác");
   }

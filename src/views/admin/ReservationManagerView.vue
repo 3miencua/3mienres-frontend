@@ -63,7 +63,7 @@
       v-else
       :reservations="filteredReservations"
       :meta="meta"
-      :active-reservation-id="matchedReservation?._id"
+      :active-reservation-id="matchedReservation?.id"
       @page-change="goPage"
       @open-qr="selectedResQR = $event"
       @check-in="handleCheckIn"
@@ -163,7 +163,7 @@ import DepositConfirmModal from "../../components/admin/reservation/DepositConfi
 import AdminRescheduleModal from "../../components/admin/reservation/AdminRescheduleModal.vue";
 import AdminCreateReservationModal from "../../components/admin/reservation/AdminCreateReservationModal.vue";
 import AdminCancelReservationModal from "../../components/admin/reservation/AdminCancelReservationModal.vue";
-import api from "../../services/api";
+import { reservations as rsvApi } from "@/api";
 import ConfirmModal from "../../components/common/ConfirmModal.vue";
 
 const sessionStore = useSessionStore();
@@ -235,9 +235,10 @@ const handleCodeScanned = async (code) => {
   }
 
   try {
-    const res = await api.get(`/reservations/track/${encodeURIComponent(cleanCode)}`);
-    if (res.data?.data?.reservation) {
-      directMatchedReservation.value = res.data.data.reservation;
+    // Tra cứu công khai cần cả SĐT nên quầy tìm qua danh sách quản trị
+    const { items } = await rsvApi.list({ search: cleanCode, limit: 1 });
+    if (items.length) {
+      directMatchedReservation.value = items[0];
     }
   } catch (err) {
     console.warn("Không tìm thấy đơn đặt bàn:", err);
@@ -269,9 +270,9 @@ const handleCheckIn = async (reservation) => {
   checkInLoading.value = true;
   try {
     const tableIds = reservation.tables && reservation.tables.length > 0
-      ? reservation.tables.map((t) => t._id || t)
+      ? reservation.tables.map((t) => t.id || t)
       : [];
-    await sessionStore.checkInReservation(reservation._id, reservation.guestsCount, tableIds);
+    await sessionStore.checkInReservation(reservation.id, reservation.guestsCount, tableIds);
     toast.success(`Check-in mở bàn thành công cho khách hàng ${reservation.customerName}!`);
     await fetchReservations();
   } catch (err) {
@@ -283,7 +284,7 @@ const handleCheckIn = async (reservation) => {
 
 const handleApproveReschedule = async (reservation) => {
   try {
-    const res = await reservationStore.approveReschedule(reservation._id);
+    const res = await reservationStore.approveReschedule(reservation.id);
     toast.success(res.message || `Đã duyệt dời lịch thành công cho đơn ${reservation.reservationCode}!`);
     await fetchReservations();
   } catch (err) {
@@ -293,7 +294,7 @@ const handleApproveReschedule = async (reservation) => {
 
 const handleRejectReschedule = async (reservation) => {
   try {
-    const res = await reservationStore.rejectReschedule(reservation._id, "Nhà hàng đã kín bàn trong khung giờ này");
+    const res = await reservationStore.rejectReschedule(reservation.id, "Nhà hàng đã kín bàn trong khung giờ này");
     toast.info(res.message || `Đã từ chối dời lịch cho đơn ${reservation.reservationCode}`);
     await fetchReservations();
   } catch (err) {
@@ -314,7 +315,7 @@ const executeMarkNoShow = async () => {
   if (!noShowTargetReservation.value) return;
   noShowLoading.value = true;
   try {
-    await reservationStore.markNoShow(noShowTargetReservation.value._id, "Nhân viên xác nhận khách không đến");
+    await reservationStore.markNoShow(noShowTargetReservation.value.id, "Nhân viên xác nhận khách không đến");
     toast.success(`Đã đánh dấu No-Show cho đơn ${noShowTargetReservation.value.reservationCode}`);
     showNoShowConfirm.value = false;
     noShowTargetReservation.value = null;

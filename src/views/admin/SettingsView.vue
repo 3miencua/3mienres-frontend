@@ -120,7 +120,7 @@
 
 <script setup>
 import { ref, reactive, onMounted } from "vue";
-import api from "../../services/api";
+import { settings as settingsApi, errorMessage } from "@/api";
 import { toast } from "../../composables/useToast";
 
 const loading = ref(false);
@@ -139,8 +139,7 @@ const form = reactive({
 const loadSettings = async () => {
   loading.value = true;
   try {
-    const res = await api.get("/settings");
-    const s = res.data.data.settings;
+    const s = await settingsApi.fetchAll();
     if (s) {
       form.restaurantName = s.restaurantName || "";
       form.hotline = s.hotline || "";
@@ -160,10 +159,10 @@ const loadSettings = async () => {
 const saveSettings = async () => {
   saving.value = true;
   try {
-    await api.patch("/settings", form);
+    await settingsApi.update(form);
     toast.success("Cập nhật cài đặt nhà hàng thành công!");
   } catch (err) {
-    toast.error(err.response?.data?.message || "Lưu cài đặt thất bại!");
+    toast.error(errorMessage(err) || "Lưu cài đặt thất bại!");
   } finally {
     saving.value = false;
   }

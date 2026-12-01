@@ -30,7 +30,7 @@
 
               <select v-model="selectedArea" class="form-select form-select-sm fs-8 fw-semibold" style="width: 160px;">
                 <option value="">Tất cả khu vực</option>
-                <option v-for="area in tableStore.areas" :key="area._id" :value="area._id">
+                <option v-for="area in tableStore.areas" :key="area.id" :value="area.id">
                   {{ area.name }}
                 </option>
               </select>
@@ -75,7 +75,7 @@
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="t in filteredTables" :key="t._id" style="font-size: 0.72rem;">
+                <tr v-for="t in filteredTables" :key="t.id" style="font-size: 0.72rem;">
                   <!-- Table Column -->
                   <td class="sticky-col bg-white">
                     <div class="d-flex align-items-center gap-1.5">
@@ -94,18 +94,18 @@
                     v-for="h in hourSlots"
                     :key="h"
                     class="position-relative time-cell p-1 text-center"
-                    :class="{ 'bg-slot-active': getReservationInSlot(t._id, h) }"
+                    :class="{ 'bg-slot-active': getReservationInSlot(t.id, h) }"
                   >
                     <div
-                      v-if="getReservationInSlot(t._id, h)"
+                      v-if="getReservationInSlot(t.id, h)"
                       class="res-chip rounded-2 p-1 text-start cursor-pointer shadow-2xs transition-all"
-                      :class="chipClass(getReservationInSlot(t._id, h).status)"
-                      @click="selectedReservation = getReservationInSlot(t._id, h)"
-                      :title="`${getReservationInSlot(t._id, h).reservationCode} - ${getReservationInSlot(t._id, h).customerName}`"
+                      :class="chipClass(getReservationInSlot(t.id, h).status)"
+                      @click="selectedReservation = getReservationInSlot(t.id, h)"
+                      :title="`${getReservationInSlot(t.id, h).reservationCode} - ${getReservationInSlot(t.id, h).customerName}`"
                     >
-                      <strong class="d-block text-truncate fs-9">{{ getReservationInSlot(t._id, h).customerName }}</strong>
+                      <strong class="d-block text-truncate fs-9">{{ getReservationInSlot(t.id, h).customerName }}</strong>
                       <span class="fs-9 opacity-75">
-                        {{ formatTime(getReservationInSlot(t._id, h).startAt) }} ({{ getReservationInSlot(t._id, h).guestsCount }}k)
+                        {{ formatTime(getReservationInSlot(t.id, h).startAt) }} ({{ getReservationInSlot(t.id, h).guestsCount }}k)
                       </span>
                     </div>
                     <span v-else class="empty-dot">·</span>
@@ -171,7 +171,7 @@
 <script setup>
 import { ref, computed, onMounted } from "vue";
 import { useTableStore } from "../../../stores/tableStore";
-import api from "../../../services/api";
+import { reservations as rsvApi } from "@/api";
 
 defineEmits(["close"]);
 
@@ -188,7 +188,7 @@ const hourSlots = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22];
 const filteredTables = computed(() => {
   let list = tableStore.tables.filter((t) => t.isActive !== false);
   if (selectedArea.value) {
-    list = list.filter((t) => (t.area?._id || t.area || t.areaId || "").toString() === selectedArea.value.toString());
+    list = list.filter((t) => (t.area?.id || t.area || t.areaId || "").toString() === selectedArea.value.toString());
   }
   return list;
 });
@@ -218,7 +218,7 @@ const getReservationInSlot = (tableId, hour) => {
   const tStr = tableId.toString();
   return reservations.value.find((r) => {
     if (!["CONFIRMED", "ARRIVED", "COMPLETED", "NO_SHOW"].includes(r.status)) return false;
-    const hasTable = r.tables && r.tables.some((t) => (t._id || t).toString() === tStr);
+    const hasTable = r.tables && r.tables.some((t) => (t.id || t).toString() === tStr);
     if (!hasTable) return false;
 
     const startH = new Date(r.startAt).getHours();
@@ -231,10 +231,7 @@ const fetchData = async () => {
   loading.value = true;
   selectedReservation.value = null;
   try {
-    const res = await api.get("/reservations", {
-      params: { date: selectedDate.value, limit: 100 },
-    });
-    reservations.value = res.data?.data?.reservations || [];
+    reservations.value = await rsvApi.listAll({ date: selectedDate.value });
   } catch (err) {
     console.error("Lỗi lấy dữ liệu timeline:", err);
     reservations.value = [];

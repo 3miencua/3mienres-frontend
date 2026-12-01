@@ -32,7 +32,7 @@
               <div class="col-sm-4">
                 <small class="text-muted d-block">Bàn đang giữ:</small>
                 <div v-if="reservation.tables && reservation.tables.length > 0" class="d-flex gap-1 flex-wrap mt-0.5">
-                  <span v-for="t in reservation.tables" :key="t._id" class="badge bg-danger rounded-pill">
+                  <span v-for="t in reservation.tables" :key="t.id" class="badge bg-danger rounded-pill">
                     Bàn {{ t.tableNumber }} ({{ t.capacity }} chỗ)
                   </span>
                 </div>
@@ -108,19 +108,19 @@
                 <div class="d-flex flex-wrap gap-2 mb-3 max-height-scroll p-1" style="max-height: 180px; overflow-y: auto;">
                   <button
                     v-for="t in availabilityData.availableTables"
-                    :key="t._id"
+                    :key="t.id"
                     type="button"
                     @click="toggleTable(t)"
                     :class="[
                       'btn btn-sm rounded-3 d-flex flex-column align-items-center justify-content-center p-2 text-start transition-all',
-                      selectedTableIds.includes(t._id)
+                      selectedTableIds.includes(t.id)
                         ? 'btn-danger text-white shadow-sm'
                         : 'btn-outline-secondary bg-white text-dark'
                     ]"
                     style="min-width: 86px;"
                   >
                     <strong class="fs-7">Bàn {{ t.tableNumber }}</strong>
-                    <small style="font-size: 0.7rem;" :class="selectedTableIds.includes(t._id) ? 'text-white-50' : 'text-muted'">
+                    <small style="font-size: 0.7rem;" :class="selectedTableIds.includes(t.id) ? 'text-white-50' : 'text-muted'">
                       {{ t.capacity }} chỗ · {{ t.area?.name || 'Chung' }}
                     </small>
                   </button>
@@ -244,23 +244,23 @@ const isSameTime = computed(() => {
 const totalSelectedCapacity = computed(() => {
   if (!availabilityData.value || selectedTableIds.value.length === 0) return 0;
   return availabilityData.value.availableTables
-    .filter((t) => selectedTableIds.value.includes(t._id))
+    .filter((t) => selectedTableIds.value.includes(t.id))
     .reduce((sum, t) => sum + t.capacity, 0);
 });
 
 const selectedTableNumbers = computed(() => {
   if (!availabilityData.value) return [];
   return availabilityData.value.availableTables
-    .filter((t) => selectedTableIds.value.includes(t._id))
+    .filter((t) => selectedTableIds.value.includes(t.id))
     .map((t) => `Bàn ${t.tableNumber}`);
 });
 
 const toggleTable = (table) => {
-  const idx = selectedTableIds.value.indexOf(table._id);
+  const idx = selectedTableIds.value.indexOf(table.id);
   if (idx >= 0) {
     selectedTableIds.value.splice(idx, 1);
   } else {
-    selectedTableIds.value.push(table._id);
+    selectedTableIds.value.push(table.id);
   }
 };
 
@@ -271,21 +271,21 @@ const checkAvailability = async () => {
     const data = await reservationStore.checkAvailability(
       newStartAt.value,
       props.reservation.guestsCount,
-      props.reservation._id
+      props.reservation.id
     );
     availabilityData.value = data;
 
     // Gợi ý tự động: Nếu bàn cũ vẫn trống ở giờ mới thì giữ nguyên bàn cũ
-    const currentTableIds = (props.reservation.tables || []).map((t) => t._id || t);
-    const availableIds = new Set(data.availableTables.map((t) => t._id));
+    const currentTableIds = (props.reservation.tables || []).map((t) => t.id || t);
+    const availableIds = new Set(data.availableTables.map((t) => t.id));
     const canKeepOldTables = currentTableIds.length > 0 && currentTableIds.every((id) => availableIds.has(id));
 
     if (canKeepOldTables) {
       selectedTableIds.value = [...currentTableIds];
     } else if (data.singleMatches && data.singleMatches.length > 0) {
-      selectedTableIds.value = [data.singleMatches[0]._id];
+      selectedTableIds.value = [data.singleMatches[0].id];
     } else if (data.combinations && data.combinations.length > 0) {
-      selectedTableIds.value = data.combinations[0].tables.map((t) => t._id);
+      selectedTableIds.value = data.combinations[0].tables.map((t) => t.id);
     } else {
       selectedTableIds.value = [];
     }
@@ -307,7 +307,7 @@ const handleSubmit = () => {
   }
 
   emit("submit", {
-    reservationId: props.reservation._id,
+    reservationId: props.reservation.id,
     startAt: newStartAt.value,
     tableIds: selectedTableIds.value,
     reason: rescheduleReason.value.trim() || "Khách gọi hotline yêu cầu dời lịch",

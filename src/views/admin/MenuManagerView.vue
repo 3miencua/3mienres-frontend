@@ -4,7 +4,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
       <div>
         <h4 class="fw-bold brand-font text-dark mb-1">
-          <i class="fa-solid fa-book-open text-danger me-2"></i>Quản Lý Thực Đơn & Phân Tích Giá Vốn (COGS)
+          <i class="fa-solid fa-book-open text-danger me-2"></i>Quản Lý Thực Đơn
         </h4>
         <p class="text-secondary small mb-0">Quản lý món ăn đặc sản, cập nhật giá bán, tính toán giá vốn theo công thức và biên lợi nhuận</p>
       </div>
@@ -71,14 +71,12 @@
               <th style="width: 220px;">Món Ăn Đặc Sản</th>
               <th style="width: 105px;">Vùng Miền</th>
               <th style="width: 120px;">Giá Bán</th>
-              <th style="width: 120px;">Giá Vốn (COGS)</th>
-              <th style="width: 140px;">Biên Lợi Nhuận</th>
               <th style="width: 120px;" class="text-center">Trạng Thái</th>
               <th style="width: 130px;" class="text-end">Thao Tác</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="dish in paginatedDishList" :key="dish._id">
+            <tr v-for="dish in paginatedDishList" :key="dish.id">
               <td>
                 <div class="position-relative d-inline-block">
                   <img
@@ -105,26 +103,6 @@
                 </span>
               </td>
               <td><strong class="text-dark fs-8">{{ (dish.price || 0).toLocaleString('vi-VN') }}đ</strong></td>
-              <td>
-                <span class="text-secondary fw-semibold">
-                  {{ (dish.foodCost || 0).toLocaleString('vi-VN') }}đ
-                </span>
-              </td>
-              <td>
-                <div>
-                  <strong :class="dish.profitMargin >= 60 ? 'text-success' : dish.profitMargin >= 40 ? 'text-primary' : 'text-danger'">
-                    {{ dish.profitMargin !== undefined ? dish.profitMargin : 0 }}%
-                  </strong>
-                  <span
-                    :class="[
-                      'badge rounded-pill px-2 py-0.5 fs-9 ms-1 fw-bold',
-                      dish.profitMargin >= 60 ? 'bg-success bg-opacity-15 text-success' : dish.profitMargin >= 40 ? 'bg-primary bg-opacity-15 text-primary' : 'bg-danger bg-opacity-15 text-danger'
-                    ]"
-                  >
-                    {{ dish.profitMargin >= 60 ? '🔥 Lãi Cao' : dish.profitMargin >= 40 ? 'Ổn Định' : 'Cần Tối Ưu' }}
-                  </span>
-                </div>
-              </td>
               <td class="text-center">
                 <span :class="['badge px-2.5 py-1 rounded-pill fs-9 fw-bold', dish.availability !== false ? 'bg-success bg-opacity-15 text-success' : 'bg-danger text-white']">
                   {{ dish.availability !== false ? 'CÒN HÀNG' : 'HẾT HÀNG' }}
@@ -254,7 +232,7 @@
 <script setup>
 import { ref, computed, onMounted } from "vue";
 import { useMenuStore } from "../../stores/menuStore";
-import api from "../../services/api";
+import { menu as menuApi, errorMessage } from "@/api";
 import { toast } from "../../composables/useToast";
 import { exportToCSV } from "../../utils/excelExporter";
 import { getImageUrl } from "../../utils/imageHelper";
@@ -350,11 +328,7 @@ const visiblePages = computed(() => {
 const loadData = async () => {
   loading.value = true;
   try {
-    const res = await api.get("/dishes/profit-analysis");
-    dishList.value = res.data.data.analysis || [];
-    await menuStore.fetchCategories();
-  } catch {
-    await menuStore.fetchDishes();
+    await Promise.all([menuStore.fetchDishes({ limit: 100 }), menuStore.fetchCategories()]);
     dishList.value = menuStore.dishes;
   } finally {
     loading.value = false;
@@ -367,13 +341,10 @@ const exportMenuExcel = () => {
     { header: "Danh Mục", key: (d) => d.category?.name || d.category || "" },
     { header: "Vùng Miền", key: "region" },
     { header: "Giá Bán (đ)", key: "price" },
-    { header: "Giá Vốn COGS (đ)", key: (d) => d.foodCost || 0 },
-    { header: "Lợi Nhuận Gộp (đ)", key: (d) => d.grossProfit || 0 },
-    { header: "Biên Lợi Nhuận (%)", key: (d) => `${d.profitMargin || 0}%` },
     { header: "Trạng Thái", key: (d) => (d.availability !== false ? "Còn hàng" : "Hết hàng") },
   ];
-  exportToCSV(columns, filteredDishList.value, `Thuc-Don-Gia-Von-${new Date().toISOString().split("T")[0]}.csv`);
-  toast.success("Đã xuất file thực đơn kèm giá vốn thành công!");
+  exportToCSV(columns, filteredDishList.value, `Thuc-Don-${new Date().toISOString().split("T")[0]}.csv`);
+  toast.success("Đã xuất file thực đơn thành công!");
 };
 
 const openUploadModal = (dish) => {
@@ -390,7 +361,7 @@ const openEditModal = (dish) => {
 const handleEditDish = async (form) => {
   modalError.value = "";
   try {
-    await menuStore.updateDish(selectedDish.value._id, form);
+    await menuStore.updateDish(selectedDish.value.id, form);
     toast.success("Cập nhật thông tin món ăn thành công!");
     showEditModal.value = false;
     await loadData();
@@ -408,7 +379,7 @@ const executeDeleteDish = async () => {
   if (!deleteTargetDish.value) return;
   deleteLoading.value = true;
   try {
-    const res = await menuStore.deleteDish(deleteTargetDish.value._id);
+    const res = await menuStore.deleteDish(deleteTargetDish.value.id);
     toast.success(res.message || `Đã xóa món ${deleteTargetDish.value.name} thành công!`);
     showDeleteConfirm.value = false;
     deleteTargetDish.value = null;
@@ -422,7 +393,7 @@ const executeDeleteDish = async () => {
 
 const toggleAvailability = async (dish) => {
   try {
-    await menuStore.toggleAvailability(dish._id);
+    await menuStore.toggleAvailability(dish.id);
     dish.availability = !dish.availability;
     toast.success(`Đã cập nhật trạng thái món ${dish.name}`);
   } catch (err) {
@@ -444,21 +415,21 @@ const handleAddDish = async (form) => {
 
 const handleAddCategory = async (name) => {
   try {
-    await api.post("/categories", { name });
+    await menuApi.createCategory({ name });
     toast.success(`Đã thêm danh mục '${name}' thành công!`);
     await menuStore.fetchCategories();
   } catch (err) {
-    toast.error(err.response?.data?.message || err.message || "Không thể tạo danh mục");
+    toast.error(errorMessage(err) || err.message || "Không thể tạo danh mục");
   }
 };
 
 const handleDeleteCategory = async (cat) => {
   try {
-    await api.delete(`/categories/${cat._id}`);
+    await menuApi.removeCategory(cat.id);
     toast.success(`Đã xóa danh mục '${cat.name}'`);
     await menuStore.fetchCategories();
   } catch (err) {
-    toast.error(err.response?.data?.message || err.message || "Không thể xóa danh mục");
+    toast.error(errorMessage(err) || err.message || "Không thể xóa danh mục");
   }
 };
 
