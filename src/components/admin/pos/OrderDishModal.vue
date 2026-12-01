@@ -1,11 +1,18 @@
 <template>
-  <div class="modal d-block pos-backdrop" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="order-title" @click.self="$emit('close')">
+  <div
+    class="modal d-block pos-backdrop"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="order-title"
+    @click.self="$emit('close')"
+  >
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content od">
         <header class="od-head">
           <div>
             <h2 id="order-title" class="sign od-title">Gọi món bàn {{ tableNumbers }}</h2>
-            <p class="od-sub">{{ session.customerName || 'Khách tại quán' }}, {{ session.actualGuestsCount || 1 }} người</p>
+            <p class="od-sub">{{ session.customerName || "Khách tại quán" }}, {{ session.actualGuestsCount || 1 }} người</p>
           </div>
           <button type="button" class="btn-close" aria-label="Đóng" @click="$emit('close')"></button>
         </header>
@@ -55,13 +62,13 @@
                 <span class="od-dish-name">{{ dish.name }}</span>
                 <span class="od-dish-foot">
                   <span class="od-dish-price">{{ money(dish.price) }}</span>
-                  <span class="od-dish-station">{{ dish.station === 'BAR' ? 'Quầy nước' : 'Bếp' }}</span>
+                  <span class="od-dish-station">{{ dish.station === "BAR" ? "Quầy nước" : "Bếp" }}</span>
                 </span>
                 <span v-if="qtyOf(dish.id) > 0" class="od-dish-qty" aria-hidden="true">{{ qtyOf(dish.id) }}</span>
                 <span v-if="dish.availability === false" class="od-dish-out">Hết</span>
               </button>
               <p v-if="!filteredDishes.length" class="od-empty">
-                {{ dishList.length ? 'Không có món nào khớp.' : 'Đang tải thực đơn…' }}
+                {{ dishList.length ? "Không có món nào khớp." : "Đang tải thực đơn…" }}
               </p>
             </div>
           </section>
@@ -78,7 +85,12 @@
                   <span class="od-line-amt">{{ money(item.price * item.quantity) }}</span>
                 </div>
                 <div class="qty" role="group" :aria-label="`Số lượng ${item.name}`">
-                  <button type="button" class="qty-btn" :aria-label="item.quantity === 1 ? `Bỏ ${item.name}` : `Bớt 1 ${item.name}`" @click="updateQty(idx, -1)">
+                  <button
+                    type="button"
+                    class="qty-btn"
+                    :aria-label="item.quantity === 1 ? `Bỏ ${item.name}` : `Bớt 1 ${item.name}`"
+                    @click="updateQty(idx, -1)"
+                  >
                     <i class="fa-solid" :class="item.quantity === 1 ? 'fa-trash-can' : 'fa-minus'" aria-hidden="true"></i>
                   </button>
                   <span class="qty-val" aria-live="polite">{{ item.quantity }}</span>
@@ -120,12 +132,7 @@
 
             <div class="od-actions">
               <button type="button" class="btn btn-outline-dark" @click="$emit('close')">Đóng</button>
-              <button
-                type="button"
-                class="btn btn-danger btn-lg"
-                :disabled="!basket.length || sending"
-                @click="handleSubmit"
-              >
+              <button type="button" class="btn btn-danger btn-lg" :disabled="!basket.length || sending" @click="handleSubmit">
                 <span v-if="sending" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
                 Gửi bếp
               </button>
@@ -167,7 +174,17 @@ const stationOptions = [
   { id: "BAR", label: "Đồ uống" },
 ];
 
-const quickModifierTags = ["Ít cay", "Không ớt", "Không hành", "Ít đá", "Không đường", "Ra liền", "Ra sau", "Thêm nước lẩu", "Đậm đà"];
+const quickModifierTags = [
+  "Ít cay",
+  "Không ớt",
+  "Không hành",
+  "Ít đá",
+  "Không đường",
+  "Ra liền",
+  "Ra sau",
+  "Thêm nước lẩu",
+  "Đậm đà",
+];
 
 const money = (n) => `${Number(n || 0).toLocaleString("vi-VN")}đ`;
 
@@ -266,7 +283,9 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.pos-backdrop { background: rgba(16, 24, 42, 0.55); }
+.pos-backdrop {
+  background: rgba(16, 24, 42, 0.55);
+}
 .od {
   border: 0;
   border-radius: var(--r-lg);
@@ -287,7 +306,10 @@ onMounted(() => {
   color: var(--cham);
   margin: 0;
 }
-.od-sub { margin: 0.35rem 0 0; color: var(--muted); }
+.od-sub {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+}
 
 .od-body {
   display: grid;
@@ -305,8 +327,14 @@ onMounted(() => {
   padding: 1rem 1.25rem;
   background: var(--suong);
 }
-.od-tools { display: grid; gap: 0.65rem; margin-bottom: 0.85rem; }
-.od-search { position: relative; }
+.od-tools {
+  display: grid;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+}
+.od-search {
+  position: relative;
+}
 .od-search i {
   position: absolute;
   left: 0.85rem;
@@ -314,7 +342,10 @@ onMounted(() => {
   transform: translateY(-50%);
   color: var(--muted);
 }
-.od-search .form-control { padding-left: 2.4rem; min-height: 44px; }
+.od-search .form-control {
+  padding-left: 2.4rem;
+  min-height: 44px;
+}
 
 .od-grid {
   display: grid;
@@ -339,14 +370,24 @@ onMounted(() => {
   background: var(--vo-so);
   color: var(--cham);
 }
-.od-dish:hover:not(:disabled) { border-color: var(--cua); }
-.od-dish:active:not(:disabled) { transform: scale(0.98); }
-.od-dish:focus-visible { outline: 3px solid var(--cua); outline-offset: 1px; }
+.od-dish:hover:not(:disabled) {
+  border-color: var(--cua);
+}
+.od-dish:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.od-dish:focus-visible {
+  outline: 3px solid var(--cua);
+  outline-offset: 1px;
+}
 .od-dish.has {
   border-color: var(--cua);
   box-shadow: inset 4px 0 0 var(--cua);
 }
-.od-dish.off { opacity: 0.5; cursor: not-allowed; }
+.od-dish.off {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .od-dish-name {
   font-weight: 600;
   font-size: 0.9375rem;
@@ -369,7 +410,10 @@ onMounted(() => {
   font-variant-numeric: tabular-nums;
   font-size: 0.875rem;
 }
-.od-dish-station { font-size: 0.75rem; color: var(--muted); }
+.od-dish-station {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
 .od-dish-qty {
   position: absolute;
   top: 0.45rem;
@@ -394,7 +438,13 @@ onMounted(() => {
   font-weight: 700;
   color: var(--cua-dark);
 }
-.od-empty { grid-column: 1 / -1; color: var(--muted); padding: 2rem 0; text-align: center; margin: 0; }
+.od-empty {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  padding: 2rem 0;
+  text-align: center;
+  margin: 0;
+}
 
 /* Phiếu gửi bếp */
 .od-slip {
@@ -433,8 +483,15 @@ onMounted(() => {
   padding: 0.55rem 0;
   border-top: 1px solid var(--line);
 }
-.od-line:first-child { border-top: 0; }
-.od-line-info { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.od-line:first-child {
+  border-top: 0;
+}
+.od-line-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
 .od-line-name {
   font-weight: 600;
   color: var(--cham);
@@ -442,7 +499,11 @@ onMounted(() => {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.od-line-amt { font-size: 0.875rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.od-line-amt {
+  font-size: 0.875rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
 .qty {
   display: flex;
   align-items: center;
@@ -458,8 +519,13 @@ onMounted(() => {
   background: transparent;
   color: var(--cham);
 }
-.qty-btn:hover { background: var(--suong); }
-.qty-btn:focus-visible { outline: 2px solid var(--cua); outline-offset: 1px; }
+.qty-btn:hover {
+  background: var(--suong);
+}
+.qty-btn:focus-visible {
+  outline: 2px solid var(--cua);
+  outline-offset: 1px;
+}
 .qty-val {
   min-width: 1.6rem;
   text-align: center;
@@ -468,8 +534,15 @@ onMounted(() => {
   color: var(--cham);
 }
 
-.od-notes { padding: 0.85rem 0; }
-.od-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.5rem; }
+.od-notes {
+  padding: 0.85rem 0;
+}
+.od-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+}
 .od-tag {
   min-height: 34px;
   padding: 0.2rem 0.7rem;
@@ -479,9 +552,18 @@ onMounted(() => {
   color: var(--cham);
   font-size: 0.8125rem;
 }
-.od-tag:hover { border-color: var(--cham); }
-.od-tag.on { background: var(--cham); border-color: var(--cham); color: #fff; }
-.od-tag:focus-visible { outline: 2px solid var(--cua); outline-offset: 1px; }
+.od-tag:hover {
+  border-color: var(--cham);
+}
+.od-tag.on {
+  background: var(--cham);
+  border-color: var(--cham);
+  color: #fff;
+}
+.od-tag:focus-visible {
+  outline: 2px solid var(--cua);
+  outline-offset: 1px;
+}
 
 .od-total {
   display: flex;
@@ -491,27 +573,55 @@ onMounted(() => {
   padding-top: 0.75rem;
   border-top: 2px solid var(--cham);
 }
-.od-total span { color: var(--muted); }
-.od-total strong { font-size: 1.5rem; color: var(--cua); font-variant-numeric: tabular-nums; }
+.od-total span {
+  color: var(--muted);
+}
+.od-total strong {
+  font-size: 1.5rem;
+  color: var(--cua);
+  font-variant-numeric: tabular-nums;
+}
 .od-actions {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 0.5rem;
   margin-top: 0.85rem;
 }
-.od-actions .btn { min-height: 48px; font-weight: 700; }
+.od-actions .btn {
+  min-height: 48px;
+  font-weight: 700;
+}
 
 @media (max-width: 991.98px) {
-  .od-body { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
-  .od-grid { max-height: 44vh; }
-  .od-slip { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
+  .od-body {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-y: auto;
+  }
+  .od-grid {
+    max-height: 44vh;
+  }
+  .od-slip {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    overflow: visible;
+  }
 }
 @media (max-width: 575.98px) {
-  .od-head { padding: 1rem; }
-  .od-menu, .od-slip { padding-left: 1rem; padding-right: 1rem; }
-  .od-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .od-head {
+    padding: 1rem;
+  }
+  .od-menu,
+  .od-slip {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .od-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .od-dish:active:not(:disabled) { transform: none; }
+  .od-dish:active:not(:disabled) {
+    transform: none;
+  }
 }
 </style>

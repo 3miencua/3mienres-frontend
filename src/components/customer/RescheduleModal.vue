@@ -5,7 +5,7 @@
         <div class="modal-header border-0">
           <h5 class="modal-title fw-bold brand-font text-danger">
             <i class="fa-solid fa-calendar-days me-2"></i>
-            {{ isEnglish ? 'Reschedule Booking' : 'Dời Lịch Đặt Bàn' }}
+            {{ isEnglish ? "Reschedule Booking" : "Dời Lịch Đặt Bàn" }}
           </h5>
           <button @click="$emit('close')" type="button" class="btn-close"></button>
         </div>
@@ -13,15 +13,19 @@
           <div class="p-3 bg-light rounded-4 border mb-3 small text-dark">
             <div class="d-flex align-items-center gap-2 fw-bold text-danger mb-1">
               <i class="fa-solid fa-info-circle"></i>
-              {{ isEnglish ? 'Reschedule Notice:' : 'Quy trình dời lịch đặt bàn:' }}
+              {{ isEnglish ? "Reschedule Notice:" : "Quy trình dời lịch đặt bàn:" }}
             </div>
             <p class="text-muted fs-8 mb-0">
-              {{ isEnglish ? 'Your reschedule request will be sent to the restaurant manager for confirmation and table reassignment.' : 'Quý khách chọn thời gian mới mong muốn. Yêu cầu sẽ được gửi tới Quản lý nhà hàng để kiểm tra bàn trống và xác nhận.' }}
+              {{
+                isEnglish
+                  ? "Your reschedule request will be sent to the restaurant manager for confirmation and table reassignment."
+                  : "Quý khách chọn thời gian mới mong muốn. Yêu cầu sẽ được gửi tới Quản lý nhà hàng để kiểm tra bàn trống và xác nhận."
+              }}
             </p>
           </div>
 
           <label class="form-label fw-semibold text-dark fs-7">
-            {{ isEnglish ? 'New dining time' : 'Thời gian dùng bữa mới' }} <span class="text-danger">*</span>
+            {{ isEnglish ? "New dining time" : "Thời gian dùng bữa mới" }} <span class="text-danger">*</span>
           </label>
           <input
             :value="modelValue"
@@ -36,10 +40,10 @@
         </div>
         <div class="modal-footer border-0">
           <button @click="$emit('close')" class="btn btn-light rounded-pill px-4">
-            {{ isEnglish ? 'Cancel' : 'Hủy' }}
+            {{ isEnglish ? "Cancel" : "Hủy" }}
           </button>
           <button @click="$emit('submit')" class="btn btn-primary-crab rounded-pill px-4 fw-bold">
-            {{ isEnglish ? 'Confirm' : 'Xác Nhận' }}
+            {{ isEnglish ? "Confirm" : "Xác Nhận" }}
           </button>
         </div>
       </div>

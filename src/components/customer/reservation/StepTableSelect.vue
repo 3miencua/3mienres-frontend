@@ -1,10 +1,10 @@
 <template>
   <div class="step-panel">
-    <h2 class="panel-title">{{ isEnglish ? 'When are you coming?' : 'Bạn đến lúc nào?' }}</h2>
+    <h2 class="panel-title">{{ isEnglish ? "When are you coming?" : "Bạn đến lúc nào?" }}</h2>
 
     <div class="time-row">
       <div class="time-field">
-        <label class="field-label" for="rv-time">{{ isEnglish ? 'Date and time' : 'Ngày và giờ đến' }}</label>
+        <label class="field-label" for="rv-time">{{ isEnglish ? "Date and time" : "Ngày và giờ đến" }}</label>
         <input
           id="rv-time"
           :value="form.startAt"
@@ -18,10 +18,10 @@
         />
       </div>
       <div class="party">
-        <span class="field-label">{{ isEnglish ? 'Party' : 'Số khách' }}</span>
+        <span class="field-label">{{ isEnglish ? "Party" : "Số khách" }}</span>
         <span class="party-val">
-          {{ form.guestsCount }} {{ isEnglish ? 'guests' : 'người' }}
-          <button type="button" class="link-inline" @click="$emit('back')">{{ isEnglish ? 'Change' : 'Đổi' }}</button>
+          {{ form.guestsCount }} {{ isEnglish ? "guests" : "người" }}
+          <button type="button" class="link-inline" @click="$emit('back')">{{ isEnglish ? "Change" : "Đổi" }}</button>
         </span>
       </div>
     </div>
@@ -29,7 +29,7 @@
     <div v-if="timeWarningMessage" id="rv-time-err" class="time-warn" role="alert">
       <span>{{ timeWarningMessage }}</span>
       <button type="button" class="btn btn-sm btn-outline-danger" @click="resetToValidTime">
-        {{ isEnglish ? 'Use 30 minutes from now' : 'Đặt 30 phút nữa' }}
+        {{ isEnglish ? "Use 30 minutes from now" : "Đặt 30 phút nữa" }}
       </button>
     </div>
 
@@ -46,17 +46,17 @@
     </div>
 
     <div class="table-head">
-      <h2 class="panel-title mb-0">{{ isEnglish ? 'Pick a table' : 'Chọn bàn' }}</h2>
+      <h2 class="panel-title mb-0">{{ isEnglish ? "Pick a table" : "Chọn bàn" }}</h2>
       <div class="legend" aria-hidden="true">
-        <span><i class="sw sw-free"></i>{{ isEnglish ? 'Free' : 'Trống' }}</span>
-        <span><i class="sw sw-busy"></i>{{ isEnglish ? 'Booked' : 'Đã có khách đặt' }}</span>
-        <span><i class="sw sw-pick"></i>{{ isEnglish ? 'Yours' : 'Bàn bạn chọn' }}</span>
+        <span><i class="sw sw-free"></i>{{ isEnglish ? "Free" : "Trống" }}</span>
+        <span><i class="sw sw-busy"></i>{{ isEnglish ? "Booked" : "Đã có khách đặt" }}</span>
+        <span><i class="sw sw-pick"></i>{{ isEnglish ? "Yours" : "Bàn bạn chọn" }}</span>
       </div>
     </div>
 
     <div v-if="areas.length" class="chip-row mb-3" role="group" :aria-label="isEnglish ? 'Area' : 'Khu vực'">
       <button type="button" :class="['chip', { on: selectedAreaId === 'ALL' }]" @click="selectedAreaId = 'ALL'">
-        {{ isEnglish ? 'All areas' : 'Mọi khu' }}
+        {{ isEnglish ? "All areas" : "Mọi khu" }}
       </button>
       <button
         v-for="area in areas"
@@ -72,10 +72,10 @@
     <div class="mb-4">
       <p v-if="loadingTables" class="tables-msg">
         <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-        {{ isEnglish ? 'Checking which tables are free…' : 'Đang xem bàn nào còn trống…' }}
+        {{ isEnglish ? "Checking which tables are free…" : "Đang xem bàn nào còn trống…" }}
       </p>
       <p v-else-if="filteredTables.length === 0" class="tables-msg">
-        {{ isEnglish ? 'No tables in this area. Pick another area.' : 'Khu này chưa có bàn. Chọn khu khác nhé.' }}
+        {{ isEnglish ? "No tables in this area. Pick another area." : "Khu này chưa có bàn. Chọn khu khác nhé." }}
       </p>
       <div v-else class="table-grid" role="radiogroup" :aria-label="isEnglish ? 'Tables' : 'Danh sách bàn'">
         <button
@@ -90,22 +90,24 @@
           @click="selectTable(table)"
         >
           <span class="seat-num">{{ table.tableNumber }}</span>
-          <span class="seat-cap">{{ table.capacity }} {{ isEnglish ? 'seats' : 'chỗ' }}</span>
+          <span class="seat-cap">{{ table.capacity }} {{ isEnglish ? "seats" : "chỗ" }}</span>
         </button>
       </div>
     </div>
 
     <p v-if="selectedTable && form.guestsCount > selectedTable.capacity" class="merge-note">
-      {{ isEnglish
-        ? `Table ${selectedTable.tableNumber} seats ${selectedTable.capacity}. For ${form.guestsCount} guests we will join the next table to it before you arrive.`
-        : `Bàn ${selectedTable.tableNumber} có ${selectedTable.capacity} chỗ. Với ${form.guestsCount} khách, quán sẽ ghép thêm bàn bên cạnh trước khi bạn đến.` }}
+      {{
+        isEnglish
+          ? `Table ${selectedTable.tableNumber} seats ${selectedTable.capacity}. For ${form.guestsCount} guests we will join the next table to it before you arrive.`
+          : `Bàn ${selectedTable.tableNumber} có ${selectedTable.capacity} chỗ. Với ${form.guestsCount} khách, quán sẽ ghép thêm bàn bên cạnh trước khi bạn đến.`
+      }}
     </p>
 
     <div v-if="error" class="alert alert-danger py-2 px-3 small mb-4" role="alert">{{ error }}</div>
 
     <div class="panel-actions">
       <button type="button" @click="$emit('back')" class="btn btn-outline-dark">
-        {{ isEnglish ? 'Back' : 'Quay lại' }}
+        {{ isEnglish ? "Back" : "Quay lại" }}
       </button>
       <button
         type="button"
@@ -113,7 +115,7 @@
         class="btn btn-danger btn-lg px-4"
         :disabled="!form.tableIds || form.tableIds.length === 0 || !!timeWarningMessage"
       >
-        {{ isEnglish ? 'Continue to pre-order' : 'Tiếp tục: đặt món trước' }}
+        {{ isEnglish ? "Continue to pre-order" : "Tiếp tục: đặt món trước" }}
       </button>
     </div>
   </div>
@@ -185,10 +187,14 @@ const timeWarningMessage = computed(() => {
   if (Number.isNaN(time.getTime())) return props.isEnglish ? "That date is not valid." : "Ngày giờ chưa hợp lệ.";
   const diffMinutes = Math.floor((time.getTime() - Date.now()) / 60000);
   if (diffMinutes < 0) {
-    return props.isEnglish ? "That time has already passed. Pick a later time." : "Giờ này đã qua. Chọn một giờ sau thời điểm hiện tại.";
+    return props.isEnglish
+      ? "That time has already passed. Pick a later time."
+      : "Giờ này đã qua. Chọn một giờ sau thời điểm hiện tại.";
   }
   if (diffMinutes < 15) {
-    return props.isEnglish ? "Book at least 15 minutes ahead so the kitchen can get ready." : "Đặt trước ít nhất 15 phút để quán kịp chuẩn bị.";
+    return props.isEnglish
+      ? "Book at least 15 minutes ahead so the kitchen can get ready."
+      : "Đặt trước ít nhất 15 phút để quán kịp chuẩn bị.";
   }
   return "";
 });
@@ -259,9 +265,7 @@ const processedTables = computed(() => {
 
 const filteredTables = computed(() => {
   if (selectedAreaId.value === "ALL") return processedTables.value;
-  return processedTables.value.filter(
-    (t) => (t.area?.id || t.area) === selectedAreaId.value
-  );
+  return processedTables.value.filter((t) => (t.area?.id || t.area) === selectedAreaId.value);
 });
 
 const isTableSelected = (id) => (form.value.tableIds || [])[0] === id;
@@ -308,7 +312,9 @@ const handleNext = () => {
   gap: 1rem;
   align-items: end;
 }
-.party { padding: 0 0.25rem 0.6rem; }
+.party {
+  padding: 0 0.25rem 0.6rem;
+}
 .party-val {
   font-weight: 700;
   color: var(--cham);
@@ -354,16 +360,28 @@ const handleNext = () => {
   font-size: 0.8125rem;
   color: var(--muted);
 }
-.legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
 .sw {
   width: 14px;
   height: 14px;
   border-radius: 3px;
   display: inline-block;
 }
-.sw-free { background: var(--vo-so); border: 1.5px solid var(--mien-nam); }
-.sw-busy { background: repeating-linear-gradient(45deg, #dfe4e1 0 3px, #f1f3f1 3px 6px); border: 1px solid var(--line); }
-.sw-pick { background: var(--cua); }
+.sw-free {
+  background: var(--vo-so);
+  border: 1.5px solid var(--mien-nam);
+}
+.sw-busy {
+  background: repeating-linear-gradient(45deg, #dfe4e1 0 3px, #f1f3f1 3px 6px);
+  border: 1px solid var(--line);
+}
+.sw-pick {
+  background: var(--cua);
+}
 
 .table-grid {
   display: grid;
@@ -381,17 +399,30 @@ const handleNext = () => {
   border-radius: var(--r-md);
   background: var(--vo-so);
   color: var(--cham);
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
-.seat:hover:not(:disabled):not(.picked) { background: #eef6f1; }
-.seat-num { font-weight: 700; font-size: 1.25rem; line-height: 1.1; }
-.seat-cap { font-size: 0.8125rem; color: var(--muted); }
+.seat:hover:not(:disabled):not(.picked) {
+  background: #eef6f1;
+}
+.seat-num {
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+.seat-cap {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
 .seat.picked {
   background: var(--cua);
   border-color: var(--cua);
   color: #fff;
 }
-.seat.picked .seat-cap { color: rgba(255, 255, 255, 0.85); }
+.seat.picked .seat-cap {
+  color: rgba(255, 255, 255, 0.85);
+}
 .seat.busy {
   border-color: var(--line);
   background: repeating-linear-gradient(45deg, #e6eae7 0 6px, #f3f5f3 6px 12px);
@@ -414,7 +445,11 @@ const handleNext = () => {
   margin-bottom: 1.25rem;
 }
 @media (max-width: 575.98px) {
-  .time-row { grid-template-columns: 1fr; }
-  .party { padding: 0; }
+  .time-row {
+    grid-template-columns: 1fr;
+  }
+  .party {
+    padding: 0;
+  }
 }
 </style>

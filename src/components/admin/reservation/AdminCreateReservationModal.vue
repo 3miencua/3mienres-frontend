@@ -1,5 +1,10 @@
 <template>
-  <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0, 0, 0, 0.6); z-index: 1060;" @click.self="$emit('close')">
+  <div
+    class="modal fade show d-block"
+    tabindex="-1"
+    style="background: rgba(0, 0, 0, 0.6); z-index: 1060"
+    @click.self="$emit('close')"
+  >
     <div class="modal-dialog modal-dialog-centered modal-lg">
       <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
         <!-- Modal Header -->
@@ -17,12 +22,10 @@
         </div>
 
         <!-- Modal Body -->
-        <div class="modal-body p-4 bg-light" style="max-height: 75vh; overflow-y: auto;">
+        <div class="modal-body p-4 bg-light" style="max-height: 75vh; overflow-y: auto">
           <!-- 1. Thông Tin Khách Hàng -->
           <div class="p-3 bg-white rounded-3 border mb-3 shadow-2xs">
-            <h6 class="fw-bold text-dark mb-3">
-              <i class="fa-solid fa-user-check text-danger me-2"></i>1. Thông Tin Khách Hàng
-            </h6>
+            <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-user-check text-danger me-2"></i>1. Thông Tin Khách Hàng</h6>
             <div class="row g-3">
               <div class="col-md-6">
                 <label class="form-label small fw-semibold text-dark mb-1">
@@ -40,18 +43,10 @@
                 <label class="form-label small fw-semibold text-dark mb-1">
                   Số điện thoại liên hệ <span class="text-danger">*</span>
                 </label>
-                <input
-                  type="tel"
-                  v-model="form.customerPhone"
-                  class="form-control"
-                  placeholder="VD: 0901234567"
-                  required
-                />
+                <input type="tel" v-model="form.customerPhone" class="form-control" placeholder="VD: 0901234567" required />
               </div>
               <div class="col-md-12">
-                <label class="form-label small fw-semibold text-dark mb-1">
-                  Email (Tùy chọn)
-                </label>
+                <label class="form-label small fw-semibold text-dark mb-1"> Email (Tùy chọn) </label>
                 <input
                   type="email"
                   v-model="form.customerEmail"
@@ -99,9 +94,7 @@
                 </div>
               </div>
               <div class="col-md-4">
-                <label class="form-label small fw-semibold text-dark mb-1">
-                  Loại đặt bàn
-                </label>
+                <label class="form-label small fw-semibold text-dark mb-1"> Loại đặt bàn </label>
                 <select v-model="form.type" class="form-select">
                   <option value="NORMAL">Ăn Alacarte / Thường</option>
                   <option value="EVENT">Đặt Tiệc / Sự Kiện</option>
@@ -115,9 +108,7 @@
           <!-- 3. Chọn Bàn Trống Khả Dụng -->
           <div class="p-3 bg-white rounded-3 border mb-3 shadow-2xs">
             <div class="d-flex justify-content-between align-items-center mb-2">
-              <h6 class="fw-bold text-dark mb-0">
-                <i class="fa-solid fa-chair text-danger me-2"></i>3. Chọn Sắp Xếp Bàn
-              </h6>
+              <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-chair text-danger me-2"></i>3. Chọn Sắp Xếp Bàn</h6>
               <button
                 type="button"
                 @click="checkAvailability"
@@ -141,7 +132,7 @@
                   Hệ thống tự động gợi ý bàn trống phù hợp (hoặc nhấp chọn bàn thủ công):
                 </small>
 
-                <div class="d-flex flex-wrap gap-2 mb-3 max-height-scroll p-1" style="max-height: 160px; overflow-y: auto;">
+                <div class="d-flex flex-wrap gap-2 mb-3 max-height-scroll p-1" style="max-height: 160px; overflow-y: auto">
                   <button
                     v-for="t in availabilityData.availableTables"
                     :key="t.id"
@@ -151,13 +142,13 @@
                       'btn btn-sm rounded-3 d-flex flex-column align-items-center justify-content-center p-2 text-start transition-all',
                       selectedTableIds.includes(t.id)
                         ? 'btn-danger text-white shadow-sm'
-                        : 'btn-outline-secondary bg-white text-dark'
+                        : 'btn-outline-secondary bg-white text-dark',
                     ]"
-                    style="min-width: 86px;"
+                    style="min-width: 86px"
                   >
                     <strong class="fs-7">Bàn {{ t.tableNumber }}</strong>
-                    <small style="font-size: 0.7rem;" :class="selectedTableIds.includes(t.id) ? 'text-white-50' : 'text-muted'">
-                      {{ t.capacity }} chỗ · {{ t.area?.name || 'Chung' }}
+                    <small style="font-size: 0.7rem" :class="selectedTableIds.includes(t.id) ? 'text-white-50' : 'text-muted'">
+                      {{ t.capacity }} chỗ · {{ t.area?.name || "Chung" }}
                     </small>
                   </button>
                 </div>
@@ -167,7 +158,7 @@
                   <span>
                     Bàn gán:
                     <strong class="text-danger ms-1">
-                      {{ selectedTableIds.length > 0 ? selectedTableNumbers.join(', ') : 'Chưa chọn bàn (Tự động gán)' }}
+                      {{ selectedTableIds.length > 0 ? selectedTableNumbers.join(", ") : "Chưa chọn bàn (Tự động gán)" }}
                     </strong>
                   </span>
                   <span :class="totalSelectedCapacity >= form.guestsCount ? 'text-success fw-bold' : 'text-danger fw-bold'">
@@ -189,14 +180,10 @@
 
           <!-- 4. Tiền Cọc & Ghi Chú Hotline -->
           <div class="p-3 bg-white rounded-3 border shadow-2xs">
-            <h6 class="fw-bold text-dark mb-3">
-              <i class="fa-solid fa-receipt text-danger me-2"></i>4. Tiền Cọc & Ghi Chú Đơn
-            </h6>
+            <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-receipt text-danger me-2"></i>4. Tiền Cọc & Ghi Chú Đơn</h6>
             <div class="row g-3">
               <div class="col-md-4">
-                <label class="form-label small fw-semibold text-dark mb-1">
-                  Số tiền cọc (VNĐ)
-                </label>
+                <label class="form-label small fw-semibold text-dark mb-1"> Số tiền cọc (VNĐ) </label>
                 <input
                   type="number"
                   v-model.number="form.depositAmount"
@@ -207,27 +194,21 @@
                 />
               </div>
               <div class="col-md-4" v-if="form.depositAmount > 0">
-                <label class="form-label small fw-semibold text-dark mb-1">
-                  Trạng thái thu cọc
-                </label>
+                <label class="form-label small fw-semibold text-dark mb-1"> Trạng thái thu cọc </label>
                 <select v-model="form.depositStatus" class="form-select">
                   <option value="PAID">Đã thu cọc</option>
                   <option value="UNPAID">Chờ khách nộp cọc</option>
                 </select>
               </div>
               <div class="col-md-4" v-if="form.depositAmount > 0 && form.depositStatus === 'PAID'">
-                <label class="form-label small fw-semibold text-dark mb-1">
-                  Hình thức thu
-                </label>
+                <label class="form-label small fw-semibold text-dark mb-1"> Hình thức thu </label>
                 <select v-model="form.depositMethod" class="form-select">
                   <option value="CASH">Tiền mặt tại quầy</option>
                   <option value="BANK_TRANSFER">Chuyển khoản VietQR</option>
                 </select>
               </div>
               <div class="col-md-12">
-                <label class="form-label small fw-semibold text-dark mb-1">
-                  Ghi chú yêu cầu của khách
-                </label>
+                <label class="form-label small fw-semibold text-dark mb-1"> Ghi chú yêu cầu của khách </label>
                 <input
                   type="text"
                   v-model="form.notes"
@@ -241,9 +222,7 @@
 
         <!-- Modal Footer -->
         <div class="modal-footer px-4 py-3 bg-white border-top d-flex justify-content-between">
-          <button type="button" class="btn btn-light rounded-pill px-4" @click="$emit('close')">
-            Hủy Bỏ
-          </button>
+          <button type="button" class="btn btn-light rounded-pill px-4" @click="$emit('close')">Hủy Bỏ</button>
 
           <button
             type="button"
@@ -380,7 +359,7 @@ onMounted(() => {
 
 <style scoped>
 .brand-font {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: "Playfair Display", Georgia, serif;
 }
 .shadow-2xs {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);

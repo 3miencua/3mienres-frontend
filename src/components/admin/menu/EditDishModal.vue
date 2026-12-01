@@ -15,7 +15,13 @@
             <div class="col-md-7">
               <div class="mb-3">
                 <label class="form-label fw-semibold fs-7 text-dark">Tên món ăn <span class="text-danger">*</span></label>
-                <input v-model="form.name" type="text" class="form-control py-2 fs-7" placeholder="Ví dụ: Cua Sốt Trứng Muối" required />
+                <input
+                  v-model="form.name"
+                  type="text"
+                  class="form-control py-2 fs-7"
+                  placeholder="Ví dụ: Cua Sốt Trứng Muối"
+                  required
+                />
               </div>
 
               <div class="row g-2 mb-3">
@@ -45,21 +51,24 @@
 
               <div class="mb-3">
                 <label class="form-label fw-semibold fs-7 text-dark">Mô tả món ăn</label>
-                <textarea v-model="form.description" class="form-control fs-7" rows="2" placeholder="Hương vị, nguyên liệu đặc trưng..."></textarea>
+                <textarea
+                  v-model="form.description"
+                  class="form-control fs-7"
+                  rows="2"
+                  placeholder="Hương vị, nguyên liệu đặc trưng..."
+                ></textarea>
               </div>
 
               <div class="d-flex gap-3 p-2.5 bg-light rounded-3 mb-0">
                 <div class="form-check form-switch">
                   <input v-model="form.availability" class="form-check-input" type="checkbox" id="availSwitch" />
                   <label class="form-check-label fw-semibold fs-8" for="availSwitch">
-                    {{ form.availability ? 'Còn hàng' : 'Hết hàng' }}
+                    {{ form.availability ? "Còn hàng" : "Hết hàng" }}
                   </label>
                 </div>
                 <div class="form-check form-switch">
                   <input v-model="form.isFeatured" class="form-check-input" type="checkbox" id="featSwitch" />
-                  <label class="form-check-label fw-semibold fs-8" for="featSwitch">
-                    ⭐ Món đặc sản
-                  </label>
+                  <label class="form-check-label fw-semibold fs-8" for="featSwitch"> ⭐ Món đặc sản </label>
                 </div>
               </div>
             </div>
@@ -73,8 +82,14 @@
               <!-- Khung Upload & Preview ảnh -->
               <div class="upload-box p-3 rounded-4 border border-2 border-dashed bg-light text-center position-relative">
                 <div v-if="currentImageDisplay" class="position-relative">
-                  <img :src="currentImageDisplay" class="img-fluid rounded-3 shadow-sm object-fit-cover w-100" style="max-height: 160px;" />
-                  <label class="btn btn-dark btn-sm rounded-pill position-absolute bottom-0 start-50 translate-middle-x mb-2 px-3 fs-8 fw-semibold cursor-pointer shadow-sm">
+                  <img
+                    :src="currentImageDisplay"
+                    class="img-fluid rounded-3 shadow-sm object-fit-cover w-100"
+                    style="max-height: 160px"
+                  />
+                  <label
+                    class="btn btn-dark btn-sm rounded-pill position-absolute bottom-0 start-50 translate-middle-x mb-2 px-3 fs-8 fw-semibold cursor-pointer shadow-sm"
+                  >
                     <i class="fa-solid fa-camera me-1"></i> Đổi ảnh mới
                     <input type="file" @change="handleFileSelected" class="d-none" accept="image/*" />
                   </label>
@@ -111,7 +126,7 @@
           <button @click="submitForm" class="btn btn-danger rounded-pill px-4 fw-bold fs-7 shadow-sm" :disabled="submitting">
             <span v-if="submitting" class="spinner-border spinner-border-sm me-2"></span>
             <i v-else class="fa-solid fa-floppy-disk me-1"></i>
-            {{ submitting ? 'Đang lưu...' : 'Lưu Cập Nhật' }}
+            {{ submitting ? "Đang lưu..." : "Lưu Cập Nhật" }}
           </button>
         </div>
       </div>
@@ -146,9 +161,7 @@ const findCategoryId = () => {
   if (typeof props.dish.category === "object" && props.dish.category?.id) {
     return props.dish.category.id;
   }
-  const matched = props.categories.find(
-    (c) => c.id === props.dish.category || c.name === props.dish.category
-  );
+  const matched = props.categories.find((c) => c.id === props.dish.category || c.name === props.dish.category);
   return matched ? matched.id : props.dish.category;
 };
 
@@ -168,9 +181,12 @@ const previewUrl = ref(null);
 const submitting = ref(false);
 const displayError = ref("");
 
-watch(() => props.error, (err) => {
-  displayError.value = err;
-});
+watch(
+  () => props.error,
+  (err) => {
+    displayError.value = err;
+  },
+);
 
 const currentImageDisplay = computed(() => {
   if (previewUrl.value) return previewUrl.value;

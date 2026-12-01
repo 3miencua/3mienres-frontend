@@ -5,22 +5,44 @@
         <div class="modal-header border-0 pb-1">
           <h6 class="modal-title fw-bold brand-font text-danger" style="font-size: 0.9rem">
             <i :class="isEditing ? 'fa-pen-to-square' : 'fa-plus'" class="fa-solid me-1"></i>
-            {{ isEditing ? 'Cập Nhật Bàn Ăn' : 'Thêm Bàn Ăn Mới' }}
+            {{ isEditing ? "Cập Nhật Bàn Ăn" : "Thêm Bàn Ăn Mới" }}
           </h6>
           <button @click="$emit('close')" type="button" class="btn-close btn-close-sm"></button>
         </div>
         <div class="modal-body py-1" style="font-size: 0.78rem">
           <div class="mb-2">
-            <label class="form-label fw-semibold mb-1" style="font-size: 0.72rem">Số bàn / Mã bàn <span class="text-danger">*</span></label>
-            <input v-model="form.tableNumber" type="text" class="form-control form-control-sm text-uppercase" placeholder="VD: B09, VIP04" required style="font-size: 0.75rem" />
+            <label class="form-label fw-semibold mb-1" style="font-size: 0.72rem"
+              >Số bàn / Mã bàn <span class="text-danger">*</span></label
+            >
+            <input
+              v-model="form.tableNumber"
+              type="text"
+              class="form-control form-control-sm text-uppercase"
+              placeholder="VD: B09, VIP04"
+              required
+              style="font-size: 0.75rem"
+            />
           </div>
           <div class="mb-2">
-            <label class="form-label fw-semibold mb-1" style="font-size: 0.72rem">Sức chứa (số khách) <span class="text-danger">*</span></label>
-            <input v-model.number="form.capacity" type="number" min="1" max="20" class="form-control form-control-sm" placeholder="VD: 4" required style="font-size: 0.75rem" />
+            <label class="form-label fw-semibold mb-1" style="font-size: 0.72rem"
+              >Sức chứa (số khách) <span class="text-danger">*</span></label
+            >
+            <input
+              v-model.number="form.capacity"
+              type="number"
+              min="1"
+              max="20"
+              class="form-control form-control-sm"
+              placeholder="VD: 4"
+              required
+              style="font-size: 0.75rem"
+            />
             <div class="text-muted" style="font-size: 0.62rem">Quy định từ 1 đến 20 chỗ</div>
           </div>
           <div class="mb-2">
-            <label class="form-label fw-semibold mb-1" style="font-size: 0.72rem">Khu vực <span class="text-danger">*</span></label>
+            <label class="form-label fw-semibold mb-1" style="font-size: 0.72rem"
+              >Khu vực <span class="text-danger">*</span></label
+            >
             <select v-model="form.area" class="form-select form-select-sm" style="font-size: 0.75rem" required>
               <option value="" disabled>-- Chọn khu vực --</option>
               <option v-for="area in areas" :key="area.id" :value="area.id">
@@ -43,8 +65,12 @@
         </div>
         <div class="modal-footer border-0 pt-1">
           <button @click="$emit('close')" class="btn btn-light btn-sm rounded-pill px-3" style="font-size: 0.72rem">Hủy</button>
-          <button @click="$emit('submit', form)" class="btn btn-danger btn-sm rounded-pill px-3 fw-bold" style="font-size: 0.72rem">
-            <i class="fa-solid fa-check me-1"></i>{{ isEditing ? 'Lưu Thay Đổi' : 'Tạo Bàn' }}
+          <button
+            @click="$emit('submit', form)"
+            class="btn btn-danger btn-sm rounded-pill px-3 fw-bold"
+            style="font-size: 0.72rem"
+          >
+            <i class="fa-solid fa-check me-1"></i>{{ isEditing ? "Lưu Thay Đổi" : "Tạo Bàn" }}
           </button>
         </div>
       </div>

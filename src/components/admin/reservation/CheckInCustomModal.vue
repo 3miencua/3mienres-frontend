@@ -9,7 +9,9 @@
               <i class="fa-solid fa-sliders me-2"></i>Tùy Chỉnh Check-in / Ghép Bàn & Số Khách
             </h5>
             <small class="text-muted fs-8">
-              Đơn đặt bàn <strong>{{ reservation.reservationCode }}</strong> — {{ reservation.customerName }} ({{ reservation.customerPhone }})
+              Đơn đặt bàn <strong>{{ reservation.reservationCode }}</strong> — {{ reservation.customerName }} ({{
+                reservation.customerPhone
+              }})
             </small>
           </div>
           <button @click="$emit('close')" type="button" class="btn-close" :disabled="loading"></button>
@@ -22,7 +24,10 @@
               <button
                 type="button"
                 @click="checkinMode = 'new_table'"
-                :class="['btn rounded-pill px-3.5 py-1.5 fw-semibold fs-8', checkinMode === 'new_table' ? 'btn-danger shadow-2xs' : 'btn-light border-0 text-secondary']"
+                :class="[
+                  'btn rounded-pill px-3.5 py-1.5 fw-semibold fs-8',
+                  checkinMode === 'new_table' ? 'btn-danger shadow-2xs' : 'btn-light border-0 text-secondary',
+                ]"
                 :disabled="loading"
               >
                 <i class="fa-solid fa-door-open me-1.5"></i> Mở Bàn Riêng Mới
@@ -32,7 +37,10 @@
               <button
                 type="button"
                 @click="checkinMode = 'merge_friend'"
-                :class="['btn rounded-pill px-3.5 py-1.5 fw-semibold fs-8', checkinMode === 'merge_friend' ? 'btn-primary shadow-2xs' : 'btn-light border-0 text-secondary']"
+                :class="[
+                  'btn rounded-pill px-3.5 py-1.5 fw-semibold fs-8',
+                  checkinMode === 'merge_friend' ? 'btn-primary shadow-2xs' : 'btn-light border-0 text-secondary',
+                ]"
                 :disabled="loading"
               >
                 <i class="fa-solid fa-user-group me-1.5"></i> Ghép Vào Bàn Người Quen Đang Ăn
@@ -62,7 +70,7 @@
                 <div class="d-flex justify-content-between small text-secondary">
                   <span>Bàn ban đầu:</span>
                   <strong class="text-danger">
-                    {{ (reservation.tables || []).map(t => t.tableNumber || t).join(', ') || 'Chưa gán' }}
+                    {{ (reservation.tables || []).map((t) => t.tableNumber || t).join(", ") || "Chưa gán" }}
                   </strong>
                 </div>
               </div>
@@ -73,12 +81,7 @@
                   Số khách thực tế đến ăn <span class="text-danger">*</span>
                 </label>
                 <div class="input-group">
-                  <button
-                    type="button"
-                    class="btn btn-outline-secondary btn-sm px-3"
-                    @click="decreaseGuests"
-                    :disabled="loading"
-                  >
+                  <button type="button" class="btn btn-outline-secondary btn-sm px-3" @click="decreaseGuests" :disabled="loading">
                     <i class="fa-solid fa-minus"></i>
                   </button>
                   <input
@@ -90,28 +93,25 @@
                     required
                     :disabled="loading"
                   />
-                  <button
-                    type="button"
-                    class="btn btn-outline-secondary btn-sm px-3"
-                    @click="increaseGuests"
-                    :disabled="loading"
-                  >
+                  <button type="button" class="btn btn-outline-secondary btn-sm px-3" @click="increaseGuests" :disabled="loading">
                     <i class="fa-solid fa-plus"></i>
                   </button>
                 </div>
-                <small class="text-muted fs-8 mt-1 d-block">
-                  (Khách có thể đi nhiều hơn hoặc ít hơn số lượng đã đặt)
-                </small>
+                <small class="text-muted fs-8 mt-1 d-block"> (Khách có thể đi nhiều hơn hoặc ít hơn số lượng đã đặt) </small>
               </div>
 
               <!-- Sức chứa bàn đã chọn -->
               <div
                 class="p-3 rounded-4 border mb-2"
-                :class="selectedTotalCapacity >= form.actualGuestsCount ? 'bg-success bg-opacity-10 border-success' : 'bg-warning bg-opacity-10 border-warning'"
+                :class="
+                  selectedTotalCapacity >= form.actualGuestsCount
+                    ? 'bg-success bg-opacity-10 border-success'
+                    : 'bg-warning bg-opacity-10 border-warning'
+                "
               >
                 <div class="d-flex justify-content-between align-items-center small mb-1">
                   <span>Bàn chọn thực tế:</span>
-                  <strong class="text-dark">{{ selectedTablesList.map(t => t.tableNumber).join(' + ') || 'Chưa chọn' }}</strong>
+                  <strong class="text-dark">{{ selectedTablesList.map((t) => t.tableNumber).join(" + ") || "Chưa chọn" }}</strong>
                 </div>
                 <div class="d-flex justify-content-between align-items-center small">
                   <span>Sức chứa / Số khách:</span>
@@ -141,7 +141,7 @@
 
               <div class="table-select-scroll border rounded-4 p-3 bg-light">
                 <div v-for="(tablesInArea, areaName) in tablesByArea" :key="areaName" class="mb-3">
-                  <div class="fw-bold text-secondary small mb-1.5 pb-1 border-bottom" style="font-size: 0.75rem;">
+                  <div class="fw-bold text-secondary small mb-1.5 pb-1 border-bottom" style="font-size: 0.75rem">
                     <i class="fa-solid fa-map-pin me-1 text-danger"></i>{{ areaName }}
                   </div>
                   <div class="row g-2">
@@ -149,16 +149,10 @@
                       <label
                         :class="[
                           'table-choice-card p-2 rounded-3 border text-center d-block cursor-pointer transition-all',
-                          form.tableIds.includes(t.id) ? 'border-danger bg-danger bg-opacity-10 shadow-sm' : 'bg-white'
+                          form.tableIds.includes(t.id) ? 'border-danger bg-danger bg-opacity-10 shadow-sm' : 'bg-white',
                         ]"
                       >
-                        <input
-                          type="checkbox"
-                          :value="t.id"
-                          v-model="form.tableIds"
-                          class="d-none"
-                          :disabled="loading"
-                        />
+                        <input type="checkbox" :value="t.id" v-model="form.tableIds" class="d-none" :disabled="loading" />
                         <div class="d-flex justify-content-between align-items-center mb-0.5">
                           <span class="badge bg-light text-dark border fs-8 fw-bold">Bàn {{ t.tableNumber }}</span>
                           <i v-if="form.tableIds.includes(t.id)" class="fa-solid fa-circle-check text-danger fs-8"></i>
@@ -179,7 +173,8 @@
               <div class="alert alert-primary py-2 px-3 rounded-4 d-flex align-items-center mb-3">
                 <i class="fa-solid fa-people-arrows fs-5 text-primary me-2"></i>
                 <div class="small">
-                  Khách <strong>{{ reservation.customerName }}</strong> sẽ được gộp chung vào bàn của người quen đang ngồi ăn. Toàn bộ món đặt trước (Pre-order) sẽ tự động nạp chung vào <strong>1 hóa đơn duy nhất</strong>.
+                  Khách <strong>{{ reservation.customerName }}</strong> sẽ được gộp chung vào bàn của người quen đang ngồi ăn.
+                  Toàn bộ món đặt trước (Pre-order) sẽ tự động nạp chung vào <strong>1 hóa đơn duy nhất</strong>.
                 </div>
               </div>
             </div>
@@ -202,7 +197,7 @@
                   @click="selectedTargetSessionId = sess.id"
                   :class="[
                     'p-3 rounded-3 border mb-2 cursor-pointer transition-all bg-white',
-                    selectedTargetSessionId === sess.id ? 'border-primary bg-primary bg-opacity-10 shadow-sm' : ''
+                    selectedTargetSessionId === sess.id ? 'border-primary bg-primary bg-opacity-10 shadow-sm' : '',
                   ]"
                 >
                   <div class="d-flex justify-content-between align-items-center mb-1">
@@ -214,7 +209,9 @@
                     </span>
                   </div>
                   <div class="d-flex justify-content-between align-items-center small text-muted">
-                    <span>Khách: <strong>{{ sess.customerName || 'Khách vãng lai' }}</strong></span>
+                    <span
+                      >Khách: <strong>{{ sess.customerName || "Khách vãng lai" }}</strong></span
+                    >
                     <span>Mã: {{ sess.sessionCode }}</span>
                   </div>
                 </div>
@@ -229,12 +226,7 @@
                   Số khách của đoàn đến sau <span class="text-danger">*</span>
                 </label>
                 <div class="input-group">
-                  <button
-                    type="button"
-                    class="btn btn-outline-secondary btn-sm px-3"
-                    @click="decreaseGuests"
-                    :disabled="loading"
-                  >
+                  <button type="button" class="btn btn-outline-secondary btn-sm px-3" @click="decreaseGuests" :disabled="loading">
                     <i class="fa-solid fa-minus"></i>
                   </button>
                   <input
@@ -246,12 +238,7 @@
                     required
                     :disabled="loading"
                   />
-                  <button
-                    type="button"
-                    class="btn btn-outline-secondary btn-sm px-3"
-                    @click="increaseGuests"
-                    :disabled="loading"
-                  >
+                  <button type="button" class="btn btn-outline-secondary btn-sm px-3" @click="increaseGuests" :disabled="loading">
                     <i class="fa-solid fa-plus"></i>
                   </button>
                 </div>
@@ -259,9 +246,7 @@
 
               <!-- Tùy chọn xử lý bàn ban đầu của khách đặt online -->
               <div class="mb-3">
-                <label class="form-label fw-semibold fs-7 text-dark">
-                  Xử lý bàn đã giữ trước:
-                </label>
+                <label class="form-label fw-semibold fs-7 text-dark"> Xử lý bàn đã giữ trước: </label>
                 <div class="form-check mb-2">
                   <input
                     class="form-check-input"
@@ -290,7 +275,8 @@
 
               <div v-if="selectedTargetSession" class="p-2.5 bg-success bg-opacity-10 border border-success rounded-3 small">
                 <i class="fa-solid fa-circle-check text-success me-1"></i>
-                Sau khi gộp: Bàn sẽ có tổng cộng <strong>{{ (selectedTargetSession.actualGuestsCount || 1) + form.actualGuestsCount }} người</strong>.
+                Sau khi gộp: Bàn sẽ có tổng cộng
+                <strong>{{ (selectedTargetSession.actualGuestsCount || 1) + form.actualGuestsCount }} người</strong>.
               </div>
             </div>
           </div>
@@ -303,7 +289,7 @@
         <!-- Footer -->
         <div class="modal-footer border-0 pt-2">
           <button @click="$emit('close')" class="btn btn-light rounded-pill px-4" :disabled="loading">Hủy</button>
-          
+
           <!-- Submit Mở Bàn Mới -->
           <button
             v-if="checkinMode === 'new_table'"

@@ -1,5 +1,10 @@
 <template>
-  <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0, 0, 0, 0.6); z-index: 1060;" @click.self="$emit('close')">
+  <div
+    class="modal fade show d-block"
+    tabindex="-1"
+    style="background: rgba(0, 0, 0, 0.6); z-index: 1060"
+    @click.self="$emit('close')"
+  >
     <div class="modal-dialog modal-dialog-centered modal-lg">
       <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
         <!-- Modal Header -->
@@ -10,7 +15,11 @@
             </div>
             <div>
               <h5 class="modal-title fw-bold mb-0 brand-font">Quản Lý Dời Lịch Đặt Bàn</h5>
-              <small class="text-white-50">Mã đơn: <strong>{{ reservation.reservationCode }}</strong> · Khách: {{ reservation.customerName }} ({{ reservation.customerPhone }})</small>
+              <small class="text-white-50"
+                >Mã đơn: <strong>{{ reservation.reservationCode }}</strong> · Khách: {{ reservation.customerName }} ({{
+                  reservation.customerPhone
+                }})</small
+              >
             </div>
           </div>
           <button type="button" class="btn-close btn-close-white" @click="$emit('close')"></button>
@@ -105,7 +114,7 @@
                   Nhấp để chọn 1 hoặc nhiều bàn liền kề (Cần tối thiểu {{ reservation.guestsCount }} chỗ ngồi):
                 </small>
 
-                <div class="d-flex flex-wrap gap-2 mb-3 max-height-scroll p-1" style="max-height: 180px; overflow-y: auto;">
+                <div class="d-flex flex-wrap gap-2 mb-3 max-height-scroll p-1" style="max-height: 180px; overflow-y: auto">
                   <button
                     v-for="t in availabilityData.availableTables"
                     :key="t.id"
@@ -115,13 +124,13 @@
                       'btn btn-sm rounded-3 d-flex flex-column align-items-center justify-content-center p-2 text-start transition-all',
                       selectedTableIds.includes(t.id)
                         ? 'btn-danger text-white shadow-sm'
-                        : 'btn-outline-secondary bg-white text-dark'
+                        : 'btn-outline-secondary bg-white text-dark',
                     ]"
-                    style="min-width: 86px;"
+                    style="min-width: 86px"
                   >
                     <strong class="fs-7">Bàn {{ t.tableNumber }}</strong>
-                    <small style="font-size: 0.7rem;" :class="selectedTableIds.includes(t.id) ? 'text-white-50' : 'text-muted'">
-                      {{ t.capacity }} chỗ · {{ t.area?.name || 'Chung' }}
+                    <small style="font-size: 0.7rem" :class="selectedTableIds.includes(t.id) ? 'text-white-50' : 'text-muted'">
+                      {{ t.capacity }} chỗ · {{ t.area?.name || "Chung" }}
                     </small>
                   </button>
                 </div>
@@ -131,10 +140,12 @@
                   <span>
                     Bàn đã chọn:
                     <strong class="text-danger ms-1">
-                      {{ selectedTableIds.length > 0 ? selectedTableNumbers.join(', ') : 'Tự động chọn bàn tối ưu' }}
+                      {{ selectedTableIds.length > 0 ? selectedTableNumbers.join(", ") : "Tự động chọn bàn tối ưu" }}
                     </strong>
                   </span>
-                  <span :class="totalSelectedCapacity >= reservation.guestsCount ? 'text-success fw-bold' : 'text-danger fw-bold'">
+                  <span
+                    :class="totalSelectedCapacity >= reservation.guestsCount ? 'text-success fw-bold' : 'text-danger fw-bold'"
+                  >
                     Sức chứa: {{ totalSelectedCapacity }} / {{ reservation.guestsCount }} khách
                   </span>
                 </div>
@@ -168,9 +179,7 @@
 
         <!-- Modal Footer -->
         <div class="modal-footer px-4 py-3 bg-white border-top d-flex justify-content-between">
-          <button type="button" class="btn btn-light rounded-pill px-4" @click="$emit('close')">
-            Hủy Bỏ
-          </button>
+          <button type="button" class="btn btn-light rounded-pill px-4" @click="$emit('close')">Hủy Bỏ</button>
 
           <button
             type="button"
@@ -268,11 +277,7 @@ const checkAvailability = async () => {
   if (!newStartAt.value) return;
   checking.value = true;
   try {
-    const data = await reservationStore.checkAvailability(
-      newStartAt.value,
-      props.reservation.guestsCount,
-      props.reservation.id
-    );
+    const data = await reservationStore.checkAvailability(newStartAt.value, props.reservation.guestsCount, props.reservation.id);
     availabilityData.value = data;
 
     // Gợi ý tự động: Nếu bàn cũ vẫn trống ở giờ mới thì giữ nguyên bàn cũ
@@ -331,7 +336,7 @@ onMounted(() => {
 
 <style scoped>
 .brand-font {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: "Playfair Display", Georgia, serif;
 }
 .shadow-2xs {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);

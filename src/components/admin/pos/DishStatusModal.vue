@@ -1,13 +1,22 @@
 <template>
-  <div class="modal d-block pos-backdrop" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="ds-title" @click.self="$emit('close')">
+  <div
+    class="modal d-block pos-backdrop"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="ds-title"
+    @click.self="$emit('close')"
+  >
     <div class="modal-dialog modal-dialog-centered modal-lg">
       <div class="modal-content pos-modal">
         <header class="pos-modal-head">
           <div>
             <h2 id="ds-title" class="sign pos-modal-title">Món của bàn {{ tableNumbers }}</h2>
             <p class="pos-modal-sub">
-              <template v-if="!loading && orders.length">{{ orders.length }} lượt gọi, {{ dishCount }} món, tạm tính {{ money(grandTotal) }}</template>
-              <template v-else>{{ session.customerName || 'Khách tại quán' }}</template>
+              <template v-if="!loading && orders.length"
+                >{{ orders.length }} lượt gọi, {{ dishCount }} món, tạm tính {{ money(grandTotal) }}</template
+              >
+              <template v-else>{{ session.customerName || "Khách tại quán" }}</template>
             </p>
           </div>
           <button type="button" class="btn-close" aria-label="Đóng" @click="$emit('close')"></button>
@@ -42,7 +51,7 @@
                 <ul class="lines">
                   <li v-for="(item, idx) in ord.items" :key="idx">
                     <span class="qty">{{ item.quantity }}</span>
-                    <span class="name">{{ item.dish?.name || 'Món ăn' }}</span>
+                    <span class="name">{{ item.dish?.name || "Món ăn" }}</span>
                     <span class="amt">{{ money(lineTotal(item)) }}</span>
                   </li>
                 </ul>
@@ -122,9 +131,18 @@ const timeOf = (d) => (d ? new Date(d).toLocaleTimeString("vi-VN", { hour: "2-di
 </script>
 
 <style scoped>
-.st-PENDING { --st: #b7791f; --st-bg: #fdf6e7; }
-.st-PREPARING { --st: var(--cua); --st-bg: var(--cua-soft); }
-.st-SERVED { --st: #2f7a4f; --st-bg: #e9f4ee; }
+.st-PENDING {
+  --st: #b7791f;
+  --st-bg: #fdf6e7;
+}
+.st-PREPARING {
+  --st: var(--cua);
+  --st-bg: var(--cua-soft);
+}
+.st-SERVED {
+  --st: #2f7a4f;
+  --st-bg: #e9f4ee;
+}
 
 .tally {
   display: flex;
@@ -143,7 +161,13 @@ const timeOf = (d) => (d ? new Date(d).toLocaleTimeString("vi-VN", { hour: "2-di
   font-weight: 600;
 }
 
-.tickets { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+.tickets {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+}
 .ticket {
   background: #fff;
   border: 1px solid var(--line);
@@ -160,8 +184,15 @@ const timeOf = (d) => (d ? new Date(d).toLocaleTimeString("vi-VN", { hour: "2-di
   margin-bottom: 0.4rem;
   border-bottom: 1px dashed var(--line);
 }
-.ticket-round { font-weight: 700; color: var(--cham); margin-right: 0.5rem; }
-.ticket-meta { font-size: 0.8125rem; color: var(--muted); }
+.ticket-round {
+  font-weight: 700;
+  color: var(--cham);
+  margin-right: 0.5rem;
+}
+.ticket-meta {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
 .status {
   flex-shrink: 0;
   padding: 0.2rem 0.7rem;
@@ -171,7 +202,11 @@ const timeOf = (d) => (d ? new Date(d).toLocaleTimeString("vi-VN", { hour: "2-di
   font-size: 0.8125rem;
   font-weight: 700;
 }
-.lines { list-style: none; padding: 0; margin: 0; }
+.lines {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
 .lines li {
   display: grid;
   grid-template-columns: 2.25rem 1fr auto;
@@ -185,7 +220,18 @@ const timeOf = (d) => (d ? new Date(d).toLocaleTimeString("vi-VN", { hour: "2-di
   color: var(--cua);
   font-variant-numeric: tabular-nums;
 }
-.name { color: var(--cham); font-weight: 500; }
-.amt { font-variant-numeric: tabular-nums; color: var(--cham); font-weight: 600; }
-.ticket-note { margin: 0.4rem 0 0; font-size: 0.875rem; color: #8a5a12; }
+.name {
+  color: var(--cham);
+  font-weight: 500;
+}
+.amt {
+  font-variant-numeric: tabular-nums;
+  color: var(--cham);
+  font-weight: 600;
+}
+.ticket-note {
+  margin: 0.4rem 0 0;
+  font-size: 0.875rem;
+  color: #8a5a12;
+}
 </style>

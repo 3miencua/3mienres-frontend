@@ -1,30 +1,31 @@
 <template>
   <aside class="ticket" :aria-label="isEnglish ? 'Your booking so far' : 'Phiếu đặt bàn của bạn'">
     <div class="ticket-head">
-      <p class="ticket-title">{{ isEnglish ? 'Booking slip' : 'Phiếu đặt bàn' }}</p>
+      <p class="ticket-title">{{ isEnglish ? "Booking slip" : "Phiếu đặt bàn" }}</p>
       <p class="ticket-type">{{ typeLabel }}</p>
     </div>
 
     <dl class="ticket-rows">
       <div class="ticket-row">
-        <dt>{{ isEnglish ? 'Name' : 'Người đặt' }}</dt>
-        <dd :class="{ empty: !form.customerName }">{{ form.customerName || (isEnglish ? 'Not filled in' : 'Chưa điền') }}</dd>
+        <dt>{{ isEnglish ? "Name" : "Người đặt" }}</dt>
+        <dd :class="{ empty: !form.customerName }">{{ form.customerName || (isEnglish ? "Not filled in" : "Chưa điền") }}</dd>
       </div>
       <div class="ticket-row">
-        <dt>{{ isEnglish ? 'Guests' : 'Số khách' }}</dt>
-        <dd>{{ form.guestsCount }} {{ isEnglish ? 'people' : 'người' }}</dd>
+        <dt>{{ isEnglish ? "Guests" : "Số khách" }}</dt>
+        <dd>{{ form.guestsCount }} {{ isEnglish ? "people" : "người" }}</dd>
       </div>
       <div class="ticket-row">
-        <dt>{{ isEnglish ? 'Arrival' : 'Giờ đến' }}</dt>
-        <dd :class="{ empty: !arrival }">{{ arrival || (isEnglish ? 'Not chosen' : 'Chưa chọn') }}</dd>
+        <dt>{{ isEnglish ? "Arrival" : "Giờ đến" }}</dt>
+        <dd :class="{ empty: !arrival }">{{ arrival || (isEnglish ? "Not chosen" : "Chưa chọn") }}</dd>
       </div>
       <div class="ticket-row">
-        <dt>{{ isEnglish ? 'Table' : 'Bàn' }}</dt>
+        <dt>{{ isEnglish ? "Table" : "Bàn" }}</dt>
         <dd :class="{ empty: !table }">
           <template v-if="table">
-            {{ isEnglish ? 'Table' : 'Bàn' }} {{ table.tableNumber }}<span v-if="table.area?.name" class="ticket-sub">, {{ table.area.name }}</span>
+            {{ isEnglish ? "Table" : "Bàn" }} {{ table.tableNumber
+            }}<span v-if="table.area?.name" class="ticket-sub">, {{ table.area.name }}</span>
           </template>
-          <template v-else>{{ isEnglish ? 'Not chosen' : 'Chưa chọn' }}</template>
+          <template v-else>{{ isEnglish ? "Not chosen" : "Chưa chọn" }}</template>
         </dd>
       </div>
     </dl>
@@ -32,7 +33,7 @@
     <div class="ticket-cut" aria-hidden="true"></div>
 
     <div class="ticket-dishes">
-      <p class="ticket-label">{{ isEnglish ? 'Pre-ordered dishes' : 'Món đặt trước' }}</p>
+      <p class="ticket-label">{{ isEnglish ? "Pre-ordered dishes" : "Món đặt trước" }}</p>
       <ul v-if="items.length" class="dish-lines">
         <li v-for="item in items" :key="item.dish.id">
           <span class="qty">{{ item.quantity }}×</span>
@@ -40,17 +41,25 @@
           <span class="amt">{{ money(item.dish.price * item.quantity) }}</span>
         </li>
       </ul>
-      <p v-else class="ticket-none">{{ isEnglish ? 'None yet. You can also order at the table.' : 'Chưa có. Bạn cũng có thể gọi món tại bàn.' }}</p>
+      <p v-else class="ticket-none">
+        {{ isEnglish ? "None yet. You can also order at the table." : "Chưa có. Bạn cũng có thể gọi món tại bàn." }}
+      </p>
     </div>
 
     <div class="ticket-total">
-      <span>{{ isEnglish ? 'Estimated deposit' : 'Tiền cọc dự kiến' }}</span>
+      <span>{{ isEnglish ? "Estimated deposit" : "Tiền cọc dự kiến" }}</span>
       <strong>{{ money(deposit) }}</strong>
     </div>
     <p class="ticket-note">
-      {{ deposit > 0
-        ? (isEnglish ? 'Deducted in full from your bill.' : 'Trừ hết vào hóa đơn khi bạn thanh toán.')
-        : (isEnglish ? 'No deposit for parties under 4 without pre-orders.' : 'Không cần cọc với nhóm dưới 4 người và không đặt món trước.') }}
+      {{
+        deposit > 0
+          ? isEnglish
+            ? "Deducted in full from your bill."
+            : "Trừ hết vào hóa đơn khi bạn thanh toán."
+          : isEnglish
+            ? "No deposit for parties under 4 without pre-orders."
+            : "Không cần cọc với nhóm dưới 4 người và không đặt món trước."
+      }}
     </p>
   </aside>
 </template>
@@ -112,7 +121,9 @@ const arrival = computed(() => {
   color: var(--muted);
 }
 
-.ticket-rows { margin: 0; }
+.ticket-rows {
+  margin: 0;
+}
 .ticket-row {
   display: flex;
   justify-content: space-between;
@@ -121,7 +132,9 @@ const arrival = computed(() => {
   border-bottom: 1px solid var(--line);
   font-size: 0.9375rem;
 }
-.ticket-row:last-child { border-bottom: 0; }
+.ticket-row:last-child {
+  border-bottom: 0;
+}
 .ticket-row dt {
   font-weight: 500;
   color: var(--muted);
@@ -137,7 +150,10 @@ const arrival = computed(() => {
   color: #8a93a3;
   font-style: italic;
 }
-.ticket-sub { font-weight: 400; color: var(--muted); }
+.ticket-sub {
+  font-weight: 400;
+  color: var(--muted);
+}
 
 /* Đường xé của phiếu */
 .ticket-cut {
@@ -156,8 +172,12 @@ const arrival = computed(() => {
   border-radius: 50%;
   background: var(--suong);
 }
-.ticket-cut::before { left: -9px; }
-.ticket-cut::after { right: -9px; }
+.ticket-cut::before {
+  left: -9px;
+}
+.ticket-cut::after {
+  right: -9px;
+}
 
 .ticket-label {
   font-size: 0.875rem;
@@ -180,9 +200,18 @@ const arrival = computed(() => {
   grid-template-columns: auto 1fr auto;
   gap: 0.5rem;
 }
-.dish-lines .qty { color: var(--muted); font-variant-numeric: tabular-nums; }
-.dish-lines .name { color: var(--cham); min-width: 0; }
-.dish-lines .amt { font-variant-numeric: tabular-nums; color: var(--cham); }
+.dish-lines .qty {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.dish-lines .name {
+  color: var(--cham);
+  min-width: 0;
+}
+.dish-lines .amt {
+  font-variant-numeric: tabular-nums;
+  color: var(--cham);
+}
 .ticket-none {
   font-size: 0.875rem;
   color: #8a93a3;
@@ -198,7 +227,11 @@ const arrival = computed(() => {
   padding-top: 0.75rem;
   border-top: 2px solid var(--cham);
 }
-.ticket-total span { font-weight: 600; color: var(--cham); white-space: nowrap; }
+.ticket-total span {
+  font-weight: 600;
+  color: var(--cham);
+  white-space: nowrap;
+}
 .ticket-total strong {
   font-size: 1.375rem;
   white-space: nowrap;

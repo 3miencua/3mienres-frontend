@@ -11,7 +11,11 @@
         </p>
       </div>
       <div class="d-flex gap-1 flex-wrap">
-        <button @click="showTimelineModal = true" class="btn btn-outline-danger btn-sm rounded-pill px-2.5 fw-bold" style="font-size: 0.7rem">
+        <button
+          @click="showTimelineModal = true"
+          class="btn btn-outline-danger btn-sm rounded-pill px-2.5 fw-bold"
+          style="font-size: 0.7rem"
+        >
           <i class="fa-solid fa-calendar-day me-1"></i>Lịch Đặt Bàn
         </button>
         <button @click="openCreateTableModal" class="btn btn-danger btn-sm rounded-pill px-3 fw-bold" style="font-size: 0.72rem">
@@ -20,7 +24,11 @@
         <button @click="openAreaModal" class="btn btn-outline-primary btn-sm rounded-pill px-2 fw-bold" style="font-size: 0.7rem">
           <i class="fa-solid fa-map-pin me-1"></i>Khu Vực
         </button>
-        <button @click="showConnectModal = true" class="btn btn-outline-warning btn-sm rounded-pill px-2 fw-bold text-dark" style="font-size: 0.7rem">
+        <button
+          @click="showConnectModal = true"
+          class="btn btn-outline-warning btn-sm rounded-pill px-2 fw-bold text-dark"
+          style="font-size: 0.7rem"
+        >
           <i class="fa-solid fa-puzzle-piece me-1"></i>Liên Kết Thủ Công
         </button>
         <button @click="refreshAll" class="btn btn-outline-secondary btn-sm rounded-pill px-2" style="font-size: 0.7rem">
@@ -32,10 +40,12 @@
     <!-- ═══ 2. STATUS LEGEND ═══ -->
     <div class="d-flex gap-3 align-items-center mb-2 px-1 flex-wrap" style="font-size: 0.68rem">
       <span class="text-muted fw-bold">Trạng thái:</span>
-      <span class="d-flex align-items-center gap-1"><span class="legend-dot" style="background:#22c55e"></span>Trống</span>
-      <span class="d-flex align-items-center gap-1"><span class="legend-dot" style="background:#f59e0b"></span>Sắp đón khách (Đặt trước)</span>
-      <span class="d-flex align-items-center gap-1"><span class="legend-dot" style="background:#ef4444"></span>Đang dùng</span>
-      <span class="d-flex align-items-center gap-1"><span class="legend-dot" style="background:#6b7280"></span>Bảo trì</span>
+      <span class="d-flex align-items-center gap-1"><span class="legend-dot" style="background: #22c55e"></span>Trống</span>
+      <span class="d-flex align-items-center gap-1"
+        ><span class="legend-dot" style="background: #f59e0b"></span>Sắp đón khách (Đặt trước)</span
+      >
+      <span class="d-flex align-items-center gap-1"><span class="legend-dot" style="background: #ef4444"></span>Đang dùng</span>
+      <span class="d-flex align-items-center gap-1"><span class="legend-dot" style="background: #6b7280"></span>Bảo trì</span>
       <span class="text-muted ms-auto fst-italic">💡 Kéo bàn này thả vào bàn khác để ghép bàn nhanh</span>
     </div>
 
@@ -87,7 +97,11 @@
     <div class="glass-card rounded-3 p-3 mb-3">
       <h6 class="fw-bold mb-2" style="font-size: 0.8rem">
         <i class="fa-solid fa-link text-danger me-1"></i>Danh Sách Cặp Bàn Ghép
-        <span v-if="tableStore.connections.length" class="badge bg-danger bg-opacity-10 text-danger rounded-pill ms-1" style="font-size: 0.6rem">
+        <span
+          v-if="tableStore.connections.length"
+          class="badge bg-danger bg-opacity-10 text-danger rounded-pill ms-1"
+          style="font-size: 0.6rem"
+        >
           {{ tableStore.connections.length }}
         </span>
       </h6>
@@ -104,13 +118,17 @@
           </thead>
           <tbody>
             <tr v-for="conn in tableStore.connections" :key="conn.id">
-              <td><span class="conn-badge">{{ conn.tableA?.tableNumber }} ({{ conn.tableA?.capacity }} chỗ)</span></td>
+              <td>
+                <span class="conn-badge">{{ conn.tableA?.tableNumber }} ({{ conn.tableA?.capacity }} chỗ)</span>
+              </td>
               <td class="text-center text-muted"><i class="fa-solid fa-link" style="font-size: 0.55rem"></i></td>
-              <td><span class="conn-badge">{{ conn.tableB?.tableNumber }} ({{ conn.tableB?.capacity }} chỗ)</span></td>
-              
+              <td>
+                <span class="conn-badge">{{ conn.tableB?.tableNumber }} ({{ conn.tableB?.capacity }} chỗ)</span>
+              </td>
+
               <!-- Ghi chú có thể chỉnh sửa -->
               <td style="font-size: 0.75rem">
-                <div v-if="editingConnId === conn.id" class="d-flex align-items-center gap-1.5" style="max-width: 380px;">
+                <div v-if="editingConnId === conn.id" class="d-flex align-items-center gap-1.5" style="max-width: 380px">
                   <input
                     v-model="editingConnNote"
                     @keydown.enter="saveConnectionNote(conn)"
@@ -124,16 +142,16 @@
                     @click="saveConnectionNote(conn)"
                     :disabled="savingConnNote"
                     class="btn btn-sm btn-success rounded-circle p-0 d-inline-flex align-items-center justify-content-center"
-                    style="width: 26px; height: 26px; flex-shrink: 0;"
+                    style="width: 26px; height: 26px; flex-shrink: 0"
                     title="Lưu ghi chú (Enter)"
                   >
-                    <span v-if="savingConnNote" class="spinner-border spinner-border-sm" style="width: 12px; height: 12px;"></span>
+                    <span v-if="savingConnNote" class="spinner-border spinner-border-sm" style="width: 12px; height: 12px"></span>
                     <i v-else class="fa-solid fa-check fs-9"></i>
                   </button>
                   <button
                     @click="cancelEditNote"
                     class="btn btn-sm btn-light rounded-circle p-0 d-inline-flex align-items-center justify-content-center"
-                    style="width: 26px; height: 26px; flex-shrink: 0;"
+                    style="width: 26px; height: 26px; flex-shrink: 0"
                     title="Hủy (Esc)"
                   >
                     <i class="fa-solid fa-xmark fs-9"></i>
@@ -142,12 +160,12 @@
 
                 <div v-else class="d-flex align-items-center gap-2 group-note">
                   <span :class="conn.note ? 'text-dark fw-medium' : 'text-muted fst-italic'">
-                    {{ conn.note || 'Chưa có ghi chú' }}
+                    {{ conn.note || "Chưa có ghi chú" }}
                   </span>
                   <button
                     @click="startEditNote(conn)"
                     class="btn btn-link btn-sm text-secondary p-0 hover-opacity-100"
-                    style="font-size: 0.72rem;"
+                    style="font-size: 0.72rem"
                     title="Sửa ghi chú cặp bàn này"
                   >
                     <i class="fa-solid fa-pen-to-square"></i>
@@ -156,7 +174,12 @@
               </td>
 
               <td class="text-end">
-                <button @click="handleDeleteConnection(conn)" class="btn btn-outline-danger rounded-circle p-1 d-inline-flex align-items-center justify-content-center" style="width: 26px; height: 26px;" title="Gỡ liên kết ghép bàn">
+                <button
+                  @click="handleDeleteConnection(conn)"
+                  class="btn btn-outline-danger rounded-circle p-1 d-inline-flex align-items-center justify-content-center"
+                  style="width: 26px; height: 26px"
+                  title="Gỡ liên kết ghép bàn"
+                >
                   <i class="fa-solid fa-trash-can fs-9"></i>
                 </button>
               </td>
@@ -180,13 +203,7 @@
       @submit="handleSubmitTable"
     />
 
-    <AreaManageModal
-      v-if="showAreaModal"
-      :areas="areas"
-      @close="showAreaModal = false"
-      @add="submitArea"
-      @delete="deleteArea"
-    />
+    <AreaManageModal v-if="showAreaModal" :areas="areas" @close="showAreaModal = false" @add="submitArea" @delete="deleteArea" />
 
     <ManualConnectModal
       v-if="showConnectModal"
@@ -195,10 +212,7 @@
       @submit="handleCreateConnection"
     />
 
-    <TableTimelineModal
-      v-if="showTimelineModal"
-      @close="showTimelineModal = false"
-    />
+    <TableTimelineModal v-if="showTimelineModal" @close="showTimelineModal = false" />
 
     <ConfirmModal
       :show="showConfirmDialog"
@@ -250,9 +264,7 @@ const tableFormData = reactive({
 
 const areas = computed(() => tableStore.areas);
 
-const dragSourceTable = computed(() =>
-  tableStore.tables.find((t) => t.id === dragTableId.value)
-);
+const dragSourceTable = computed(() => tableStore.tables.find((t) => t.id === dragTableId.value));
 
 const tablesByArea = computed(() => {
   const grouped = {};
@@ -276,8 +288,13 @@ const connectionMap = computed(() => {
 const connectedNumbers = (id) => connectionMap.value.get(id) || [];
 
 // Drag & Drop
-const onDragStart = (table) => { dragTableId.value = table.id; };
-const onDragEnd = () => { dragTableId.value = null; dropTargetId.value = null; };
+const onDragStart = (table) => {
+  dragTableId.value = table.id;
+};
+const onDragEnd = () => {
+  dragTableId.value = null;
+  dropTargetId.value = null;
+};
 const onDragOver = (table) => {
   if (dragTableId.value && dragTableId.value !== table.id) dropTargetId.value = table.id;
 };
@@ -327,9 +344,18 @@ const openEditTableModal = (table) => {
 
 const handleSubmitTable = async (form) => {
   tableModalError.value = "";
-  if (!form.tableNumber.trim()) { tableModalError.value = "Vui lòng nhập số bàn / mã bàn"; return; }
-  if (!form.capacity || form.capacity < 1 || form.capacity > 20) { tableModalError.value = "Sức chứa phải từ 1 đến 20 khách"; return; }
-  if (!form.area) { tableModalError.value = "Vui lòng chọn khu vực"; return; }
+  if (!form.tableNumber.trim()) {
+    tableModalError.value = "Vui lòng nhập số bàn / mã bàn";
+    return;
+  }
+  if (!form.capacity || form.capacity < 1 || form.capacity > 20) {
+    tableModalError.value = "Sức chứa phải từ 1 đến 20 khách";
+    return;
+  }
+  if (!form.area) {
+    tableModalError.value = "Vui lòng chọn khu vực";
+    return;
+  }
 
   try {
     if (isEditingTable.value) {

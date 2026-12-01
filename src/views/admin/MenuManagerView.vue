@@ -3,22 +3,16 @@
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
       <div>
-        <h4 class="fw-bold brand-font text-dark mb-1">
-          <i class="fa-solid fa-book-open text-danger me-2"></i>Quản Lý Thực Đơn
-        </h4>
-        <p class="text-secondary small mb-0">Quản lý món ăn đặc sản, cập nhật giá bán, tính toán giá vốn theo công thức và biên lợi nhuận</p>
+        <h4 class="fw-bold brand-font text-dark mb-1"><i class="fa-solid fa-book-open text-danger me-2"></i>Quản Lý Thực Đơn</h4>
+        <p class="text-secondary small mb-0">
+          Quản lý món ăn đặc sản, cập nhật giá bán, tính toán giá vốn theo công thức và biên lợi nhuận
+        </p>
       </div>
 
       <div class="d-flex gap-2 align-items-center flex-wrap">
-        <div class="input-group input-group-sm" style="width: 210px;">
+        <div class="input-group input-group-sm" style="width: 210px">
           <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
-          <input
-            v-model="search"
-            @input="currentPage = 1"
-            type="text"
-            class="form-control"
-            placeholder="Tìm món ăn..."
-          />
+          <input v-model="search" @input="currentPage = 1" type="text" class="form-control" placeholder="Tìm món ăn..." />
         </div>
         <button @click="exportMenuExcel" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-semibold">
           <i class="fa-solid fa-file-excel me-1"></i> Xuất Excel
@@ -42,10 +36,16 @@
           v-for="reg in regionTabs"
           :key="reg.key"
           @click="selectRegion(reg.key)"
-          :class="['btn btn-sm rounded-pill px-3 fw-semibold text-nowrap transition-all', selectedRegion === reg.key ? 'btn-danger shadow-2xs' : 'btn-light border text-secondary']"
+          :class="[
+            'btn btn-sm rounded-pill px-3 fw-semibold text-nowrap transition-all',
+            selectedRegion === reg.key ? 'btn-danger shadow-2xs' : 'btn-light border text-secondary',
+          ]"
         >
           <i :class="reg.icon" class="me-1"></i>{{ reg.label }}
-          <span class="badge ms-1 rounded-pill" :class="selectedRegion === reg.key ? 'bg-white text-danger' : 'bg-secondary bg-opacity-20 text-dark'">
+          <span
+            class="badge ms-1 rounded-pill"
+            :class="selectedRegion === reg.key ? 'bg-white text-danger' : 'bg-secondary bg-opacity-20 text-dark'"
+          >
             {{ getRegionCount(reg.key) }}
           </span>
         </button>
@@ -64,15 +64,15 @@
 
     <div v-else class="card border-0 rounded-4 shadow-2xs bg-white overflow-hidden p-3 p-md-4">
       <div v-if="paginatedDishList.length > 0" class="table-responsive">
-        <table class="table table-hover align-middle mb-0" style="font-size: 0.82rem;">
+        <table class="table table-hover align-middle mb-0" style="font-size: 0.82rem">
           <thead class="bg-light text-secondary">
             <tr>
-              <th style="width: 75px;">Hình Ảnh</th>
-              <th style="width: 220px;">Món Ăn Đặc Sản</th>
-              <th style="width: 105px;">Vùng Miền</th>
-              <th style="width: 120px;">Giá Bán</th>
-              <th style="width: 120px;" class="text-center">Trạng Thái</th>
-              <th style="width: 130px;" class="text-end">Thao Tác</th>
+              <th style="width: 75px">Hình Ảnh</th>
+              <th style="width: 220px">Món Ăn Đặc Sản</th>
+              <th style="width: 105px">Vùng Miền</th>
+              <th style="width: 120px">Giá Bán</th>
+              <th style="width: 120px" class="text-center">Trạng Thái</th>
+              <th style="width: 130px" class="text-end">Thao Tác</th>
             </tr>
           </thead>
           <tbody>
@@ -83,47 +83,76 @@
                     :src="getImageUrl(dish.image)"
                     :alt="dish.name"
                     class="rounded-3 shadow-2xs border object-fit-cover bg-light"
-                    style="width: 50px; height: 50px;"
-                    onerror="this.src='/placeholders/dish.svg'"
+                    style="width: 50px; height: 50px"
+                    onerror="this.src = '/placeholders/dish.svg'"
                   />
                 </div>
               </td>
               <td>
                 <strong class="d-block text-dark fs-7">{{ dish.name }}</strong>
-                <small class="text-muted fs-9">{{ dish.category?.name || dish.category || 'Món chính' }}</small>
+                <small class="text-muted fs-9">{{ dish.category?.name || dish.category || "Món chính" }}</small>
               </td>
               <td>
                 <span
                   :class="[
                     'badge rounded-pill px-2.5 py-1 fs-9 fw-semibold',
-                    dish.region === 'Bắc' ? 'bg-danger bg-opacity-15 text-danger' : dish.region === 'Trung' ? 'bg-primary bg-opacity-15 text-primary' : 'bg-success bg-opacity-15 text-success'
+                    dish.region === 'Bắc'
+                      ? 'bg-danger bg-opacity-15 text-danger'
+                      : dish.region === 'Trung'
+                        ? 'bg-primary bg-opacity-15 text-primary'
+                        : 'bg-success bg-opacity-15 text-success',
                   ]"
                 >
-                  Miền {{ dish.region || 'Nam' }}
+                  Miền {{ dish.region || "Nam" }}
                 </span>
               </td>
-              <td><strong class="text-dark fs-8">{{ (dish.price || 0).toLocaleString('vi-VN') }}đ</strong></td>
+              <td>
+                <strong class="text-dark fs-8">{{ (dish.price || 0).toLocaleString("vi-VN") }}đ</strong>
+              </td>
               <td class="text-center">
-                <span :class="['badge px-2.5 py-1 rounded-pill fs-9 fw-bold', dish.availability !== false ? 'bg-success bg-opacity-15 text-success' : 'bg-danger text-white']">
-                  {{ dish.availability !== false ? 'CÒN HÀNG' : 'HẾT HÀNG' }}
+                <span
+                  :class="[
+                    'badge px-2.5 py-1 rounded-pill fs-9 fw-bold',
+                    dish.availability !== false ? 'bg-success bg-opacity-15 text-success' : 'bg-danger text-white',
+                  ]"
+                >
+                  {{ dish.availability !== false ? "CÒN HÀNG" : "HẾT HÀNG" }}
                 </span>
               </td>
               <td class="text-end">
                 <div class="d-flex justify-content-end gap-1.5 align-items-center">
-                  <button @click="openUploadModal(dish)" class="btn btn-outline-primary btn-sm rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 28px; height: 28px;" title="Tải ảnh món">
+                  <button
+                    @click="openUploadModal(dish)"
+                    class="btn btn-outline-primary btn-sm rounded-circle d-inline-flex align-items-center justify-content-center"
+                    style="width: 28px; height: 28px"
+                    title="Tải ảnh món"
+                  >
                     <i class="fa-solid fa-cloud-arrow-up fs-9"></i>
                   </button>
-                  <button @click="openEditModal(dish)" class="btn btn-outline-secondary btn-sm rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 28px; height: 28px;" title="Sửa thông tin món">
+                  <button
+                    @click="openEditModal(dish)"
+                    class="btn btn-outline-secondary btn-sm rounded-circle d-inline-flex align-items-center justify-content-center"
+                    style="width: 28px; height: 28px"
+                    title="Sửa thông tin món"
+                  >
                     <i class="fa-solid fa-pen fs-9"></i>
                   </button>
                   <button
                     @click="toggleAvailability(dish)"
-                    :class="['btn btn-sm rounded-pill px-2.5 py-0.5 fw-semibold fs-9', dish.availability !== false ? 'btn-outline-danger' : 'btn-outline-success']"
+                    :class="[
+                      'btn btn-sm rounded-pill px-2.5 py-0.5 fw-semibold fs-9',
+                      dish.availability !== false ? 'btn-outline-danger' : 'btn-outline-success',
+                    ]"
                     :title="dish.availability !== false ? 'Tạm ngưng phục vụ (Hết hàng)' : 'Mở bán lại (Còn hàng)'"
                   >
-                    {{ dish.availability !== false ? 'Tắt' : 'Bật' }}
+                    {{ dish.availability !== false ? "Tắt" : "Bật" }}
                   </button>
-                  <button @click="openDeleteConfirm(dish)" class="btn btn-outline-danger btn-sm rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 28px; height: 28px;" title="Xóa món ăn">
+                  <button
+                    @click="openDeleteConfirm(dish)"
+                    class="btn btn-outline-danger btn-sm rounded-circle d-inline-flex align-items-center justify-content-center"
+                    style="width: 28px; height: 28px"
+                    title="Xóa món ăn"
+                  >
                     <i class="fa-solid fa-trash fs-9"></i>
                   </button>
                 </div>
@@ -135,12 +164,19 @@
         <!-- ═══ PAGINATION CONTROLS ═══ -->
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 pt-3 mt-2 border-top">
           <div class="small text-muted">
-            Hiển thị <strong>{{ (currentPage - 1) * pageSize + 1 }}</strong> - <strong>{{ Math.min(currentPage * pageSize, filteredDishList.length) }}</strong> trên tổng số <strong>{{ filteredDishList.length }}</strong> món ăn
+            Hiển thị <strong>{{ (currentPage - 1) * pageSize + 1 }}</strong> -
+            <strong>{{ Math.min(currentPage * pageSize, filteredDishList.length) }}</strong> trên tổng số
+            <strong>{{ filteredDishList.length }}</strong> món ăn
           </div>
 
           <div class="d-flex align-items-center gap-2">
             <!-- Select items per page -->
-            <select v-model.number="pageSize" @change="currentPage = 1" class="form-select form-select-sm" style="width: 120px; font-size: 0.8rem;">
+            <select
+              v-model.number="pageSize"
+              @change="currentPage = 1"
+              class="form-select form-select-sm"
+              style="width: 120px; font-size: 0.8rem"
+            >
               <option :value="8">8 món / trang</option>
               <option :value="10">10 món / trang</option>
               <option :value="15">15 món / trang</option>
@@ -155,12 +191,7 @@
                 </button>
               </li>
 
-              <li
-                v-for="p in visiblePages"
-                :key="p"
-                class="page-item"
-                :class="{ active: p === currentPage }"
-              >
+              <li v-for="p in visiblePages" :key="p" class="page-item" :class="{ active: p === currentPage }">
                 <button @click="currentPage = p" class="page-link">{{ p }}</button>
               </li>
 
@@ -289,9 +320,8 @@ const filteredDishList = computed(() => {
   // Filter by Search keyword
   if (search.value.trim()) {
     const q = search.value.trim().toLowerCase();
-    list = list.filter((d) =>
-      d.name.toLowerCase().includes(q) ||
-      (d.category?.name || d.category || "").toLowerCase().includes(q)
+    list = list.filter(
+      (d) => d.name.toLowerCase().includes(q) || (d.category?.name || d.category || "").toLowerCase().includes(q),
     );
   }
 

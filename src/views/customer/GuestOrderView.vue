@@ -3,26 +3,27 @@
     <div class="container">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <router-link to="/tra-cuu" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold">
-          <i class="fa-solid fa-arrow-left me-1"></i> {{ langStore.isEnglish ? 'Back to My Bookings' : 'Xem Lịch Sử Đặt Bàn' }}
+          <i class="fa-solid fa-arrow-left me-1"></i> {{ langStore.isEnglish ? "Back to My Bookings" : "Xem Lịch Sử Đặt Bàn" }}
         </router-link>
       </div>
 
       <div class="text-center max-w-2xl mx-auto mb-4">
         <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 rounded-pill fw-bold mb-2 fs-8">
-          <i class="fa-solid fa-utensils me-1"></i> {{ langStore.isEnglish ? 'Dine-in Self Order' : 'Gọi Món Dùng Bữa Tại Bàn' }}
+          <i class="fa-solid fa-utensils me-1"></i> {{ langStore.isEnglish ? "Dine-in Self Order" : "Gọi Món Dùng Bữa Tại Bàn" }}
         </span>
-        <h1 class="display-5 fw-bold brand-font text-dark">{{ langStore.t('guestOrder.title') }}</h1>
+        <h1 class="display-5 fw-bold brand-font text-dark">{{ langStore.t("guestOrder.title") }}</h1>
         <p class="text-muted small">
-          Mã bàn / Phiên ăn: <strong class="text-danger">{{ sessionCode || '—' }}</strong>
+          Mã bàn / Phiên ăn: <strong class="text-danger">{{ sessionCode || "—" }}</strong>
         </p>
       </div>
 
       <div v-if="!sessionCode" class="max-w-xl mx-auto glass-card p-5 rounded-5 text-center shadow-sm bg-white">
         <i class="fa-solid fa-triangle-exclamation display-4 text-warning mb-3 d-block"></i>
-        <h4 class="fw-bold">{{ langStore.t('guestOrder.missingTable') }}</h4>
-        <p class="text-muted small mb-4">{{ langStore.t('guestOrder.missingTableHint') }}</p>
+        <h4 class="fw-bold">{{ langStore.t("guestOrder.missingTable") }}</h4>
+        <p class="text-muted small mb-4">{{ langStore.t("guestOrder.missingTableHint") }}</p>
         <router-link to="/tra-cuu" class="btn btn-primary-crab px-4 py-2 fw-bold">
-          <i class="fa-solid fa-clock-rotate-left me-2"></i> {{ langStore.isEnglish ? 'Go to My Bookings' : 'Đến Trang Tra Cứu Đơn' }}
+          <i class="fa-solid fa-clock-rotate-left me-2"></i>
+          {{ langStore.isEnglish ? "Go to My Bookings" : "Đến Trang Tra Cứu Đơn" }}
         </router-link>
       </div>
 
@@ -62,7 +63,7 @@
         <div class="col-lg-5">
           <div class="glass-card p-4 rounded-5 bg-white h-100 d-flex flex-column">
             <h5 class="fw-bold brand-font text-danger mb-2 d-flex align-items-center gap-2">
-              <i class="fa-solid fa-cart-plus"></i> {{ langStore.t('guestOrder.basket') }}
+              <i class="fa-solid fa-cart-plus"></i> {{ langStore.t("guestOrder.basket") }}
               <span class="badge bg-danger rounded-pill ms-auto">{{ guestBasket.length }}</span>
             </h5>
 
@@ -81,14 +82,24 @@
               >
                 <div class="min-w-0">
                   <strong class="d-block text-dark text-truncate fs-7">{{ item.name }}</strong>
-                  <small class="text-danger fw-bold">{{ (item.price * item.quantity).toLocaleString('vi-VN') }}đ</small>
+                  <small class="text-danger fw-bold">{{ (item.price * item.quantity).toLocaleString("vi-VN") }}đ</small>
                 </div>
                 <div class="no-drag d-flex align-items-center gap-2 flex-shrink-0">
-                  <button type="button" @click="removeDish(item.dishId)" class="btn btn-outline-secondary btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center" style="width: 26px; height: 26px;">
+                  <button
+                    type="button"
+                    @click="removeDish(item.dishId)"
+                    class="btn btn-outline-secondary btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center"
+                    style="width: 26px; height: 26px"
+                  >
                     <i class="fa-solid fa-minus fs-8"></i>
                   </button>
                   <span class="fw-bold fs-7">x{{ item.quantity }}</span>
-                  <button type="button" @click="addDish({ id: item.dishId, name: item.name, price: item.price })" class="btn btn-outline-danger btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center" style="width: 26px; height: 26px;">
+                  <button
+                    type="button"
+                    @click="addDish({ id: item.dishId, name: item.name, price: item.price })"
+                    class="btn btn-outline-danger btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center"
+                    style="width: 26px; height: 26px"
+                  >
                     <i class="fa-solid fa-plus fs-8"></i>
                   </button>
                 </div>
@@ -103,11 +114,15 @@
             <div class="pt-3 border-top mt-3">
               <div class="d-flex justify-content-between mb-2 small">
                 <span class="text-muted">Tổng tiền:</span>
-                <strong class="text-danger">{{ totalAmount.toLocaleString('vi-VN') }}đ</strong>
+                <strong class="text-danger">{{ totalAmount.toLocaleString("vi-VN") }}đ</strong>
               </div>
-              <button @click="submitOrder" :disabled="guestBasket.length === 0 || submitting" class="btn btn-primary-crab w-100 py-3 fw-bold">
+              <button
+                @click="submitOrder"
+                :disabled="guestBasket.length === 0 || submitting"
+                class="btn btn-primary-crab w-100 py-3 fw-bold"
+              >
                 <span v-if="submitting" class="spinner-border spinner-border-sm me-2"></span>
-                <i v-else class="fa-solid fa-paper-plane me-2"></i> {{ langStore.t('guestOrder.submit') }}
+                <i v-else class="fa-solid fa-paper-plane me-2"></i> {{ langStore.t("guestOrder.submit") }}
               </button>
             </div>
           </div>
@@ -161,7 +176,15 @@ const getQty = (dishId) => {
 const addDish = (dish) => {
   const existing = guestBasket.value.find((i) => i.dishId === dish.id);
   if (existing) existing.quantity += 1;
-  else guestBasket.value.push({ dishId: dish.id, name: dish.name, price: dish.price, image: dish.image, region: dish.region, quantity: 1 });
+  else
+    guestBasket.value.push({
+      dishId: dish.id,
+      name: dish.name,
+      price: dish.price,
+      image: dish.image,
+      region: dish.region,
+      quantity: 1,
+    });
 };
 
 const removeDish = (dishId) => {
@@ -182,9 +205,7 @@ const onBasketAdd = (evt) => {
   }
 };
 
-const totalAmount = computed(() =>
-  guestBasket.value.reduce((sum, it) => sum + it.price * it.quantity, 0),
-);
+const totalAmount = computed(() => guestBasket.value.reduce((sum, it) => sum + it.price * it.quantity, 0));
 
 const submitOrder = async () => {
   submitting.value = true;

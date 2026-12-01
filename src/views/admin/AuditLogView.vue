@@ -29,12 +29,26 @@
           </thead>
           <tbody>
             <tr v-for="log in logs" :key="log.id">
-              <td><small>{{ new Date(log.createdAt).toLocaleString('vi-VN') }}</small></td>
-              <td><strong class="text-dark">{{ log.userName || 'Hệ thống' }}</strong></td>
-              <td><span class="badge bg-secondary rounded-pill">{{ log.userRole || '—' }}</span></td>
-              <td><span class="badge bg-danger rounded-pill">{{ log.action }}</span></td>
-              <td><small>{{ log.entity }} <span class="text-muted">{{ log.entityId }}</span></small></td>
-              <td><small class="text-muted">{{ formatDetails(log.details) }}</small></td>
+              <td>
+                <small>{{ new Date(log.createdAt).toLocaleString("vi-VN") }}</small>
+              </td>
+              <td>
+                <strong class="text-dark">{{ log.userName || "Hệ thống" }}</strong>
+              </td>
+              <td>
+                <span class="badge bg-secondary rounded-pill">{{ log.userRole || "—" }}</span>
+              </td>
+              <td>
+                <span class="badge bg-danger rounded-pill">{{ log.action }}</span>
+              </td>
+              <td>
+                <small
+                  >{{ log.entity }} <span class="text-muted">{{ log.entityId }}</span></small
+                >
+              </td>
+              <td>
+                <small class="text-muted">{{ formatDetails(log.details) }}</small>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -54,7 +68,7 @@ const formatDetails = (details) => {
   if (!details) return "";
   return Object.entries(details)
     .map(([k, v]) => `${k}: ${v}`)
-    .join(' · ');
+    .join(" · ");
 };
 
 const fetchLogs = async () => {

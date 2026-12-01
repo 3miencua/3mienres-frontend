@@ -38,9 +38,25 @@ defineProps({
   overflow: hidden;
   user-select: none;
 }
-.sk-pic { aspect-ratio: 1 / 0.86; background: var(--do); display: grid; place-items: center; overflow: hidden; }
-.sk-pic img { width: 100%; height: 100%; object-fit: cover; opacity: 0.9; }
-.sk-bd { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+.sk-pic {
+  aspect-ratio: 1 / 0.86;
+  background: var(--do);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.sk-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.9;
+}
+.sk-bd {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 .sk-line,
 .sk-btn {
   display: block;
@@ -50,14 +66,35 @@ defineProps({
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite ease-in-out;
 }
-.sk-ft { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
-.sk-price { width: 72px; height: 20px; background: linear-gradient(90deg, var(--son-l) 0%, #F6D3CB 50%, var(--son-l) 100%); background-size: 200% 100%; }
-.sk-btn { width: 40px; height: 40px; border-radius: 50%; }
+.sk-ft {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+.sk-price {
+  width: 72px;
+  height: 20px;
+  background: linear-gradient(90deg, var(--son-l) 0%, #f6d3cb 50%, var(--son-l) 100%);
+  background-size: 200% 100%;
+}
+.sk-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
 @keyframes shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sk-line, .sk-btn { animation: none; }
+  .sk-line,
+  .sk-btn {
+    animation: none;
+  }
 }
 </style>

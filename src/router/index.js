@@ -68,10 +68,26 @@ const routes = [
     component: AdminLayout,
     meta: { requiresAuth: true, roles: ["staff", "manager", "admin"] },
     children: [
-      { path: "", name: "admin-dashboard", component: DashboardView, alias: ["dashboard"], meta: { roles: ["admin", "manager"] } },
+      {
+        path: "",
+        name: "admin-dashboard",
+        component: DashboardView,
+        alias: ["dashboard"],
+        meta: { roles: ["admin", "manager"] },
+      },
       { path: "tables", name: "admin-tables", component: TableGridManagerView, meta: { roles: ["admin", "manager"] } },
-      { path: "reservations", name: "admin-reservations", component: ReservationManagerView, meta: { roles: ["staff", "manager", "admin"] } },
-      { path: "calendar", name: "admin-calendar", component: ReservationCalendarView, meta: { roles: ["staff", "manager", "admin"] } },
+      {
+        path: "reservations",
+        name: "admin-reservations",
+        component: ReservationManagerView,
+        meta: { roles: ["staff", "manager", "admin"] },
+      },
+      {
+        path: "calendar",
+        name: "admin-calendar",
+        component: ReservationCalendarView,
+        meta: { roles: ["staff", "manager", "admin"] },
+      },
       { path: "pos", name: "admin-pos", component: POSDiningSessionView, meta: { roles: ["staff", "manager", "admin"] } },
       { path: "kitchen", name: "admin-kitchen", component: KitchenView, meta: { roles: ["staff", "manager", "admin"] } },
       { path: "menu", name: "admin-menu", component: MenuManagerView, meta: { roles: ["admin", "manager"] } },
@@ -81,7 +97,12 @@ const routes = [
       { path: "staff", name: "admin-staff", component: StaffManagerView, meta: { roles: ["admin"] } },
       { path: "audit-logs", name: "admin-audit", component: AuditLogView, meta: { roles: ["admin"] } },
       { path: "settings", name: "admin-settings", component: SettingsView, meta: { roles: ["admin"] } },
-      { path: "invoice/:sessionId", name: "admin-invoice-print", component: PrintInvoiceView, meta: { roles: ["staff", "manager", "admin"] } },
+      {
+        path: "invoice/:sessionId",
+        name: "admin-invoice-print",
+        component: PrintInvoiceView,
+        meta: { roles: ["staff", "manager", "admin"] },
+      },
     ],
   },
   {
@@ -124,9 +145,7 @@ router.beforeEach((to) => {
     }
 
     // Kiểm tra quyền truy cập của các vai trò khác
-    const isForbidden = to.matched.some(
-      (record) => record.meta.roles && !record.meta.roles.includes(user.role)
-    );
+    const isForbidden = to.matched.some((record) => record.meta.roles && !record.meta.roles.includes(user.role));
 
     if (isForbidden) {
       toast.error("Bạn không có quyền truy cập vào chức năng này!");

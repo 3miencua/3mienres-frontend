@@ -4,10 +4,16 @@
       <div class="glass-card max-w-4xl mx-auto overflow-hidden rounded-5 shadow-lg border-0 bg-white">
         <div class="row g-0">
           <!-- Left Column: Branding Visual -->
-          <div class="col-lg-5 text-white p-5 d-flex flex-column justify-content-between position-relative" style="background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 50%, #450a0a 100%);">
+          <div
+            class="col-lg-5 text-white p-5 d-flex flex-column justify-content-between position-relative"
+            style="background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 50%, #450a0a 100%)"
+          >
             <div class="position-relative">
               <div class="d-flex align-items-center gap-2 mb-4">
-                <div class="p-2 bg-white bg-opacity-15 rounded-3 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
+                <div
+                  class="p-2 bg-white bg-opacity-15 rounded-3 d-flex align-items-center justify-content-center"
+                  style="width: 42px; height: 42px"
+                >
                   <i class="fa-solid fa-utensils fs-4 text-warning"></i>
                 </div>
                 <span class="fw-bold fs-4 text-white">3 MIỀN CUA</span>
@@ -20,14 +26,18 @@
 
             <!-- Perks Highlights list -->
             <div class="position-relative space-y-3 my-3">
-              <div class="d-flex align-items-center gap-3 p-3 bg-black bg-opacity-20 rounded-4 border border-white border-opacity-10 mb-2">
+              <div
+                class="d-flex align-items-center gap-3 p-3 bg-black bg-opacity-20 rounded-4 border border-white border-opacity-10 mb-2"
+              >
                 <i class="fa-solid fa-gem fs-4 text-warning"></i>
                 <div>
                   <strong class="d-block text-white small">Thẻ Thành Viên Tích Điểm</strong>
                   <small class="text-white opacity-75 fs-8">Thăng hạng Bạc, Vàng, Kim Cương</small>
                 </div>
               </div>
-              <div class="d-flex align-items-center gap-3 p-3 bg-black bg-opacity-20 rounded-4 border border-white border-opacity-10">
+              <div
+                class="d-flex align-items-center gap-3 p-3 bg-black bg-opacity-20 rounded-4 border border-white border-opacity-10"
+              >
                 <i class="fa-solid fa-calendar-check fs-4 text-warning"></i>
                 <div>
                   <strong class="d-block text-white small">Đặt Bàn Giữ Chỗ Nhanh</strong>
@@ -47,14 +57,14 @@
               <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 rounded-pill fw-bold mb-2 fs-8">
                 <i class="fa-solid fa-user-shield me-1"></i> TÀI KHOẢN THÀNH VIÊN
               </span>
-              <h2 class="fw-bold text-dark mb-1">{{ langStore.t('auth.loginTitle') }}</h2>
-              <p class="text-muted small">{{ langStore.t('auth.loginDesc') }}</p>
+              <h2 class="fw-bold text-dark mb-1">{{ langStore.t("auth.loginTitle") }}</h2>
+              <p class="text-muted small">{{ langStore.t("auth.loginDesc") }}</p>
             </div>
 
             <form @submit.prevent="handleLogin">
               <!-- Email Input with Icon -->
               <div class="mb-3">
-                <label class="form-label fw-semibold text-dark fs-7 mb-1">{{ langStore.t('auth.email') }}</label>
+                <label class="form-label fw-semibold text-dark fs-7 mb-1">{{ langStore.t("auth.email") }}</label>
                 <div class="form-control-icon">
                   <input
                     v-model="email"
@@ -69,16 +79,26 @@
 
               <!-- Password Input with Icon & Toggle -->
               <div class="mb-3">
-                <label class="form-label fw-semibold text-dark fs-7 mb-1">{{ langStore.t('auth.password') }}</label>
+                <label class="form-label fw-semibold text-dark fs-7 mb-1">{{ langStore.t("auth.password") }}</label>
                 <div class="position-relative">
-                  <span class="position-absolute d-flex align-items-center" style="left: 14px; top: 50%; transform: translateY(-50%); color: #94a3b8; z-index: 5;">
+                  <span
+                    class="position-absolute d-flex align-items-center"
+                    style="left: 14px; top: 50%; transform: translateY(-50%); color: #94a3b8; z-index: 5"
+                  >
                     <i class="fa-solid fa-lock"></i>
                   </span>
                   <input
                     v-model="password"
                     :type="showPassword ? 'text' : 'password'"
                     class="form-control"
-                    style="padding-left: 42px; padding-right: 44px; padding-top: 0.625rem; padding-bottom: 0.625rem; border-radius: 12px; border: 1px solid #cbd5e1;"
+                    style="
+                      padding-left: 42px;
+                      padding-right: 44px;
+                      padding-top: 0.625rem;
+                      padding-bottom: 0.625rem;
+                      border-radius: 12px;
+                      border: 1px solid #cbd5e1;
+                    "
                     placeholder="Nhập mật khẩu từ 6 ký tự"
                     required
                   />
@@ -86,7 +106,7 @@
                     type="button"
                     @click="showPassword = !showPassword"
                     class="btn btn-link text-muted position-absolute d-flex align-items-center justify-content-center text-decoration-none p-0"
-                    style="right: 12px; top: 50%; transform: translateY(-50%); z-index: 5; width: 28px; height: 28px;"
+                    style="right: 12px; top: 50%; transform: translateY(-50%); z-index: 5; width: 28px; height: 28px"
                   >
                     <i :class="['fa-solid', showPassword ? 'fa-eye-slash' : 'fa-eye']"></i>
                   </button>
@@ -97,7 +117,7 @@
               <div class="d-flex justify-content-between align-items-center mb-4 fs-7">
                 <div class="form-check">
                   <input class="form-check-input" type="checkbox" id="rememberMe" checked />
-                  <label class="form-check-label text-muted" for="rememberMe">{{ langStore.t('auth.rememberMe') }}</label>
+                  <label class="form-check-label text-muted" for="rememberMe">{{ langStore.t("auth.rememberMe") }}</label>
                 </div>
               </div>
 
@@ -114,11 +134,11 @@
                 class="btn btn-primary-crab w-100 py-3 rounded-3 shadow-sm mb-4 fw-bold fs-6"
               >
                 <span v-if="authStore.loading" class="spinner-border spinner-border-sm me-2"></span>
-                <span v-else><i class="fa-solid fa-right-to-bracket me-2"></i> {{ langStore.t('auth.loginSubmit') }}</span>
+                <span v-else><i class="fa-solid fa-right-to-bracket me-2"></i> {{ langStore.t("auth.loginSubmit") }}</span>
               </button>
 
               <div class="text-center text-muted fs-7">
-                {{ langStore.t('auth.noAccount') }}
+                {{ langStore.t("auth.noAccount") }}
                 <router-link to="/register" class="text-danger fw-bold text-decoration-none ms-1">
                   Đăng ký ngay <i class="fa-solid fa-arrow-right fs-8"></i>
                 </router-link>

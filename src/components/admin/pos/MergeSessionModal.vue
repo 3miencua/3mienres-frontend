@@ -1,5 +1,12 @@
 <template>
-  <div class="modal d-block pos-backdrop" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="mg-title" @click.self="!loading && $emit('close')">
+  <div
+    class="modal d-block pos-backdrop"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="mg-title"
+    @click.self="!loading && $emit('close')"
+  >
     <div class="modal-dialog modal-dialog-centered modal-lg">
       <form class="modal-content pos-modal" @submit.prevent="submitMerge">
         <header class="pos-modal-head">
@@ -14,16 +21,14 @@
           <fieldset class="mb-4">
             <legend class="field-label">Bàn nào gộp sang?</legend>
 
-            <div v-if="otherSessions.length === 0" class="pos-empty">
-              Không còn bàn nào khác đang ăn để gộp.
-            </div>
+            <div v-if="otherSessions.length === 0" class="pos-empty">Không còn bàn nào khác đang ăn để gộp.</div>
 
             <div v-else class="sources">
               <label v-for="s in otherSessions" :key="s.id" class="source" :class="{ on: selectedSourceId === s.id }">
                 <input v-model="selectedSourceId" type="radio" name="merge-source" :value="s.id" class="visually-hidden" />
                 <span class="source-num sign">{{ tableNumbers(s) }}</span>
                 <span class="source-info">
-                  <strong>{{ s.customerName || 'Khách tại quán' }}</strong>
+                  <strong>{{ s.customerName || "Khách tại quán" }}</strong>
                   <span>{{ s.actualGuestsCount || 1 }} người, ngồi {{ s.elapsedMinutes || 0 }} phút</span>
                 </span>
                 <i v-if="selectedSourceId === s.id" class="fa-solid fa-check source-check" aria-hidden="true"></i>
@@ -37,7 +42,9 @@
               <label class="option" :class="{ on: keepSourceTable === true }">
                 <input v-model="keepSourceTable" type="radio" name="merge-keep" :value="true" class="visually-hidden" />
                 <strong>Kê hai bàn lại với nhau</strong>
-                <span>Giữ cả bàn {{ tableNumbers(selectedSource) }} và bàn {{ tableNumbers(targetSession) }} cho nhóm khách.</span>
+                <span
+                  >Giữ cả bàn {{ tableNumbers(selectedSource) }} và bàn {{ tableNumbers(targetSession) }} cho nhóm khách.</span
+                >
               </label>
               <label class="option" :class="{ on: keepSourceTable === false }">
                 <input v-model="keepSourceTable" type="radio" name="merge-keep" :value="false" class="visually-hidden" />
@@ -48,7 +55,8 @@
           </fieldset>
 
           <div v-if="selectedSource" class="after" aria-live="polite">
-            Sau khi gộp, bàn {{ tableNumbers(targetSession) }} có {{ totalGuests }} khách. Mọi món đã gọi ở bàn {{ tableNumbers(selectedSource) }} chuyển sang, và quầy chỉ in một hóa đơn.
+            Sau khi gộp, bàn {{ tableNumbers(targetSession) }} có {{ totalGuests }} khách. Mọi món đã gọi ở bàn
+            {{ tableNumbers(selectedSource) }} chuyển sang, và quầy chỉ in một hóa đơn.
           </div>
 
           <div v-if="error" class="alert alert-danger py-2 px-3 small mt-3 mb-0" role="alert">{{ error }}</div>
@@ -58,7 +66,9 @@
           <button type="button" class="btn btn-outline-dark" :disabled="loading" @click="$emit('close')">Đóng</button>
           <button type="submit" class="btn btn-dark btn-lg" :disabled="!selectedSourceId || loading">
             <span v-if="loading" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-            {{ selectedSource ? `Gộp bàn ${tableNumbers(selectedSource)} vào ${tableNumbers(targetSession)}` : 'Chọn bàn để gộp' }}
+            {{
+              selectedSource ? `Gộp bàn ${tableNumbers(selectedSource)} vào ${tableNumbers(targetSession)}` : "Chọn bàn để gộp"
+            }}
           </button>
         </footer>
       </form>
@@ -101,9 +111,7 @@ const selectedSource = computed(() => {
   return otherSessions.value.find((s) => s.id === selectedSourceId.value);
 });
 
-const totalGuests = computed(
-  () => (props.targetSession.actualGuestsCount || 1) + (selectedSource.value?.actualGuestsCount || 1),
-);
+const totalGuests = computed(() => (props.targetSession.actualGuestsCount || 1) + (selectedSource.value?.actualGuestsCount || 1));
 
 const tableNumbers = (session) => {
   const tables = session.tables || [];
@@ -121,8 +129,13 @@ const submitMerge = () => {
 </script>
 
 <style scoped>
-fieldset { border: 0; padding: 0; }
-legend { float: none; }
+fieldset {
+  border: 0;
+  padding: 0;
+}
+legend {
+  float: none;
+}
 
 .sources {
   display: grid;
@@ -140,8 +153,13 @@ legend { float: none; }
   background: #fff;
   cursor: pointer;
 }
-.source:hover { border-color: var(--cham); }
-.source:focus-within { outline: 3px solid var(--cua); outline-offset: 2px; }
+.source:hover {
+  border-color: var(--cham);
+}
+.source:focus-within {
+  outline: 3px solid var(--cua);
+  outline-offset: 2px;
+}
 .source-num {
   flex-shrink: 0;
   min-width: 3rem;
@@ -149,13 +167,37 @@ legend { float: none; }
   line-height: 1;
   color: var(--cham);
 }
-.source-info { display: flex; flex-direction: column; min-width: 0; font-size: 0.875rem; color: var(--muted); }
-.source-info strong { color: var(--cham); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.source.on { background: var(--cham); border-color: var(--cham); }
+.source-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.source-info strong {
+  color: var(--cham);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.source.on {
+  background: var(--cham);
+  border-color: var(--cham);
+}
 .source.on .source-num,
-.source.on .source-info strong { color: #fff; }
-.source.on .source-info { color: rgba(255, 255, 255, 0.75); }
-.source-check { position: absolute; top: 0.5rem; right: 0.6rem; color: #fff; font-size: 0.8rem; }
+.source.on .source-info strong {
+  color: #fff;
+}
+.source.on .source-info {
+  color: rgba(255, 255, 255, 0.75);
+}
+.source-check {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.6rem;
+  color: #fff;
+  font-size: 0.8rem;
+}
 
 .options {
   display: grid;
@@ -174,10 +216,21 @@ legend { float: none; }
   font-size: 0.875rem;
   color: var(--muted);
 }
-.option strong { color: var(--cham); font-size: 0.9375rem; }
-.option:hover { border-color: var(--cham); }
-.option:focus-within { outline: 3px solid var(--cua); outline-offset: 2px; }
-.option.on { border-color: var(--cua); background: var(--cua-soft); }
+.option strong {
+  color: var(--cham);
+  font-size: 0.9375rem;
+}
+.option:hover {
+  border-color: var(--cham);
+}
+.option:focus-within {
+  outline: 3px solid var(--cua);
+  outline-offset: 2px;
+}
+.option.on {
+  border-color: var(--cua);
+  background: var(--cua-soft);
+}
 
 .after {
   padding: 0.75rem 1rem;
@@ -189,6 +242,8 @@ legend { float: none; }
 }
 
 @media (max-width: 575.98px) {
-  .options { grid-template-columns: 1fr; }
+  .options {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

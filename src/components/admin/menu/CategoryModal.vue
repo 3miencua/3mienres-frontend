@@ -20,9 +20,7 @@
               />
             </div>
             <div class="col-4">
-              <button @click="handleAdd" class="btn btn-warning rounded-pill w-100 fw-bold">
-                Thêm Mới
-              </button>
+              <button @click="handleAdd" class="btn btn-warning rounded-pill w-100 fw-bold">Thêm Mới</button>
             </div>
           </div>
           <div v-if="categories.length > 0" class="category-list">
@@ -32,7 +30,11 @@
               class="d-flex justify-content-between align-items-center p-2 rounded-3 bg-light mb-1"
             >
               <strong class="text-dark fs-7">{{ cat.name }}</strong>
-              <button @click="$emit('delete', cat)" class="btn btn-outline-danger btn-sm rounded-pill px-2 py-0" title="Xóa danh mục">
+              <button
+                @click="$emit('delete', cat)"
+                class="btn btn-outline-danger btn-sm rounded-pill px-2 py-0"
+                title="Xóa danh mục"
+              >
                 <i class="fa-solid fa-trash-can fs-8"></i>
               </button>
             </div>

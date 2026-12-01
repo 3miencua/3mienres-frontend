@@ -1,5 +1,5 @@
 <template>
-  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 9999;">
+  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 9999">
     <TransitionGroup name="toast">
       <div
         v-for="t in toastState.list"
@@ -22,12 +22,13 @@
 <script setup>
 import { toastState, remove } from "../../composables/useToast";
 
-const iconClass = (type) => ({
-  success: "fa-solid fa-circle-check",
-  error: "fa-solid fa-circle-exclamation",
-  info: "fa-solid fa-circle-info",
-  warning: "fa-solid fa-triangle-exclamation",
-})[type] || "fa-solid fa-circle-info";
+const iconClass = (type) =>
+  ({
+    success: "fa-solid fa-circle-check",
+    error: "fa-solid fa-circle-exclamation",
+    info: "fa-solid fa-circle-info",
+    warning: "fa-solid fa-triangle-exclamation",
+  })[type] || "fa-solid fa-circle-info";
 </script>
 
 <style scoped>

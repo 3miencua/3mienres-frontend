@@ -8,14 +8,20 @@
           </h5>
           <button @click="$emit('close')" type="button" class="btn-close" :disabled="submitting"></button>
         </div>
-        
+
         <div class="modal-body">
           <div class="row g-3">
             <!-- Cột trái: Thông tin món -->
             <div class="col-md-7">
               <div class="mb-3">
                 <label class="form-label fw-semibold fs-7 text-dark">Tên món ăn <span class="text-danger">*</span></label>
-                <input v-model="form.name" type="text" class="form-control py-2 fs-7" placeholder="Ví dụ: Lẩu cá đuối lá giang" required />
+                <input
+                  v-model="form.name"
+                  type="text"
+                  class="form-control py-2 fs-7"
+                  placeholder="Ví dụ: Lẩu cá đuối lá giang"
+                  required
+                />
               </div>
 
               <div class="row g-2 mb-3">
@@ -68,16 +74,16 @@
               <label class="form-label fw-semibold fs-7 text-dark">
                 <i class="fa-solid fa-image text-danger me-1"></i>Hình ảnh món ăn
               </label>
-              
+
               <!-- Khung Upload & Preview ảnh -->
               <div class="upload-box p-3 rounded-4 border border-2 border-dashed bg-light text-center position-relative">
                 <div v-if="previewUrl" class="position-relative">
-                  <img :src="previewUrl" class="img-fluid rounded-3 shadow-sm object-fit-cover w-100" style="max-height: 160px;" />
+                  <img :src="previewUrl" class="img-fluid rounded-3 shadow-sm object-fit-cover w-100" style="max-height: 160px" />
                   <button
                     @click="removeSelectedImage"
                     type="button"
                     class="btn btn-danger btn-sm rounded-circle position-absolute top-0 end-0 m-1 shadow-sm"
-                    style="width: 26px; height: 26px; padding: 0;"
+                    style="width: 26px; height: 26px; padding: 0"
                     title="Xóa ảnh chọn"
                   >
                     <i class="fa-solid fa-xmark fs-9"></i>
@@ -116,7 +122,7 @@
           <button @click="submitForm" class="btn btn-danger rounded-pill px-4 fw-bold fs-7 shadow-sm" :disabled="submitting">
             <span v-if="submitting" class="spinner-border spinner-border-sm me-2"></span>
             <i v-else class="fa-solid fa-plus me-1"></i>
-            {{ submitting ? 'Đang tạo...' : 'Tạo Món Ăn Mới' }}
+            {{ submitting ? "Đang tạo..." : "Tạo Món Ăn Mới" }}
           </button>
         </div>
       </div>
@@ -157,9 +163,12 @@ const submitting = ref(false);
 
 const displayError = ref("");
 
-watch(() => props.error, (err) => {
-  displayError.value = err;
-});
+watch(
+  () => props.error,
+  (err) => {
+    displayError.value = err;
+  },
+);
 
 watch(
   () => props.categories,
@@ -168,7 +177,7 @@ watch(
       form.category = newCats[0].id;
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 const handleFileSelected = (e) => {

@@ -100,7 +100,11 @@ api.interceptors.response.use(
     const isAuthEndpoint = AUTH_ENDPOINTS.some((p) => originalRequest?.url?.includes(p));
 
     const canRefresh =
-      error.response?.status === 401 && originalRequest && !originalRequest._retry && !isAuthEndpoint && localStorage.getItem("token");
+      error.response?.status === 401 &&
+      originalRequest &&
+      !originalRequest._retry &&
+      !isAuthEndpoint &&
+      localStorage.getItem("token");
 
     if (!canRefresh) throw await toApiError(error);
 

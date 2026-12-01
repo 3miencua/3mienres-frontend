@@ -1,5 +1,12 @@
 <template>
-  <div class="modal d-block pos-backdrop" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="ct-title" @click.self="$emit('close')">
+  <div
+    class="modal d-block pos-backdrop"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="ct-title"
+    @click.self="$emit('close')"
+  >
     <div class="modal-dialog modal-dialog-centered modal-lg">
       <form class="modal-content pos-modal" @submit.prevent="submit">
         <header class="pos-modal-head">
@@ -19,7 +26,7 @@
                 <i v-if="isPicked(t.id)" class="fa-solid fa-check pos-pick-check" aria-hidden="true"></i>
                 <span class="pos-pick-num">{{ t.tableNumber }}</span>
                 <span class="pos-pick-cap">{{ t.capacity }} chỗ</span>
-                <span class="pos-pick-note">{{ isPicked(t.id) ? 'Giữ lại' : 'Sẽ trả bàn' }}</span>
+                <span class="pos-pick-note">{{ isPicked(t.id) ? "Giữ lại" : "Sẽ trả bàn" }}</span>
               </label>
             </div>
           </fieldset>
@@ -38,7 +45,9 @@
                 <i v-if="isPicked(t.id)" class="fa-solid fa-check pos-pick-check" aria-hidden="true"></i>
                 <span class="pos-pick-num">{{ t.tableNumber }}</span>
                 <span class="pos-pick-cap">{{ t.capacity }} chỗ</span>
-                <span v-if="t.upcomingReservation" class="pos-pick-note">Có khách đặt {{ timeOf(t.upcomingReservation.startAt) }}</span>
+                <span v-if="t.upcomingReservation" class="pos-pick-note"
+                  >Có khách đặt {{ timeOf(t.upcomingReservation.startAt) }}</span
+                >
               </label>
             </div>
           </fieldset>
@@ -48,7 +57,9 @@
 
         <div class="result" :class="{ short: selectedTableIds.length && totalCapacity < guests }" aria-live="polite">
           <template v-if="selectedTableIds.length">
-            Sau khi đổi: bàn <strong>{{ pickedNumbers }}</strong>, {{ totalCapacity }} chỗ cho {{ guests }} khách{{ totalCapacity < guests ? ', chưa đủ chỗ' : '' }}
+            Sau khi đổi: bàn <strong>{{ pickedNumbers }}</strong>, {{ totalCapacity }} chỗ cho {{ guests }} khách{{
+              totalCapacity < guests ? ", chưa đủ chỗ" : ""
+            }}
           </template>
           <template v-else>Chọn ít nhất một bàn cho khách.</template>
         </div>
@@ -56,7 +67,7 @@
         <footer class="pos-modal-foot">
           <button type="button" class="btn btn-outline-dark" @click="$emit('close')">Đóng</button>
           <button type="submit" class="btn btn-dark btn-lg" :disabled="!selectedTableIds.length || !changed">
-            Chuyển sang bàn {{ pickedNumbers || '...' }}
+            Chuyển sang bàn {{ pickedNumbers || "..." }}
           </button>
         </footer>
       </form>
@@ -118,8 +129,14 @@ const submit = () => {
 </script>
 
 <style scoped>
-fieldset { border: 0; padding: 0; margin: 0; }
-legend { float: none; }
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+legend {
+  float: none;
+}
 .result {
   padding: 0.75rem 1.5rem;
   border-top: 1px solid var(--line);
@@ -127,8 +144,14 @@ legend { float: none; }
   color: var(--cham);
   font-size: 0.9375rem;
 }
-.result.short { color: var(--cua-dark); background: var(--cua-soft); }
+.result.short {
+  color: var(--cua-dark);
+  background: var(--cua-soft);
+}
 @media (max-width: 575.98px) {
-  .result { padding-left: 1rem; padding-right: 1rem; }
+  .result {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
 }
 </style>

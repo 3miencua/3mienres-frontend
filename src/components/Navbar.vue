@@ -1,7 +1,11 @@
 <template>
   <div class="promo" role="note">
-    {{ langStore.isEnglish ? 'Book a table and pre-order: your dishes are served the moment you sit down.' : 'Đặt bàn kèm món trước: vừa ngồi xuống là món lên bàn.' }}
-    <router-link to="/dat-ban" class="promo-link">{{ langStore.isEnglish ? 'Book now' : 'Đặt bàn ngay' }}</router-link>
+    {{
+      langStore.isEnglish
+        ? "Book a table and pre-order: your dishes are served the moment you sit down."
+        : "Đặt bàn kèm món trước: vừa ngồi xuống là món lên bàn."
+    }}
+    <router-link to="/dat-ban" class="promo-link">{{ langStore.isEnglish ? "Book now" : "Đặt bàn ngay" }}</router-link>
   </div>
   <header class="site-header sticky-top">
     <nav class="navbar navbar-expand-xl site-nav">
@@ -10,7 +14,7 @@
           <img src="/logo-3mien-cua.svg" alt="" width="44" height="44" class="flex-shrink-0" />
           <span class="brand-text">
             <span class="brand-name">3 Miền Cua</span>
-            <span class="brand-sub">{{ langStore.isEnglish ? 'North, Central, South' : 'Bắc, Trung, Nam' }}</span>
+            <span class="brand-sub">{{ langStore.isEnglish ? "North, Central, South" : "Bắc, Trung, Nam" }}</span>
           </span>
         </router-link>
 
@@ -30,7 +34,7 @@
             class="lang-btn"
             :aria-label="langStore.isEnglish ? 'Switch to Vietnamese' : 'Chuyển sang tiếng Anh'"
           >
-            {{ langStore.isEnglish ? 'VI' : 'EN' }}
+            {{ langStore.isEnglish ? "VI" : "EN" }}
           </button>
         </div>
 
@@ -49,32 +53,32 @@
           <ul class="navbar-nav me-auto mb-2 mb-xl-0 gap-xl-1">
             <li class="nav-item">
               <router-link to="/" class="nav-link" exact-active-class="active">
-                {{ langStore.isEnglish ? 'Home' : 'Trang chủ' }}
+                {{ langStore.isEnglish ? "Home" : "Trang chủ" }}
               </router-link>
             </li>
             <li class="nav-item">
               <router-link to="/thuc-don" class="nav-link" active-class="active">
-                {{ langStore.isEnglish ? 'Menu' : 'Thực đơn' }}
+                {{ langStore.isEnglish ? "Menu" : "Thực đơn" }}
               </router-link>
             </li>
             <li class="nav-item">
               <router-link to="/dat-ban" class="nav-link" active-class="active">
-                {{ langStore.isEnglish ? 'Reservations' : 'Đặt bàn' }}
+                {{ langStore.isEnglish ? "Reservations" : "Đặt bàn" }}
               </router-link>
             </li>
             <li class="nav-item">
               <router-link to="/tra-cuu" class="nav-link" active-class="active">
-                {{ langStore.isEnglish ? 'Find my booking' : 'Tra cứu đơn' }}
+                {{ langStore.isEnglish ? "Find my booking" : "Tra cứu đơn" }}
               </router-link>
             </li>
             <li class="nav-item">
               <router-link to="/hang-thanh-vien" class="nav-link" active-class="active">
-                {{ langStore.isEnglish ? 'Membership' : 'Hội viên' }}
+                {{ langStore.isEnglish ? "Membership" : "Hội viên" }}
               </router-link>
             </li>
             <li v-if="authStore.isAuthenticated" class="nav-item d-xl-none">
               <router-link to="/ho-so" class="nav-link" active-class="active">
-                {{ langStore.isEnglish ? 'My profile' : 'Hồ sơ của tôi' }}
+                {{ langStore.isEnglish ? "My profile" : "Hồ sơ của tôi" }}
               </router-link>
             </li>
           </ul>
@@ -87,7 +91,7 @@
               :aria-label="langStore.isEnglish ? 'Search dishes (Ctrl+K)' : 'Tìm món (Ctrl+K)'"
             >
               <i class="fa-solid fa-magnifying-glass"></i>
-              <span>{{ langStore.isEnglish ? 'Search dishes' : 'Tìm món' }}</span>
+              <span>{{ langStore.isEnglish ? "Search dishes" : "Tìm món" }}</span>
               <kbd>Ctrl K</kbd>
             </button>
 
@@ -97,7 +101,7 @@
               class="lang-btn d-none d-xl-inline-flex"
               :aria-label="langStore.isEnglish ? 'Switch to Vietnamese' : 'Chuyển sang tiếng Anh'"
             >
-              {{ langStore.isEnglish ? 'VI' : 'EN' }}
+              {{ langStore.isEnglish ? "VI" : "EN" }}
             </button>
 
             <div v-if="authStore.isAuthenticated" ref="accountRef" class="dropdown">
@@ -107,54 +111,71 @@
                 :aria-expanded="accountOpen"
                 @click="accountOpen = !accountOpen"
               >
-                <span class="avatar">{{ (authStore.user?.name || 'K').charAt(0).toUpperCase() }}</span>
-                <span class="text-truncate" style="max-width: 140px;">{{ authStore.user?.name }}</span>
+                <span class="avatar">{{ (authStore.user?.name || "K").charAt(0).toUpperCase() }}</span>
+                <span class="text-truncate" style="max-width: 140px">{{ authStore.user?.name }}</span>
               </button>
-              <ul class="dropdown-menu dropdown-menu-end p-2 mt-2" :class="{ show: accountOpen }" data-bs-popper="static" style="min-width: 240px;" @click="accountOpen = false">
+              <ul
+                class="dropdown-menu dropdown-menu-end p-2 mt-2"
+                :class="{ show: accountOpen }"
+                data-bs-popper="static"
+                style="min-width: 240px"
+                @click="accountOpen = false"
+              >
                 <template v-if="authStore.isStaff">
                   <li>
-                    <router-link :to="authStore.user?.role === 'staff' ? '/admin/pos' : '/admin'" class="dropdown-item rounded-2 py-2 fw-semibold text-danger">
-                      {{ authStore.user?.role === 'staff' ? (langStore.isEnglish ? 'Open POS' : 'Mở màn hình POS') : (langStore.isEnglish ? 'Restaurant admin' : 'Trang quản trị') }}
+                    <router-link
+                      :to="authStore.user?.role === 'staff' ? '/admin/pos' : '/admin'"
+                      class="dropdown-item rounded-2 py-2 fw-semibold text-danger"
+                    >
+                      {{
+                        authStore.user?.role === "staff"
+                          ? langStore.isEnglish
+                            ? "Open POS"
+                            : "Mở màn hình POS"
+                          : langStore.isEnglish
+                            ? "Restaurant admin"
+                            : "Trang quản trị"
+                      }}
                     </router-link>
                   </li>
                   <li><hr class="dropdown-divider" /></li>
                 </template>
                 <li>
                   <router-link to="/ho-so?tab=info" class="dropdown-item rounded-2 py-2">
-                    {{ langStore.isEnglish ? 'Profile' : 'Hồ sơ' }}
+                    {{ langStore.isEnglish ? "Profile" : "Hồ sơ" }}
                   </router-link>
                 </li>
                 <li>
                   <router-link to="/ho-so?tab=invoices" class="dropdown-item rounded-2 py-2">
-                    {{ langStore.isEnglish ? 'Past bills' : 'Lịch sử hóa đơn' }}
+                    {{ langStore.isEnglish ? "Past bills" : "Lịch sử hóa đơn" }}
                   </router-link>
                 </li>
                 <li>
                   <router-link to="/ho-so?tab=favorites" class="dropdown-item rounded-2 py-2">
-                    {{ langStore.isEnglish ? 'Saved dishes' : 'Món yêu thích' }}
+                    {{ langStore.isEnglish ? "Saved dishes" : "Món yêu thích" }}
                   </router-link>
                 </li>
                 <li>
                   <router-link to="/hang-thanh-vien" class="dropdown-item rounded-2 py-2 d-flex justify-content-between gap-3">
-                    <span>{{ langStore.isEnglish ? 'Total spent' : 'Đã chi tiêu' }}</span>
-                    <span class="fw-semibold">{{ (authStore.user?.totalSpent || 0).toLocaleString('vi-VN') }}đ</span>
+                    <span>{{ langStore.isEnglish ? "Total spent" : "Đã chi tiêu" }}</span>
+                    <span class="fw-semibold">{{ (authStore.user?.totalSpent || 0).toLocaleString("vi-VN") }}đ</span>
                   </router-link>
                 </li>
                 <li><hr class="dropdown-divider" /></li>
                 <li>
                   <button @click="handleLogout" type="button" class="dropdown-item rounded-2 py-2 text-muted">
-                    {{ langStore.isEnglish ? 'Sign out' : 'Đăng xuất' }}
+                    {{ langStore.isEnglish ? "Sign out" : "Đăng xuất" }}
                   </button>
                 </li>
               </ul>
             </div>
 
             <router-link v-else to="/login" class="btn btn-link text-decoration-none fw-semibold px-2 text-dark">
-              {{ langStore.isEnglish ? 'Sign in' : 'Đăng nhập' }}
+              {{ langStore.isEnglish ? "Sign in" : "Đăng nhập" }}
             </router-link>
 
             <router-link to="/dat-ban" class="btn btn-danger px-3">
-              {{ langStore.isEnglish ? 'Book a table' : 'Đặt bàn' }}
+              {{ langStore.isEnglish ? "Book a table" : "Đặt bàn" }}
             </router-link>
           </div>
         </div>
@@ -165,11 +186,7 @@
   <!-- MODERN SEARCH MODAL / COMMAND PALETTE -->
   <Teleport to="body">
     <Transition name="search-fade">
-      <div
-        v-if="isSearchOpen"
-        class="search-modal-backdrop"
-        @click.self="closeSearchModal"
-      >
+      <div v-if="isSearchOpen" class="search-modal-backdrop" @click.self="closeSearchModal">
         <div class="search-modal-container bg-white rounded-4 shadow-2xl overflow-hidden border">
           <!-- Header Search Input -->
           <div class="search-modal-header p-3 border-bottom d-flex align-items-center gap-2">
@@ -181,7 +198,11 @@
               @keydown.esc="closeSearchModal"
               type="text"
               class="form-control form-control-lg border-0 shadow-none ps-2 pe-1 fs-6"
-              :placeholder="langStore.isEnglish ? 'Search dishes by name, ingredients, region...' : 'Tìm món ăn theo tên, nguyên liệu, vùng miền...'"
+              :placeholder="
+                langStore.isEnglish
+                  ? 'Search dishes by name, ingredients, region...'
+                  : 'Tìm món ăn theo tên, nguyên liệu, vùng miền...'
+              "
             />
             <button
               v-if="searchQuery"
@@ -204,7 +225,7 @@
           <!-- Quick Tags Suggestions -->
           <div class="p-3 bg-light-subtle border-bottom d-flex align-items-center gap-2 flex-wrap fs-8">
             <span class="text-muted fw-semibold flex-shrink-0">
-              <i class="fa-solid fa-fire text-danger me-1"></i>{{ langStore.isEnglish ? 'Popular:' : 'Gợi ý hot:' }}
+              <i class="fa-solid fa-fire text-danger me-1"></i>{{ langStore.isEnglish ? "Popular:" : "Gợi ý hot:" }}
             </span>
             <button
               v-for="tag in popularTags"
@@ -218,25 +239,25 @@
           </div>
 
           <!-- Results Body -->
-          <div class="search-modal-body p-3" style="max-height: 380px; overflow-y: auto;">
+          <div class="search-modal-body p-3" style="max-height: 380px; overflow-y: auto">
             <!-- Loading -->
             <div v-if="menuStore.loading" class="text-center py-4 text-muted">
               <div class="spinner-border spinner-border-sm text-danger me-2"></div>
-              <span>{{ langStore.isEnglish ? 'Searching menu...' : 'Đang tìm món...' }}</span>
+              <span>{{ langStore.isEnglish ? "Searching menu..." : "Đang tìm món..." }}</span>
             </div>
 
             <!-- List Results -->
             <div v-else-if="filteredResults.length > 0" class="d-flex flex-column gap-2">
               <div class="d-flex justify-content-between align-items-center mb-1 px-1">
                 <span class="text-muted fs-8 fw-semibold">
-                  {{ langStore.isEnglish ? 'Matching Dishes' : 'Món ăn phù hợp' }} ({{ filteredResults.length }})
+                  {{ langStore.isEnglish ? "Matching Dishes" : "Món ăn phù hợp" }} ({{ filteredResults.length }})
                 </span>
                 <button
                   type="button"
                   class="btn btn-link text-danger fs-8 fw-bold text-decoration-none p-0"
                   @click="handleSearchSubmit"
                 >
-                  {{ langStore.isEnglish ? 'Show all in menu' : 'Xem tất cả trong thực đơn' }}
+                  {{ langStore.isEnglish ? "Show all in menu" : "Xem tất cả trong thực đơn" }}
                 </button>
               </div>
 
@@ -251,17 +272,19 @@
                     :src="getImageUrl(dish.image)"
                     :alt="dish.name"
                     class="rounded-3 object-fit-cover flex-shrink-0"
-                    style="width: 52px; height: 52px;"
-                    @error="(e) => e.target.src = '/placeholders/dish.svg'"
+                    style="width: 52px; height: 52px"
+                    @error="(e) => (e.target.src = '/placeholders/dish.svg')"
                   />
                   <div class="overflow-hidden">
                     <h6 class="fw-bold text-dark mb-0.5 fs-7 text-truncate">{{ dish.name }}</h6>
-                    <p class="text-muted fs-8 mb-0 text-truncate" style="max-width: 320px;">
-                      {{ dish.description || 'Đặc sản tươi ngon chuẩn vị 3 miền' }}
+                    <p class="text-muted fs-8 mb-0 text-truncate" style="max-width: 320px">
+                      {{ dish.description || "Đặc sản tươi ngon chuẩn vị 3 miền" }}
                     </p>
                     <div class="d-flex align-items-center gap-2 mt-1">
-                      <span class="badge bg-danger-subtle text-danger fs-8 px-2 py-0.5 rounded-pill">{{ dish.region || 'Đặc sản' }}</span>
-                      <span class="text-danger fw-bold fs-7">{{ (dish.price || 0).toLocaleString('vi-VN') }}đ</span>
+                      <span class="badge bg-danger-subtle text-danger fs-8 px-2 py-0.5 rounded-pill">{{
+                        dish.region || "Đặc sản"
+                      }}</span>
+                      <span class="text-danger fw-bold fs-7">{{ (dish.price || 0).toLocaleString("vi-VN") }}đ</span>
                     </div>
                   </div>
                 </div>
@@ -271,7 +294,7 @@
                   class="btn btn-outline-danger btn-sm rounded-pill px-3 py-1 fs-8 fw-semibold flex-shrink-0"
                   @click.stop="goToDish(dish)"
                 >
-                  {{ langStore.isEnglish ? 'Details' : 'Chi tiết' }}
+                  {{ langStore.isEnglish ? "Details" : "Chi tiết" }}
                 </button>
               </div>
             </div>
@@ -280,17 +303,21 @@
             <div v-else-if="searchQuery.trim()" class="text-center py-5">
               <div class="display-6 text-muted mb-2">🦀</div>
               <h6 class="fw-bold text-dark mb-1">
-                {{ langStore.isEnglish ? 'No dishes found' : 'Không tìm thấy món ăn phù hợp' }}
+                {{ langStore.isEnglish ? "No dishes found" : "Không tìm thấy món ăn phù hợp" }}
               </h6>
               <p class="text-muted fs-8 mb-3">
-                {{ langStore.isEnglish ? 'Try searching with different keywords or regions.' : 'Thử tìm với từ khóa khác như "Cua", "Lẩu", "Hấp", "Nướng"...' }}
+                {{
+                  langStore.isEnglish
+                    ? "Try searching with different keywords or regions."
+                    : 'Thử tìm với từ khóa khác như "Cua", "Lẩu", "Hấp", "Nướng"...'
+                }}
               </p>
               <button
                 type="button"
                 class="btn btn-outline-danger btn-sm rounded-pill px-3.5 py-1.5 fw-bold fs-8"
                 @click="goToMenuAll"
               >
-                {{ langStore.isEnglish ? 'Explore Full Menu' : 'Khám Phá Toàn Bộ Thực Đơn' }}
+                {{ langStore.isEnglish ? "Explore Full Menu" : "Khám Phá Toàn Bộ Thực Đơn" }}
               </button>
             </div>
 
@@ -298,23 +325,26 @@
             <div v-else class="text-center py-4 text-muted">
               <i class="fa-solid fa-magnifying-glass fs-3 text-danger opacity-50 mb-2 d-block"></i>
               <p class="fs-8 mb-0">
-                {{ langStore.isEnglish ? 'Type a dish name, or choose from popular tags above.' : 'Gõ tên món ăn hoặc chọn nhanh từ gợi ý phía trên.' }}
+                {{
+                  langStore.isEnglish
+                    ? "Type a dish name, or choose from popular tags above."
+                    : "Gõ tên món ăn hoặc chọn nhanh từ gợi ý phía trên."
+                }}
               </p>
             </div>
           </div>
 
           <!-- Footer Shortcut Hint -->
-          <div class="search-modal-footer bg-light px-3 py-2 border-top d-flex justify-content-between align-items-center fs-8 text-muted">
+          <div
+            class="search-modal-footer bg-light px-3 py-2 border-top d-flex justify-content-between align-items-center fs-8 text-muted"
+          >
             <span>
               <i class="fa-solid fa-keyboard me-1"></i>
-              {{ langStore.isEnglish ? 'Press' : 'Bấm' }} <kbd class="bg-white border text-dark px-1.5 py-0.5 rounded">Enter</kbd> {{ langStore.isEnglish ? 'to search all' : 'để tìm tất cả' }}
+              {{ langStore.isEnglish ? "Press" : "Bấm" }} <kbd class="bg-white border text-dark px-1.5 py-0.5 rounded">Enter</kbd>
+              {{ langStore.isEnglish ? "to search all" : "để tìm tất cả" }}
             </span>
-            <button
-              type="button"
-              class="btn btn-link text-danger fs-8 fw-bold text-decoration-none p-0"
-              @click="goToMenuAll"
-            >
-              {{ langStore.isEnglish ? 'All dishes' : 'Tất cả thực đơn' }}
+            <button type="button" class="btn btn-link text-danger fs-8 fw-bold text-decoration-none p-0" @click="goToMenuAll">
+              {{ langStore.isEnglish ? "All dishes" : "Tất cả thực đơn" }}
             </button>
           </div>
         </div>
@@ -535,8 +565,16 @@ onUnmounted(() => {
   text-align: center;
   padding: 7px 12px;
 }
-.promo-link { color: var(--nghe); font-weight: 700; margin-left: 0.5rem; text-decoration: underline; text-underline-offset: 3px; }
-.promo-link:hover { color: #fff; }
+.promo-link {
+  color: var(--nghe);
+  font-weight: 700;
+  margin-left: 0.5rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.promo-link:hover {
+  color: #fff;
+}
 .promo::after {
   content: "";
   position: absolute;
@@ -547,7 +585,9 @@ onUnmounted(() => {
   background: radial-gradient(circle at 6px -2px, var(--son) 6px, transparent 6.5px) 0 0 / 12px 6px repeat-x;
 }
 
-.site-header { z-index: 1030; }
+.site-header {
+  z-index: 1030;
+}
 .site-nav {
   background: rgba(251, 246, 236, 0.96);
   backdrop-filter: blur(6px);
@@ -563,7 +603,11 @@ onUnmounted(() => {
   gap: 0.65rem;
   text-decoration: none;
 }
-.brand-text { display: flex; flex-direction: column; line-height: 1; }
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
 .brand-name {
   font-family: var(--fd);
   font-weight: 800;
@@ -578,7 +622,9 @@ onUnmounted(() => {
   margin-top: 3px;
 }
 @media (max-width: 575.98px) {
-  .brand-sub { display: none; }
+  .brand-sub {
+    display: none;
+  }
 }
 
 .navbar-nav .nav-link {
@@ -589,10 +635,18 @@ onUnmounted(() => {
   padding: 0.5rem 0.8rem;
   position: relative;
 }
-.navbar-nav .nav-link:hover { color: var(--son); }
-.navbar-nav .nav-link.active { color: var(--son); }
+.navbar-nav .nav-link:hover {
+  color: var(--son);
+}
+.navbar-nav .nav-link.active {
+  color: var(--son);
+}
 @media (min-width: 1200px) {
-  .navbar-nav .nav-link { height: 76px; display: flex; align-items: center; }
+  .navbar-nav .nav-link {
+    height: 76px;
+    display: flex;
+    align-items: center;
+  }
   .navbar-nav .nav-link.active::after,
   .navbar-nav .nav-link:hover::after {
     content: "";
@@ -618,7 +672,10 @@ onUnmounted(() => {
   min-width: 210px;
   transition: border-color 0.15s ease;
 }
-.search-trigger:hover { border-color: var(--son); color: var(--muc); }
+.search-trigger:hover {
+  border-color: var(--son);
+  color: var(--muc);
+}
 .search-trigger kbd {
   margin-left: auto;
   background: var(--do);
@@ -630,7 +687,8 @@ onUnmounted(() => {
   box-shadow: none;
 }
 
-.icon-btn, .lang-btn {
+.icon-btn,
+.lang-btn {
   height: 42px;
   min-width: 42px;
   border: 0;
@@ -644,7 +702,10 @@ onUnmounted(() => {
   justify-content: center;
   padding: 0 0.6rem;
 }
-.icon-btn:hover, .lang-btn:hover { background: var(--do); }
+.icon-btn:hover,
+.lang-btn:hover {
+  background: var(--do);
+}
 
 .account-btn {
   display: flex;
@@ -659,10 +720,15 @@ onUnmounted(() => {
   font-weight: 600;
   font-size: 0.875rem;
 }
-.account-btn:hover { border-color: var(--muc); }
+.account-btn:hover {
+  border-color: var(--muc);
+}
 /* Menu thu gọn: nút tài khoản nằm sát trái nên menu xổ mở về bên phải (thay cho Popper của Bootstrap JS) */
 @media (max-width: 1199.98px) {
-  .dropdown-menu[data-bs-popper] { left: 0; right: auto; }
+  .dropdown-menu[data-bs-popper] {
+    left: 0;
+    right: auto;
+  }
 }
 .avatar {
   width: 32px;

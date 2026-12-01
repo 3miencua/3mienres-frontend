@@ -7,10 +7,14 @@
           <div>
             <h5 class="modal-title fw-bold brand-font text-danger mb-0">
               <i class="fa-solid fa-comments text-warning me-2"></i>
-              {{ isEnglish ? 'Customer Feedback & Suggestions' : 'Góp Ý & Đóng Góp Ý Kiến' }}
+              {{ isEnglish ? "Customer Feedback & Suggestions" : "Góp Ý & Đóng Góp Ý Kiến" }}
             </h5>
             <small class="text-muted fs-8">
-              {{ isEnglish ? 'Help us improve our food quality and service experience' : 'Ý kiến của bạn là động lực để Nhà hàng 3 Miền Cua nâng cao chất lượng' }}
+              {{
+                isEnglish
+                  ? "Help us improve our food quality and service experience"
+                  : "Ý kiến của bạn là động lực để Nhà hàng 3 Miền Cua nâng cao chất lượng"
+              }}
             </small>
           </div>
           <button @click="$emit('close')" type="button" class="btn-close" :disabled="loading"></button>
@@ -23,7 +27,7 @@
             <div class="row g-2 mb-3">
               <div class="col-sm-6">
                 <label class="form-label small fw-semibold text-dark mb-1">
-                  {{ isEnglish ? 'Your Name *' : 'Họ và tên *' }}
+                  {{ isEnglish ? "Your Name *" : "Họ và tên *" }}
                 </label>
                 <input
                   v-model="form.name"
@@ -35,7 +39,7 @@
               </div>
               <div class="col-sm-6">
                 <label class="form-label small fw-semibold text-dark mb-1">
-                  {{ isEnglish ? 'Phone Number *' : 'Số điện thoại *' }}
+                  {{ isEnglish ? "Phone Number *" : "Số điện thoại *" }}
                 </label>
                 <input
                   v-model="form.phone"
@@ -51,30 +55,32 @@
             <div class="row g-2 mb-3">
               <div class="col-sm-6">
                 <label class="form-label small fw-semibold text-dark mb-1">
-                  {{ isEnglish ? 'Feedback Category' : 'Chủ đề góp ý' }}
+                  {{ isEnglish ? "Feedback Category" : "Chủ đề góp ý" }}
                 </label>
                 <select v-model="form.category" class="form-select form-select-sm rounded-3">
-                  <option value="SERVICE">{{ isEnglish ? 'Staff & Service' : 'Thái độ phục vụ & Nhân viên' }}</option>
-                  <option value="FOOD">{{ isEnglish ? 'Food & Taste' : 'Chất lượng món ăn' }}</option>
-                  <option value="ATMOSPHERE">{{ isEnglish ? 'Ambiance & Seating' : 'Không gian & Vệ sinh' }}</option>
-                  <option value="PRICING">{{ isEnglish ? 'Pricing & Promotion' : 'Giá cả & Chương trình ưu đãi' }}</option>
-                  <option value="OTHER">{{ isEnglish ? 'Other suggestions' : 'Góp ý khác' }}</option>
+                  <option value="SERVICE">{{ isEnglish ? "Staff & Service" : "Thái độ phục vụ & Nhân viên" }}</option>
+                  <option value="FOOD">{{ isEnglish ? "Food & Taste" : "Chất lượng món ăn" }}</option>
+                  <option value="ATMOSPHERE">{{ isEnglish ? "Ambiance & Seating" : "Không gian & Vệ sinh" }}</option>
+                  <option value="PRICING">{{ isEnglish ? "Pricing & Promotion" : "Giá cả & Chương trình ưu đãi" }}</option>
+                  <option value="OTHER">{{ isEnglish ? "Other suggestions" : "Góp ý khác" }}</option>
                 </select>
               </div>
               <div class="col-sm-6">
                 <label class="form-label small fw-semibold text-dark mb-1">
-                  {{ isEnglish ? 'Overall Experience' : 'Mức độ hài lòng' }}
+                  {{ isEnglish ? "Overall Experience" : "Mức độ hài lòng" }}
                 </label>
                 <div class="d-flex align-items-center gap-1 fs-5 pt-1">
                   <i
                     v-for="s in 5"
                     :key="s"
                     @click="form.rating = s"
-                    :class="s <= form.rating ? 'fa-solid fa-star text-warning cursor-pointer' : 'fa-regular fa-star text-secondary cursor-pointer'"
+                    :class="
+                      s <= form.rating
+                        ? 'fa-solid fa-star text-warning cursor-pointer'
+                        : 'fa-regular fa-star text-secondary cursor-pointer'
+                    "
                   ></i>
-                  <span class="badge bg-warning text-dark ms-2 rounded-pill fs-9 fw-bold">
-                    {{ form.rating }} / 5 ★
-                  </span>
+                  <span class="badge bg-warning text-dark ms-2 rounded-pill fs-9 fw-bold"> {{ form.rating }} / 5 ★ </span>
                 </div>
               </div>
             </div>
@@ -82,13 +88,17 @@
             <!-- Row 3: Content -->
             <div class="mb-3">
               <label class="form-label small fw-semibold text-dark mb-1">
-                {{ isEnglish ? 'Your Message & Feedback *' : 'Nội dung phản hồi / đóng góp ý kiến *' }}
+                {{ isEnglish ? "Your Message & Feedback *" : "Nội dung phản hồi / đóng góp ý kiến *" }}
               </label>
               <textarea
                 v-model="form.content"
                 rows="4"
                 class="form-control form-control-sm rounded-3"
-                :placeholder="isEnglish ? 'Please share your detailed thoughts or suggestions...' : 'Hãy chia sẻ chi tiết trải nghiệm, cảm nhận hoặc điều bạn muốn nhà hàng cải thiện...'"
+                :placeholder="
+                  isEnglish
+                    ? 'Please share your detailed thoughts or suggestions...'
+                    : 'Hãy chia sẻ chi tiết trải nghiệm, cảm nhận hoặc điều bạn muốn nhà hàng cải thiện...'
+                "
                 required
               ></textarea>
             </div>
@@ -99,13 +109,8 @@
 
             <!-- Footer Buttons -->
             <div class="d-flex justify-content-end gap-2 pt-2 border-top">
-              <button
-                type="button"
-                @click="$emit('close')"
-                class="btn btn-light rounded-pill px-4 btn-sm"
-                :disabled="loading"
-              >
-                {{ isEnglish ? 'Cancel' : 'Đóng' }}
+              <button type="button" @click="$emit('close')" class="btn btn-light rounded-pill px-4 btn-sm" :disabled="loading">
+                {{ isEnglish ? "Cancel" : "Đóng" }}
               </button>
               <button
                 type="submit"
@@ -114,7 +119,7 @@
               >
                 <span v-if="loading" class="spinner-border spinner-border-sm me-1.5" role="status"></span>
                 <i v-else class="fa-solid fa-paper-plane me-1.5"></i>
-                {{ isEnglish ? 'Send Feedback' : 'Gửi Ý Kiến' }}
+                {{ isEnglish ? "Send Feedback" : "Gửi Ý Kiến" }}
               </button>
             </div>
           </form>

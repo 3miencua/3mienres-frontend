@@ -25,7 +25,7 @@
           <div class="d-flex justify-content-between align-items-center">
             <div>
               <span class="text-muted fs-8 d-block mb-1">Điểm Đánh Giá Món</span>
-              <h3 class="fw-bold text-dark mb-0">{{ stats.avgRating || '5.0' }} <span class="fs-6 text-warning">★</span></h3>
+              <h3 class="fw-bold text-dark mb-0">{{ stats.avgRating || "5.0" }} <span class="fs-6 text-warning">★</span></h3>
             </div>
             <div class="p-2.5 rounded-circle bg-warning bg-opacity-15 text-warning">
               <i class="fa-solid fa-star fs-5"></i>
@@ -46,7 +46,9 @@
               <i class="fa-solid fa-utensils fs-5"></i>
             </div>
           </div>
-          <small class="text-muted fs-9 mt-2 d-block">{{ stats.visibleCount || 0 }} hiển thị · {{ stats.hiddenCount || 0 }} đã ẩn</small>
+          <small class="text-muted fs-9 mt-2 d-block"
+            >{{ stats.visibleCount || 0 }} hiển thị · {{ stats.hiddenCount || 0 }} đã ẩn</small
+          >
         </div>
       </div>
 

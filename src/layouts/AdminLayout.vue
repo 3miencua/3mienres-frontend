@@ -22,7 +22,9 @@
         <img src="/logo-3mien-cua.svg" alt="" width="36" height="36" />
         <span>
           <strong>3 Miền Cua</strong>
-          <small>{{ isStaffRole ? (isEn ? 'Floor & cashier' : 'Phục vụ & thu ngân') : (isEn ? 'Restaurant admin' : 'Quản trị nhà hàng') }}</small>
+          <small>{{
+            isStaffRole ? (isEn ? "Floor & cashier" : "Phục vụ & thu ngân") : isEn ? "Restaurant admin" : "Quản trị nhà hàng"
+          }}</small>
         </span>
       </router-link>
       <div class="tri-band" aria-hidden="true"></div>
@@ -53,9 +55,9 @@
         </div>
 
         <div class="user-row">
-          <span class="user-avatar">{{ (authStore.user?.name || 'A').charAt(0).toUpperCase() }}</span>
+          <span class="user-avatar">{{ (authStore.user?.name || "A").charAt(0).toUpperCase() }}</span>
           <span class="user-meta">
-            <strong class="text-truncate">{{ authStore.user?.name || 'User' }}</strong>
+            <strong class="text-truncate">{{ authStore.user?.name || "User" }}</strong>
             <small>{{ getRoleBadge(authStore.user?.role) }}</small>
           </span>
           <button
@@ -105,10 +107,34 @@ const groups = [
     labelEn: "On shift",
     items: [
       { to: "/admin", exact: true, icon: "fa-solid fa-chart-pie", label: "Tổng quan", labelEn: "Overview", roles: MGMT },
-      { to: "/admin/pos", icon: "fa-solid fa-cash-register", label: "Sơ đồ bàn & gọi món", labelEn: "Tables & orders", roles: ALL },
-      { to: "/admin/reservations", icon: "fa-solid fa-calendar-check", label: "Đặt bàn & check-in", labelEn: "Bookings & check-in", roles: ALL },
-      { to: "/admin/calendar", icon: "fa-solid fa-calendar-days", label: "Lịch đặt bàn", labelEn: "Booking calendar", roles: ALL },
-      { to: "/admin/kitchen", icon: "fa-solid fa-fire-burner", label: "Màn hình bếp / bar", labelEn: "Kitchen display", roles: ALL },
+      {
+        to: "/admin/pos",
+        icon: "fa-solid fa-cash-register",
+        label: "Sơ đồ bàn & gọi món",
+        labelEn: "Tables & orders",
+        roles: ALL,
+      },
+      {
+        to: "/admin/reservations",
+        icon: "fa-solid fa-calendar-check",
+        label: "Đặt bàn & check-in",
+        labelEn: "Bookings & check-in",
+        roles: ALL,
+      },
+      {
+        to: "/admin/calendar",
+        icon: "fa-solid fa-calendar-days",
+        label: "Lịch đặt bàn",
+        labelEn: "Booking calendar",
+        roles: ALL,
+      },
+      {
+        to: "/admin/kitchen",
+        icon: "fa-solid fa-fire-burner",
+        label: "Màn hình bếp / bar",
+        labelEn: "Kitchen display",
+        roles: ALL,
+      },
     ],
   },
   {
@@ -128,17 +154,27 @@ const groups = [
     label: "Hệ thống",
     labelEn: "System",
     items: [
-      { to: "/admin/staff", icon: "fa-solid fa-users-gear", label: "Nhân viên & phân quyền", labelEn: "Staff & roles", roles: ADMIN },
-      { to: "/admin/audit-logs", icon: "fa-solid fa-clock-rotate-left", label: "Nhật ký thao tác", labelEn: "Audit log", roles: ADMIN },
+      {
+        to: "/admin/staff",
+        icon: "fa-solid fa-users-gear",
+        label: "Nhân viên & phân quyền",
+        labelEn: "Staff & roles",
+        roles: ADMIN,
+      },
+      {
+        to: "/admin/audit-logs",
+        icon: "fa-solid fa-clock-rotate-left",
+        label: "Nhật ký thao tác",
+        labelEn: "Audit log",
+        roles: ADMIN,
+      },
       { to: "/admin/settings", icon: "fa-solid fa-gear", label: "Cài đặt nhà hàng", labelEn: "Settings", roles: ADMIN },
     ],
   },
 ];
 
 const visibleGroups = computed(() =>
-  groups
-    .map((g) => ({ ...g, items: g.items.filter((i) => i.roles.includes(role.value)) }))
-    .filter((g) => g.items.length)
+  groups.map((g) => ({ ...g, items: g.items.filter((i) => i.roles.includes(role.value)) })).filter((g) => g.items.length),
 );
 
 const isActive = (item) => {
@@ -197,24 +233,39 @@ const handleLogout = () => {
   padding: 1.1rem 1.1rem 1rem;
   text-decoration: none;
 }
-.sidebar-brand img { border-radius: var(--r-sm); background: #fff; }
-.sidebar-brand span { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.sidebar-brand img {
+  border-radius: var(--r-sm);
+  background: #fff;
+}
+.sidebar-brand span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  min-width: 0;
+}
 .sidebar-brand strong {
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.3rem;
   color: #fff;
 }
-.sidebar-brand small { font-size: 0.75rem; color: rgba(255, 255, 255, 0.6); }
+.sidebar-brand small {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.6);
+}
 
 .sidebar-nav {
   flex: 1;
   overflow-y: auto;
   padding: 0.75rem 0.65rem 1rem;
 }
-.sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); }
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+}
 
-.nav-group + .nav-group { margin-top: 1.1rem; }
+.nav-group + .nav-group {
+  margin-top: 1.1rem;
+}
 .nav-group-label {
   font-size: 0.75rem;
   font-weight: 600;
@@ -222,7 +273,13 @@ const handleLogout = () => {
   margin: 0 0 0.35rem;
   padding: 0 0.6rem;
 }
-.nav-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.nav-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1px;
+}
 
 .sidebar-link {
   position: relative;
@@ -234,10 +291,20 @@ const handleLogout = () => {
   color: rgba(255, 255, 255, 0.78);
   font-size: 0.875rem;
   text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
-.sidebar-link i { width: 16px; text-align: center; font-size: 0.875rem; opacity: 0.8; }
-.sidebar-link:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+.sidebar-link i {
+  width: 16px;
+  text-align: center;
+  font-size: 0.875rem;
+  opacity: 0.8;
+}
+.sidebar-link:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+}
 .sidebar-link.is-active {
   background: rgba(255, 255, 255, 0.1);
   color: #fff;
@@ -253,7 +320,10 @@ const handleLogout = () => {
   border-radius: 0 3px 3px 0;
   background: var(--cua);
 }
-.sidebar-link.is-active i { opacity: 1; color: #ff8b78; }
+.sidebar-link.is-active i {
+  opacity: 1;
+  color: #ff8b78;
+}
 
 .sidebar-foot {
   padding: 0.9rem 0.9rem 1rem;
@@ -278,9 +348,16 @@ const handleLogout = () => {
   padding: 0.3rem 0;
   border-radius: 4px;
 }
-.lang-switch button.on { background: #fff; color: var(--cham); }
+.lang-switch button.on {
+  background: #fff;
+  color: var(--cham);
+}
 
-.user-row { display: flex; align-items: center; gap: 0.6rem; }
+.user-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
 .user-avatar {
   width: 34px;
   height: 34px;
@@ -293,9 +370,21 @@ const handleLogout = () => {
   align-items: center;
   justify-content: center;
 }
-.user-meta { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.25; }
-.user-meta strong { color: #fff; font-size: 0.8125rem; }
-.user-meta small { font-size: 0.75rem; color: rgba(255, 255, 255, 0.6); }
+.user-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.25;
+}
+.user-meta strong {
+  color: #fff;
+  font-size: 0.8125rem;
+}
+.user-meta small {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.6);
+}
 .logout-btn {
   width: 34px;
   height: 34px;
@@ -305,7 +394,10 @@ const handleLogout = () => {
   background: transparent;
   color: rgba(255, 255, 255, 0.8);
 }
-.logout-btn:hover { border-color: #fff; color: #fff; }
+.logout-btn:hover {
+  border-color: #fff;
+  color: #fff;
+}
 
 /* ---------- Main ---------- */
 .admin-main {
@@ -317,11 +409,17 @@ const handleLogout = () => {
 }
 
 /* ---------- Topbar (mobile) ---------- */
-.admin-topbar { display: none; }
-.sidebar-scrim { display: none; }
+.admin-topbar {
+  display: none;
+}
+.sidebar-scrim {
+  display: none;
+}
 
 @media (max-width: 991.98px) {
-  .admin-shell { flex-direction: column; }
+  .admin-shell {
+    flex-direction: column;
+  }
   .admin-topbar {
     display: flex;
     align-items: center;
@@ -342,7 +440,10 @@ const handleLogout = () => {
     background: transparent;
     color: #fff;
   }
-  .topbar-title { font-weight: 600; font-size: 0.9375rem; }
+  .topbar-title {
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
 
   .admin-sidebar {
     position: fixed;
@@ -351,7 +452,9 @@ const handleLogout = () => {
     transform: translateX(-100%);
     transition: transform 0.25s ease;
   }
-  .admin-sidebar.open { transform: translateX(0); }
+  .admin-sidebar.open {
+    transform: translateX(0);
+  }
   .sidebar-scrim {
     display: block;
     position: fixed;
@@ -359,6 +462,10 @@ const handleLogout = () => {
     background: rgba(19, 29, 53, 0.55);
     z-index: 1035;
   }
-  .admin-main { height: auto; overflow: visible; padding: 1.25rem 1rem; }
+  .admin-main {
+    height: auto;
+    overflow: visible;
+    padding: 1.25rem 1rem;
+  }
 }
 </style>

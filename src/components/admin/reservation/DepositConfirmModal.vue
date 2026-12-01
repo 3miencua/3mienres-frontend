@@ -32,7 +32,7 @@
             </div>
             <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-2">
               <span class="fw-bold text-dark fs-7">Số tiền cọc cần thu:</span>
-              <strong class="text-danger fs-5">{{ reservation.depositAmount?.toLocaleString('vi-VN') }}đ</strong>
+              <strong class="text-danger fs-5">{{ reservation.depositAmount?.toLocaleString("vi-VN") }}đ</strong>
             </div>
           </div>
 
@@ -46,16 +46,10 @@
                 <label
                   :class="[
                     'p-3 rounded-4 border text-center d-block cursor-pointer transition-all h-100',
-                    selectedMethod === 'CASH' ? 'border-danger bg-danger bg-opacity-10 shadow-sm' : 'bg-white'
+                    selectedMethod === 'CASH' ? 'border-danger bg-danger bg-opacity-10 shadow-sm' : 'bg-white',
                   ]"
                 >
-                  <input
-                    type="radio"
-                    value="CASH"
-                    v-model="selectedMethod"
-                    class="d-none"
-                    :disabled="loading"
-                  />
+                  <input type="radio" value="CASH" v-model="selectedMethod" class="d-none" :disabled="loading" />
                   <div class="fs-3 mb-1 text-success"><i class="fa-solid fa-money-bill-1-wave"></i></div>
                   <strong class="d-block fs-8 text-dark">Tiền Mặt Tại Quầy</strong>
                   <small class="text-muted fs-9 d-block">Thu tiền mặt trực tiếp</small>
@@ -66,16 +60,10 @@
                 <label
                   :class="[
                     'p-3 rounded-4 border text-center d-block cursor-pointer transition-all h-100',
-                    selectedMethod === 'TRANSFER' ? 'border-danger bg-danger bg-opacity-10 shadow-sm' : 'bg-white'
+                    selectedMethod === 'TRANSFER' ? 'border-danger bg-danger bg-opacity-10 shadow-sm' : 'bg-white',
                   ]"
                 >
-                  <input
-                    type="radio"
-                    value="TRANSFER"
-                    v-model="selectedMethod"
-                    class="d-none"
-                    :disabled="loading"
-                  />
+                  <input type="radio" value="TRANSFER" v-model="selectedMethod" class="d-none" :disabled="loading" />
                   <div class="fs-3 mb-1 text-primary"><i class="fa-solid fa-qrcode"></i></div>
                   <strong class="d-block fs-8 text-dark">Chuyển Khoản VietQR</strong>
                   <small class="text-muted fs-9 d-block">Đã nhận qua tài khoản</small>
@@ -87,17 +75,11 @@
 
         <!-- Footer -->
         <div class="modal-footer border-0 pt-1">
-          <button @click="$emit('close')" class="btn btn-light rounded-pill px-4" :disabled="loading">
-            Hủy
-          </button>
-          <button
-            @click="handleSubmit"
-            class="btn btn-warning rounded-pill px-4 fw-bold text-dark shadow-sm"
-            :disabled="loading"
-          >
+          <button @click="$emit('close')" class="btn btn-light rounded-pill px-4" :disabled="loading">Hủy</button>
+          <button @click="handleSubmit" class="btn btn-warning rounded-pill px-4 fw-bold text-dark shadow-sm" :disabled="loading">
             <span v-if="loading" class="spinner-border spinner-border-sm me-1" role="status"></span>
             <i v-else class="fa-solid fa-circle-check me-1"></i>
-            Xác Nhận Đã Thu Cọc ({{ selectedMethod === 'CASH' ? 'Tiền Mặt' : 'Chuyển Khoản' }})
+            Xác Nhận Đã Thu Cọc ({{ selectedMethod === "CASH" ? "Tiền Mặt" : "Chuyển Khoản" }})
           </button>
         </div>
       </div>
@@ -126,7 +108,7 @@ const selectedMethod = ref("CASH");
 const formatFullTime = (iso) => {
   if (!iso) return "";
   const d = new Date(iso);
-  return `${d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} - ${d.toLocaleDateString('vi-VN')}`;
+  return `${d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })} - ${d.toLocaleDateString("vi-VN")}`;
 };
 
 const handleSubmit = () => {

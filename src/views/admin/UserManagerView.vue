@@ -73,7 +73,7 @@
           <div class="d-flex justify-content-between align-items-center">
             <div>
               <span class="text-muted fs-8 d-block mb-1">Tổng Chi Tiêu Tích Lũy</span>
-              <h3 class="fw-bold text-danger mb-0">{{ (customerStats.totalCustomerSpent || 0).toLocaleString('vi-VN') }}đ</h3>
+              <h3 class="fw-bold text-danger mb-0">{{ (customerStats.totalCustomerSpent || 0).toLocaleString("vi-VN") }}đ</h3>
             </div>
             <div class="p-2.5 rounded-circle bg-warning bg-opacity-20 text-warning">
               <i class="fa-solid fa-coins fs-5"></i>
@@ -128,22 +128,25 @@
       </div>
 
       <div v-else class="table-responsive">
-        <table class="table table-hover align-middle mb-0" style="font-size: 0.82rem;">
+        <table class="table table-hover align-middle mb-0" style="font-size: 0.82rem">
           <thead class="bg-light text-secondary">
             <tr>
-              <th style="width: 240px;">Khách Hàng</th>
-              <th style="width: 160px;">Hạng Hội Viên</th>
-              <th style="width: 150px;">Tổng Chi Tiêu</th>
-              <th style="width: 140px;">Ngày Đăng Ký</th>
-              <th style="width: 130px;" class="text-center">Trạng Thái</th>
-              <th style="width: 140px;" class="text-center">Hành Động</th>
+              <th style="width: 240px">Khách Hàng</th>
+              <th style="width: 160px">Hạng Hội Viên</th>
+              <th style="width: 150px">Tổng Chi Tiêu</th>
+              <th style="width: 140px">Ngày Đăng Ký</th>
+              <th style="width: 130px" class="text-center">Trạng Thái</th>
+              <th style="width: 140px" class="text-center">Hành Động</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="c in customers" :key="c.id" :class="{ 'table-danger-subtle': c.isActive === false }">
               <td>
                 <div class="d-flex align-items-center gap-2.5">
-                  <div class="p-2 rounded-circle bg-danger bg-opacity-10 text-danger d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px;">
+                  <div
+                    class="p-2 rounded-circle bg-danger bg-opacity-10 text-danger d-flex align-items-center justify-content-center flex-shrink-0"
+                    style="width: 38px; height: 38px"
+                  >
                     <i class="fa-solid fa-user fs-7"></i>
                   </div>
                   <div class="min-w-0">
@@ -158,26 +161,31 @@
 
               <td>
                 <span v-if="c.rank" class="badge rounded-pill px-2.5 py-1 fs-9 fw-bold bg-warning bg-opacity-20 text-dark">
-                  <i class="fa-solid fa-crown text-warning me-1"></i>{{ c.rank?.name || 'Hội Viên' }}
+                  <i class="fa-solid fa-crown text-warning me-1"></i>{{ c.rank?.name || "Hội Viên" }}
                 </span>
-                <span v-else class="badge bg-light text-muted border rounded-pill px-2.5 py-1 fs-9">
-                  Thành viên mới
-                </span>
+                <span v-else class="badge bg-light text-muted border rounded-pill px-2.5 py-1 fs-9"> Thành viên mới </span>
               </td>
 
               <td>
-                <strong class="text-danger fs-8 d-block">{{ (c.totalSpent || 0).toLocaleString('vi-VN') }}đ</strong>
+                <strong class="text-danger fs-8 d-block">{{ (c.totalSpent || 0).toLocaleString("vi-VN") }}đ</strong>
                 <small class="text-muted fs-9">Tích lũy thanh toán</small>
               </td>
 
               <td>
-                <span class="text-secondary fs-8 d-block">{{ new Date(c.createdAt).toLocaleDateString('vi-VN') }}</span>
-                <small class="text-muted fs-9">{{ new Date(c.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) }}</small>
+                <span class="text-secondary fs-8 d-block">{{ new Date(c.createdAt).toLocaleDateString("vi-VN") }}</span>
+                <small class="text-muted fs-9">{{
+                  new Date(c.createdAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
+                }}</small>
               </td>
 
               <td class="text-center">
-                <span :class="['badge rounded-pill px-2.5 py-1 fs-9 fw-bold shadow-2xs', c.isActive !== false ? 'bg-success bg-opacity-15 text-success' : 'bg-danger text-white']">
-                  {{ c.isActive !== false ? '✅ Đang hoạt động' : '🔒 ĐÃ BỊ KHÓA' }}
+                <span
+                  :class="[
+                    'badge rounded-pill px-2.5 py-1 fs-9 fw-bold shadow-2xs',
+                    c.isActive !== false ? 'bg-success bg-opacity-15 text-success' : 'bg-danger text-white',
+                  ]"
+                >
+                  {{ c.isActive !== false ? "✅ Đang hoạt động" : "🔒 ĐÃ BỊ KHÓA" }}
                 </span>
               </td>
 
@@ -186,11 +194,14 @@
                   <!-- Nút Khóa / Mở Khóa Tài Khoản -->
                   <button
                     @click="confirmToggleLock(c)"
-                    :class="['btn btn-sm rounded-pill px-2.5 py-1 me-1 fw-bold', c.isActive !== false ? 'btn-outline-danger' : 'btn-success']"
+                    :class="[
+                      'btn btn-sm rounded-pill px-2.5 py-1 me-1 fw-bold',
+                      c.isActive !== false ? 'btn-outline-danger' : 'btn-success',
+                    ]"
                     :title="c.isActive !== false ? 'Khóa tài khoản này' : 'Mở khóa tài khoản'"
                   >
                     <i :class="c.isActive !== false ? 'fa-solid fa-lock me-1' : 'fa-solid fa-lock-open me-1'"></i>
-                    {{ c.isActive !== false ? 'Khóa' : 'Mở Khóa' }}
+                    {{ c.isActive !== false ? "Khóa" : "Mở Khóa" }}
                   </button>
 
                   <button
@@ -219,11 +230,7 @@
       <div v-if="meta.totalPages > 1" class="d-flex justify-content-between align-items-center p-3 border-top">
         <small class="text-muted">Trang {{ meta.page }} / {{ meta.totalPages }}</small>
         <div class="d-flex gap-1">
-          <button
-            @click="goPage(meta.page - 1)"
-            :disabled="meta.page <= 1"
-            class="btn btn-sm btn-light rounded-pill px-3"
-          >
+          <button @click="goPage(meta.page - 1)" :disabled="meta.page <= 1" class="btn btn-sm btn-light rounded-pill px-3">
             Trước
           </button>
           <button
@@ -239,7 +246,7 @@
 
     <!-- ═══ MODAL CHỈNH SỬA THÔNG TIN & CHI TIÊU KHÁCH HÀNG ═══ -->
     <div v-if="showEditModal" class="modal d-block bg-dark bg-opacity-50" tabindex="-1">
-      <div class="modal-dialog modal-dialog-centered" style="max-width: 500px;">
+      <div class="modal-dialog modal-dialog-centered" style="max-width: 500px">
         <div class="modal-content rounded-5 p-3 p-md-4 shadow-lg border-0">
           <div class="modal-header border-0 pb-1">
             <h5 class="modal-title fw-bold brand-font text-danger mb-0">
@@ -252,23 +259,13 @@
             <form @submit.prevent="submitEditCustomer">
               <div class="mb-3">
                 <label class="form-label small fw-semibold text-dark mb-1">Họ và tên *</label>
-                <input
-                  v-model="editForm.name"
-                  type="text"
-                  class="form-control form-control-sm rounded-3"
-                  required
-                />
+                <input v-model="editForm.name" type="text" class="form-control form-control-sm rounded-3" required />
               </div>
 
               <div class="row g-2 mb-3">
                 <div class="col-sm-6">
                   <label class="form-label small fw-semibold text-dark mb-1">Số điện thoại *</label>
-                  <input
-                    v-model="editForm.phone"
-                    type="tel"
-                    class="form-control form-control-sm rounded-3"
-                    required
-                  />
+                  <input v-model="editForm.phone" type="tel" class="form-control form-control-sm rounded-3" required />
                 </div>
                 <div class="col-sm-6">
                   <label class="form-label small fw-semibold text-dark mb-1">Tổng chi tiêu (đ)</label>
@@ -297,7 +294,12 @@
               </div>
 
               <div class="d-flex justify-content-end gap-2 pt-2 border-top">
-                <button @click="showEditModal = false" type="button" class="btn btn-light rounded-pill px-4 btn-sm" :disabled="modalSaving">
+                <button
+                  @click="showEditModal = false"
+                  type="button"
+                  class="btn btn-light rounded-pill px-4 btn-sm"
+                  :disabled="modalSaving"
+                >
                   Hủy
                 </button>
                 <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold btn-sm shadow-sm" :disabled="modalSaving">

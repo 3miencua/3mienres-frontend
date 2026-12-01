@@ -24,7 +24,7 @@
           </div>
 
           <button @click="printInvoice" class="btn btn-danger rounded-pill px-4 fw-bold shadow-sm">
-            <i class="fa-solid fa-print me-1"></i> {{ isPreCheck ? 'In Phiếu Tạm Tính' : 'In Hóa Đơn' }}
+            <i class="fa-solid fa-print me-1"></i> {{ isPreCheck ? "In Phiếu Tạm Tính" : "In Hóa Đơn" }}
           </button>
         </div>
       </div>
@@ -36,15 +36,16 @@
       <!-- Khung Hóa Đơn -->
       <div
         v-else-if="invoice"
-        :class="['invoice-sheet bg-white rounded-4 shadow-lg mx-auto p-4', paperFormat === 'K80' ? 'k80-format' : 'standard-format']"
+        :class="[
+          'invoice-sheet bg-white rounded-4 shadow-lg mx-auto p-4',
+          paperFormat === 'K80' ? 'k80-format' : 'standard-format',
+        ]"
       >
         <!-- Header -->
         <div class="text-center pb-3 mb-3 border-bottom" :class="paperFormat === 'K80' ? 'border-dashed' : ''">
           <div class="d-flex align-items-center justify-content-center gap-2 mb-1">
             <i class="fa-solid fa-utensils text-danger" :class="paperFormat === 'K80' ? 'fs-5' : 'fs-3'"></i>
-            <h4 class="fw-bold brand-font text-danger mb-0" :class="paperFormat === 'K80' ? 'fs-6' : ''">
-              NHÀ HÀNG 3 MIỀN CUA
-            </h4>
+            <h4 class="fw-bold brand-font text-danger mb-0" :class="paperFormat === 'K80' ? 'fs-6' : ''">NHÀ HÀNG 3 MIỀN CUA</h4>
           </div>
           <p class="small text-muted mb-0" :style="paperFormat === 'K80' ? 'font-size: 0.72rem;' : ''">
             Đặc sản Hải Sản & Ẩm Thực 3 Miền
@@ -56,15 +57,19 @@
 
         <div class="d-flex justify-content-between align-items-center mb-3">
           <div>
-            <div class="small fw-bold" :class="isPreCheck ? 'text-warning text-dark' : 'text-muted'" :style="paperFormat === 'K80' ? 'font-size: 0.7rem;' : ''">
-              {{ isPreCheck ? 'PHIẾU TẠM TÍNH (PRE-CHECK)' : 'PHIẾU THANH TOÁN (HÓA ĐƠN)' }}
+            <div
+              class="small fw-bold"
+              :class="isPreCheck ? 'text-warning text-dark' : 'text-muted'"
+              :style="paperFormat === 'K80' ? 'font-size: 0.7rem;' : ''"
+            >
+              {{ isPreCheck ? "PHIẾU TẠM TÍNH (PRE-CHECK)" : "PHIẾU THANH TOÁN (HÓA ĐƠN)" }}
             </div>
             <strong class="text-danger" :class="paperFormat === 'K80' ? 'fs-7' : 'fs-5'">{{ invoice.invoiceCode }}</strong>
           </div>
           <div class="text-end">
             <div class="small text-muted" :style="paperFormat === 'K80' ? 'font-size: 0.7rem;' : ''">Giờ in</div>
             <strong :style="paperFormat === 'K80' ? 'font-size: 0.75rem;' : ''">
-              {{ invoice.paidAt ? new Date(invoice.paidAt).toLocaleString('vi-VN') : new Date().toLocaleString('vi-VN') }}
+              {{ invoice.paidAt ? new Date(invoice.paidAt).toLocaleString("vi-VN") : new Date().toLocaleString("vi-VN") }}
             </strong>
           </div>
         </div>
@@ -72,12 +77,16 @@
         <!-- Thông tin khách & Bàn -->
         <div class="p-2.5 bg-light rounded-3 mb-3" :style="paperFormat === 'K80' ? 'font-size: 0.75rem;' : ''">
           <div class="d-flex justify-content-between mb-1">
-            <span class="text-muted">Khách: <strong>{{ invoice.diningSession?.customerName || 'Khách dùng bữa' }}</strong></span>
-            <span class="text-muted">Bàn: <strong class="text-danger">{{ tableNumbers }}</strong></span>
+            <span class="text-muted"
+              >Khách: <strong>{{ invoice.diningSession?.customerName || "Khách dùng bữa" }}</strong></span
+            >
+            <span class="text-muted"
+              >Bàn: <strong class="text-danger">{{ tableNumbers }}</strong></span
+            >
           </div>
           <div class="d-flex justify-content-between">
             <span class="text-muted">Mã bàn: {{ invoice.diningSession?.sessionCode }}</span>
-            <span class="text-muted">Thu ngân / Phục vụ: {{ invoice.cashier?.name || 'Nhân viên phục vụ' }}</span>
+            <span class="text-muted">Thu ngân / Phục vụ: {{ invoice.cashier?.name || "Nhân viên phục vụ" }}</span>
           </div>
         </div>
 
@@ -94,10 +103,12 @@
           <tbody>
             <template v-for="order in invoice.orders" :key="order.id">
               <tr v-for="item in order.items" :key="item.id || item.dish?.id">
-                <td><strong class="text-dark">{{ item.dish?.name || 'Món' }}</strong></td>
+                <td>
+                  <strong class="text-dark">{{ item.dish?.name || "Món" }}</strong>
+                </td>
                 <td class="text-center">{{ item.quantity }}</td>
-                <td class="text-end text-muted">{{ (item.price || 0).toLocaleString('vi-VN') }}</td>
-                <td class="text-end fw-bold">{{ ((item.price || 0) * (item.quantity || 1)).toLocaleString('vi-VN') }}</td>
+                <td class="text-end text-muted">{{ (item.price || 0).toLocaleString("vi-VN") }}</td>
+                <td class="text-end fw-bold">{{ ((item.price || 0) * (item.quantity || 1)).toLocaleString("vi-VN") }}</td>
               </tr>
             </template>
           </tbody>
@@ -107,33 +118,36 @@
         <div class="border-top pt-2" :style="paperFormat === 'K80' ? 'font-size: 0.75rem;' : ''">
           <div class="d-flex justify-content-between mb-1">
             <span class="text-muted">Tổng tiền món:</span>
-            <strong>{{ (invoice.totalAmount || 0).toLocaleString('vi-VN') }}đ</strong>
+            <strong>{{ (invoice.totalAmount || 0).toLocaleString("vi-VN") }}đ</strong>
           </div>
           <div v-if="invoice.discountAmount > 0" class="d-flex justify-content-between mb-1 text-success">
             <span>Giảm giá khuyến mãi:</span>
-            <span>-{{ (invoice.discountAmount || 0).toLocaleString('vi-VN') }}đ</span>
+            <span>-{{ (invoice.discountAmount || 0).toLocaleString("vi-VN") }}đ</span>
           </div>
           <div v-if="invoice.depositDeducted > 0" class="d-flex justify-content-between mb-1 text-primary">
             <span>Khấu trừ tiền cọc giữ chỗ:</span>
-            <span>-{{ (invoice.depositDeducted || 0).toLocaleString('vi-VN') }}đ</span>
+            <span>-{{ (invoice.depositDeducted || 0).toLocaleString("vi-VN") }}đ</span>
           </div>
           <div v-if="invoice.taxAmount > 0" class="d-flex justify-content-between mb-1">
             <span class="text-muted">Thuế VAT ({{ invoice.taxPercent }}%):</span>
-            <span>+{{ (invoice.taxAmount || 0).toLocaleString('vi-VN') }}đ</span>
+            <span>+{{ (invoice.taxAmount || 0).toLocaleString("vi-VN") }}đ</span>
           </div>
 
-          <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-2" :class="paperFormat === 'K80' ? 'border-dashed' : ''">
+          <div
+            class="d-flex justify-content-between align-items-center pt-2 border-top mt-2"
+            :class="paperFormat === 'K80' ? 'border-dashed' : ''"
+          >
             <span class="fw-bold" :class="paperFormat === 'K80' ? 'fs-7' : 'fs-6'">
-              {{ isPreCheck ? 'TỔNG TẠM TÍNH:' : 'TỔNG CẦN THANH TOÁN:' }}
+              {{ isPreCheck ? "TỔNG TẠM TÍNH:" : "TỔNG CẦN THANH TOÁN:" }}
             </span>
             <span class="display-6 fw-bold text-danger brand-font" :class="paperFormat === 'K80' ? 'fs-5' : 'fs-4'">
-              {{ (invoice.finalAmount || 0).toLocaleString('vi-VN') }}đ
+              {{ (invoice.finalAmount || 0).toLocaleString("vi-VN") }}đ
             </span>
           </div>
 
           <div class="d-flex justify-content-between small text-muted mt-1">
             <span>Hình thức:</span>
-            <span>{{ isPreCheck ? 'Chưa thanh toán (Tạm tính)' : paymentMethodLabel }}</span>
+            <span>{{ isPreCheck ? "Chưa thanh toán (Tạm tính)" : paymentMethodLabel }}</span>
           </div>
         </div>
 
@@ -237,7 +251,7 @@ onMounted(async () => {
 }
 .k80-format {
   max-width: 380px;
-  font-family: 'Courier New', Courier, monospace;
+  font-family: "Courier New", Courier, monospace;
 }
 .border-dashed {
   border-style: dashed !important;

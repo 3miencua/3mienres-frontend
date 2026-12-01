@@ -2,35 +2,39 @@
   <div class="resv-page">
     <div class="container">
       <header class="resv-head">
-        <h1 class="sign resv-title">{{ langStore.isEnglish ? 'Book a table' : 'Đặt bàn' }}</h1>
+        <h1 class="sign resv-title">{{ langStore.isEnglish ? "Book a table" : "Đặt bàn" }}</h1>
         <p class="resv-lede">
-          {{ langStore.isEnglish
-            ? 'Pick a time and a table, pre-order if you like. We hold the table for 15 minutes after your arrival time.'
-            : 'Chọn giờ, chọn bàn, đặt món trước nếu muốn. Quán giữ bàn 15 phút sau giờ hẹn.' }}
-          <a href="tel:19001234" class="resv-phone">{{ langStore.isEnglish ? 'Or call 1900 1234' : 'Hoặc gọi 1900 1234' }}</a>
+          {{
+            langStore.isEnglish
+              ? "Pick a time and a table, pre-order if you like. We hold the table for 15 minutes after your arrival time."
+              : "Chọn giờ, chọn bàn, đặt món trước nếu muốn. Quán giữ bàn 15 phút sau giờ hẹn."
+          }}
+          <a href="tel:19001234" class="resv-phone">{{ langStore.isEnglish ? "Or call 1900 1234" : "Hoặc gọi 1900 1234" }}</a>
         </p>
       </header>
 
       <!-- Chưa đăng nhập -->
       <section v-if="!authStore.isAuthenticated" class="resv-gate">
-        <h2 class="gate-title">{{ langStore.isEnglish ? 'Sign in to book online' : 'Đăng nhập để đặt bàn online' }}</h2>
+        <h2 class="gate-title">{{ langStore.isEnglish ? "Sign in to book online" : "Đăng nhập để đặt bàn online" }}</h2>
         <p class="gate-text">
-          {{ langStore.isEnglish
-            ? 'Your booking, deposit and check-in code are kept in your account so you can find them later.'
-            : 'Đơn đặt bàn, tiền cọc và mã check-in được lưu trong tài khoản để bạn tra lại khi cần.' }}
+          {{
+            langStore.isEnglish
+              ? "Your booking, deposit and check-in code are kept in your account so you can find them later."
+              : "Đơn đặt bàn, tiền cọc và mã check-in được lưu trong tài khoản để bạn tra lại khi cần."
+          }}
         </p>
         <div class="gate-actions">
           <router-link to="/login?redirect=/dat-ban" class="btn btn-danger btn-lg px-4">
-            {{ langStore.isEnglish ? 'Sign in' : 'Đăng nhập' }}
+            {{ langStore.isEnglish ? "Sign in" : "Đăng nhập" }}
           </router-link>
           <router-link to="/register" class="btn btn-outline-dark btn-lg px-4">
-            {{ langStore.isEnglish ? 'Create an account' : 'Tạo tài khoản' }}
+            {{ langStore.isEnglish ? "Create an account" : "Tạo tài khoản" }}
           </router-link>
         </div>
         <p class="gate-alt">
-          {{ langStore.isEnglish ? 'Prefer not to sign up? Call' : 'Không muốn tạo tài khoản? Gọi' }}
+          {{ langStore.isEnglish ? "Prefer not to sign up? Call" : "Không muốn tạo tài khoản? Gọi" }}
           <a href="tel:19001234">1900 1234</a>
-          {{ langStore.isEnglish ? 'and we will book for you.' : 'để quán đặt giúp.' }}
+          {{ langStore.isEnglish ? "and we will book for you." : "để quán đặt giúp." }}
         </p>
       </section>
 
@@ -46,11 +50,7 @@
       <!-- Các bước đặt bàn -->
       <div v-else>
         <ol class="steps" :aria-label="langStore.isEnglish ? 'Booking steps' : 'Các bước đặt bàn'">
-          <li
-            v-for="s in steps"
-            :key="s.n"
-            :class="['step', { current: currentStep === s.n, done: currentStep > s.n }]"
-          >
+          <li v-for="s in steps" :key="s.n" :class="['step', { current: currentStep === s.n, done: currentStep > s.n }]">
             <button
               type="button"
               class="step-btn"
@@ -251,9 +251,18 @@ const removePreOrderDish = (dishId) => {
 const validateAndNext = (step) => {
   stepError.value = "";
   if (step === 1) {
-    if (!form.customerName.trim()) { stepError.value = "Vui lòng nhập họ và tên"; return; }
-    if (!form.customerPhone.trim()) { stepError.value = "Vui lòng nhập số điện thoại"; return; }
-    if (!form.guestsCount || form.guestsCount < 1) { stepError.value = "Vui lòng nhập số lượng khách hợp lệ (tối thiểu 1 người)"; return; }
+    if (!form.customerName.trim()) {
+      stepError.value = "Vui lòng nhập họ và tên";
+      return;
+    }
+    if (!form.customerPhone.trim()) {
+      stepError.value = "Vui lòng nhập số điện thoại";
+      return;
+    }
+    if (!form.guestsCount || form.guestsCount < 1) {
+      stepError.value = "Vui lòng nhập số lượng khách hợp lệ (tối thiểu 1 người)";
+      return;
+    }
     // Nếu thời gian khởi tạo trước đó đã trôi vào quá khứ, tự động làm mới lại
     if (!form.startAt || new Date(form.startAt) <= new Date()) {
       initDefaultTime();
@@ -261,13 +270,20 @@ const validateAndNext = (step) => {
     currentStep.value = 2;
     fetchOccupiedTables();
   } else if (step === 2) {
-    if (!form.startAt) { stepError.value = "Vui lòng chọn thời gian bắt đầu dùng bữa"; return; }
-    const chosenTime = new Date(form.startAt);
-    if (Number.isNaN(chosenTime.getTime()) || chosenTime <= new Date()) {
-      stepError.value = "Thời gian bắt đầu phải là thời điểm hợp lệ trong tương lai. Vui lòng chọn lại ngày và giờ trước khi qua Bước 3!";
+    if (!form.startAt) {
+      stepError.value = "Vui lòng chọn thời gian bắt đầu dùng bữa";
       return;
     }
-    if (!form.tableIds || form.tableIds.length === 0) { stepError.value = "Vui lòng chọn 1 bàn mong muốn"; return; }
+    const chosenTime = new Date(form.startAt);
+    if (Number.isNaN(chosenTime.getTime()) || chosenTime <= new Date()) {
+      stepError.value =
+        "Thời gian bắt đầu phải là thời điểm hợp lệ trong tương lai. Vui lòng chọn lại ngày và giờ trước khi qua Bước 3!";
+      return;
+    }
+    if (!form.tableIds || form.tableIds.length === 0) {
+      stepError.value = "Vui lòng chọn 1 bàn mong muốn";
+      return;
+    }
     currentStep.value = 3;
   }
 };
@@ -369,7 +385,7 @@ watch(
   () => route.query.preDishId,
   () => {
     checkPreSelectedDish();
-  }
+  },
 );
 </script>
 
@@ -421,14 +437,24 @@ watch(
   color: var(--cham);
   margin-bottom: 0.5rem;
 }
-.gate-text { color: var(--muted); margin-bottom: 1.5rem; }
-.gate-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.gate-text {
+  color: var(--muted);
+  margin-bottom: 1.5rem;
+}
+.gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
 .gate-alt {
   margin: 1.25rem 0 0;
   font-size: 0.875rem;
   color: var(--muted);
 }
-.gate-alt a { font-weight: 600; color: var(--cham); }
+.gate-alt a {
+  font-weight: 600;
+  color: var(--cham);
+}
 
 /* Thanh bước */
 .steps {
@@ -463,14 +489,27 @@ watch(
   font-weight: 700;
   border: 1.5px solid currentColor;
 }
-.step-label { font-weight: 600; font-size: 0.9375rem; }
-.step.done .step-btn { color: var(--cham); }
-.step.done .step-num { background: var(--cham); border-color: var(--cham); color: #fff; }
+.step-label {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+.step.done .step-btn {
+  color: var(--cham);
+}
+.step.done .step-num {
+  background: var(--cham);
+  border-color: var(--cham);
+  color: #fff;
+}
 .step.current .step-btn {
   color: var(--cua);
   border-bottom-color: var(--cua);
 }
-.step.current .step-num { background: var(--cua); border-color: var(--cua); color: #fff; }
+.step.current .step-num {
+  background: var(--cua);
+  border-color: var(--cua);
+  color: #fff;
+}
 
 /* Bố cục 2 cột: bước hiện tại + phiếu */
 .resv-layout {
@@ -492,17 +531,37 @@ watch(
 }
 
 @media (max-width: 1199.98px) {
-  .resv-layout { grid-template-columns: minmax(0, 1fr) 280px; gap: 1.5rem; }
+  .resv-layout {
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 1.5rem;
+  }
 }
 @media (max-width: 991.98px) {
-  .resv-layout { grid-template-columns: 1fr; }
-  .resv-ticket { position: static; }
+  .resv-layout {
+    grid-template-columns: 1fr;
+  }
+  .resv-ticket {
+    position: static;
+  }
 }
 @media (max-width: 575.98px) {
-  .resv-page { padding-top: 1.5rem; }
-  .resv-panel { padding: 1.25rem; min-height: 0; }
-  .resv-gate { padding: 1.5rem 1.25rem; }
-  .step-btn { flex-direction: column; gap: 0.3rem; text-align: center; }
-  .step-label { font-size: 0.75rem; }
+  .resv-page {
+    padding-top: 1.5rem;
+  }
+  .resv-panel {
+    padding: 1.25rem;
+    min-height: 0;
+  }
+  .resv-gate {
+    padding: 1.5rem 1.25rem;
+  }
+  .step-btn {
+    flex-direction: column;
+    gap: 0.3rem;
+    text-align: center;
+  }
+  .step-label {
+    font-size: 0.75rem;
+  }
 }
 </style>

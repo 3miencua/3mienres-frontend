@@ -1,11 +1,7 @@
 <template>
   <Teleport to="body">
     <Transition name="modal">
-      <div
-        v-if="modelValue"
-        class="base-modal-backdrop d-flex align-items-center justify-content-center"
-        @click.self="close"
-      >
+      <div v-if="modelValue" class="base-modal-backdrop d-flex align-items-center justify-content-center" @click.self="close">
         <div class="base-modal-dialog" :class="`base-modal-${size}`" role="dialog" aria-modal="true">
           <div class="base-modal-content bg-white rounded-5 shadow-lg">
             <slot />
@@ -50,10 +46,18 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKeydown));
   width: 100%;
   margin: auto;
 }
-.base-modal-sm { max-width: 420px; }
-.base-modal-md { max-width: 560px; }
-.base-modal-lg { max-width: 800px; }
-.base-modal-xl { max-width: 1100px; }
+.base-modal-sm {
+  max-width: 420px;
+}
+.base-modal-md {
+  max-width: 560px;
+}
+.base-modal-lg {
+  max-width: 800px;
+}
+.base-modal-xl {
+  max-width: 1100px;
+}
 .modal-enter-active,
 .modal-leave-active {
   transition: opacity 0.2s ease;

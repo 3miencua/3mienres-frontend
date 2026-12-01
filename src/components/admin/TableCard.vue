@@ -1,57 +1,57 @@
 <script setup>
-import { computed } from 'vue'
+import { computed } from "vue";
 
 const props = defineProps({
   table: { type: Object, required: true },
   connectedNumbers: { type: Array, default: () => [] },
   isDragSource: { type: Boolean, default: false },
   isDropTarget: { type: Boolean, default: false },
-  dragSourceNumber: { type: String, default: '' },
-})
+  dragSourceNumber: { type: String, default: "" },
+});
 
-const emit = defineEmits(['drag-start', 'drag-end', 'drag-over', 'drag-leave', 'drop', 'edit', 'delete'])
+const emit = defineEmits(["drag-start", "drag-end", "drag-over", "drag-leave", "drop", "edit", "delete"]);
 
 const statusColors = {
-  AVAILABLE: '#22c55e',
-  RESERVED: '#f59e0b',
-  OCCUPIED: '#ef4444',
-  MAINTENANCE: '#6b7280',
-}
+  AVAILABLE: "#22c55e",
+  RESERVED: "#f59e0b",
+  OCCUPIED: "#ef4444",
+  MAINTENANCE: "#6b7280",
+};
 
-const isUpcoming = computed(() => !!props.table.upcomingReservation && props.table.status === 'AVAILABLE')
+const isUpcoming = computed(() => !!props.table.upcomingReservation && props.table.status === "AVAILABLE");
 
 const borderClass = computed(() => {
-  if (isUpcoming.value) return 'border-upcoming'
+  if (isUpcoming.value) return "border-upcoming";
   const map = {
-    AVAILABLE: 'border-available',
-    RESERVED: 'border-reserved',
-    OCCUPIED: 'border-occupied',
-    MAINTENANCE: 'border-maintenance',
-  }
-  return map[props.table.status] || ''
-})
+    AVAILABLE: "border-available",
+    RESERVED: "border-reserved",
+    OCCUPIED: "border-occupied",
+    MAINTENANCE: "border-maintenance",
+  };
+  return map[props.table.status] || "";
+});
 
 const markerColor = computed(() => {
-  if (isUpcoming.value) return '#f59e0b'
-  return statusColors[props.table.status] || '#6b7280'
-})
+  if (isUpcoming.value) return "#f59e0b";
+  return statusColors[props.table.status] || "#6b7280";
+});
 
 const upcomingTooltip = computed(() => {
-  if (!props.table.upcomingReservation) return ''
-  const u = props.table.upcomingReservation
-  const timeStr = new Date(u.startAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
-  return `Lịch đặt sắp tới: ${u.customerName} (${u.guestsCount} khách) lúc ${timeStr} - Mã ${u.reservationCode}`
-})
+  if (!props.table.upcomingReservation) return "";
+  const u = props.table.upcomingReservation;
+  const timeStr = new Date(u.startAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+  return `Lịch đặt sắp tới: ${u.customerName} (${u.guestsCount} khách) lúc ${timeStr} - Mã ${u.reservationCode}`;
+});
 
 function onDragStart(e) {
-  e.dataTransfer.setData('text/plain', props.table.id)
-  e.dataTransfer.effectAllowed = 'link'
-  emit('drag-start', props.table)
+  e.dataTransfer.setData("text/plain", props.table.id);
+  e.dataTransfer.effectAllowed = "link";
+  emit("drag-start", props.table);
 }
 
 function onDragOver(e) {
-  e.dataTransfer.dropEffect = 'link'
-  emit('drag-over', props.table)
+  e.dataTransfer.dropEffect = "link";
+  emit("drag-over", props.table);
 }
 </script>
 
@@ -77,33 +77,26 @@ function onDragOver(e) {
       <div class="d-flex align-items-center justify-content-between gap-1">
         <span class="card-cap">{{ table.capacity }} chỗ</span>
         <span v-if="isUpcoming" class="upcoming-badge" :title="upcomingTooltip">
-          <i class="fa-solid fa-clock me-0.5"></i>{{ new Date(table.upcomingReservation.startAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) }}
+          <i class="fa-solid fa-clock me-0.5"></i
+          >{{ new Date(table.upcomingReservation.startAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) }}
         </span>
       </div>
       <span v-if="connectedNumbers.length" class="card-links" :title="`Ghép với: ${connectedNumbers.join(', ')}`">
-        🔗 {{ connectedNumbers.join(', ') }}
+        🔗 {{ connectedNumbers.join(", ") }}
       </span>
     </div>
 
     <!-- Drop target callout -->
     <div v-else class="card-info drop-hint text-warning fw-bold">
-      <i class="fa-solid fa-link me-1"></i>Ghép với {{ dragSourceNumber || 'bàn' }}
+      <i class="fa-solid fa-link me-1"></i>Ghép với {{ dragSourceNumber || "bàn" }}
     </div>
 
     <!-- Quick action buttons on hover -->
     <div class="card-actions" @click.stop>
-      <button
-        @click.stop="emit('edit', table)"
-        class="action-btn text-primary"
-        title="Chỉnh sửa bàn"
-      >
+      <button @click.stop="emit('edit', table)" class="action-btn text-primary" title="Chỉnh sửa bàn">
         <i class="fa-solid fa-pen-to-square"></i>
       </button>
-      <button
-        @click.stop="emit('delete', table)"
-        class="action-btn text-danger"
-        title="Xóa bàn"
-      >
+      <button @click.stop="emit('delete', table)" class="action-btn text-danger" title="Xóa bàn">
         <i class="fa-solid fa-trash-can"></i>
       </button>
     </div>
@@ -129,7 +122,7 @@ function onDragOver(e) {
   transition: all 0.18s ease;
 }
 .compact-card:hover {
-  box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
   transform: translateY(-1px);
 }
 .compact-card:active {
@@ -146,7 +139,7 @@ function onDragOver(e) {
   font-weight: 800;
   font-size: 11px;
   flex-shrink: 0;
-  text-shadow: 0 1px 2px rgba(0,0,0,0.25);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 .card-info {
   display: flex;
@@ -192,7 +185,9 @@ function onDragOver(e) {
   border-radius: 4px;
   cursor: pointer;
   opacity: 0.75;
-  transition: opacity 0.15s, transform 0.15s;
+  transition:
+    opacity 0.15s,
+    transform 0.15s;
 }
 .action-btn:hover {
   opacity: 1;
@@ -210,11 +205,21 @@ function onDragOver(e) {
   color: #94a3b8;
 }
 
-.border-available { border-color: #86efac; }
-.border-reserved { border-color: #fcd34d; }
-.border-occupied { border-color: #fca5a5; }
-.border-maintenance { border-color: #d1d5db; }
-.border-upcoming { border-color: #f59e0b; }
+.border-available {
+  border-color: #86efac;
+}
+.border-reserved {
+  border-color: #fcd34d;
+}
+.border-occupied {
+  border-color: #fca5a5;
+}
+.border-maintenance {
+  border-color: #d1d5db;
+}
+.border-upcoming {
+  border-color: #f59e0b;
+}
 
 .upcoming-highlight {
   background: #fffdf5;

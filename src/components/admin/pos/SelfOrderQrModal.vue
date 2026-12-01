@@ -1,5 +1,12 @@
 <template>
-  <div class="modal d-block pos-backdrop" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="qr-title" @click.self="$emit('close')">
+  <div
+    class="modal d-block pos-backdrop"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="qr-title"
+    @click.self="$emit('close')"
+  >
     <div class="modal-dialog modal-dialog-centered" style="max-width: 420px">
       <div class="modal-content pos-modal">
         <header class="pos-modal-head">
@@ -23,7 +30,7 @@
             <span class="qr-url">{{ targetUrl }}</span>
             <button type="button" class="btn btn-sm btn-outline-dark" @click="copyLink">
               <i :class="copied ? 'fa-solid fa-check' : 'fa-regular fa-copy'" class="me-1" aria-hidden="true"></i>
-              {{ copied ? 'Đã chép' : 'Chép link' }}
+              {{ copied ? "Đã chép" : "Chép link" }}
             </button>
           </div>
         </div>
@@ -77,7 +84,11 @@ const copyLink = async () => {
   border: 2px solid var(--cham);
   border-radius: var(--r-md);
 }
-.qr-frame img { width: 100%; height: 100%; object-fit: contain; }
+.qr-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 .qr-link {
   display: flex;
   align-items: center;
@@ -94,5 +105,7 @@ const copyLink = async () => {
   color: var(--muted);
   overflow-wrap: anywhere;
 }
-.qr-link .btn { white-space: nowrap; }
+.qr-link .btn {
+  white-space: nowrap;
+}
 </style>

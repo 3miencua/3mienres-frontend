@@ -5,11 +5,8 @@
         <div class="modal-body text-center p-3">
           <!-- Icon -->
           <div
-            :class="[
-              'rounded-circle d-inline-flex align-items-center justify-content-center mb-3',
-              iconBgClass
-            ]"
-            style="width: 56px; height: 56px;"
+            :class="['rounded-circle d-inline-flex align-items-center justify-content-center mb-3', iconBgClass]"
+            style="width: 56px; height: 56px"
           >
             <i :class="[icon, 'fs-3', iconTextClass]"></i>
           </div>
@@ -20,7 +17,7 @@
           </h5>
 
           <!-- Message -->
-          <p class="text-secondary small mb-4 leading-relaxed" style="font-size: 0.84rem;">
+          <p class="text-secondary small mb-4 leading-relaxed" style="font-size: 0.84rem">
             {{ message }}
           </p>
 
@@ -92,31 +89,46 @@ defineEmits(["confirm", "cancel"]);
 
 const iconBgClass = computed(() => {
   switch (props.confirmVariant) {
-    case "danger": return "bg-danger bg-opacity-10";
-    case "warning": return "bg-warning bg-opacity-15";
-    case "success": return "bg-success bg-opacity-10";
-    case "dark": return "bg-dark bg-opacity-10";
-    default: return "bg-primary bg-opacity-10";
+    case "danger":
+      return "bg-danger bg-opacity-10";
+    case "warning":
+      return "bg-warning bg-opacity-15";
+    case "success":
+      return "bg-success bg-opacity-10";
+    case "dark":
+      return "bg-dark bg-opacity-10";
+    default:
+      return "bg-primary bg-opacity-10";
   }
 });
 
 const iconTextClass = computed(() => {
   switch (props.confirmVariant) {
-    case "danger": return "text-danger";
-    case "warning": return "text-warning";
-    case "success": return "text-success";
-    case "dark": return "text-dark";
-    default: return "text-primary";
+    case "danger":
+      return "text-danger";
+    case "warning":
+      return "text-warning";
+    case "success":
+      return "text-success";
+    case "dark":
+      return "text-dark";
+    default:
+      return "text-primary";
   }
 });
 
 const confirmButtonClass = computed(() => {
   switch (props.confirmVariant) {
-    case "danger": return "btn-danger";
-    case "warning": return "btn-warning text-dark";
-    case "success": return "btn-success";
-    case "dark": return "btn-dark";
-    default: return "btn-primary";
+    case "danger":
+      return "btn-danger";
+    case "warning":
+      return "btn-warning text-dark";
+    case "success":
+      return "btn-success";
+    case "dark":
+      return "btn-dark";
+    default:
+      return "btn-primary";
   }
 });
 </script>

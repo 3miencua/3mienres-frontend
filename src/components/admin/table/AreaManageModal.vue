@@ -44,9 +44,7 @@
               </button>
             </div>
           </div>
-          <p v-else class="text-muted small text-center py-2 mb-0" style="font-size: 0.7rem">
-            Chưa có khu vực nào
-          </p>
+          <p v-else class="text-muted small text-center py-2 mb-0" style="font-size: 0.7rem">Chưa có khu vực nào</p>
         </div>
       </div>
     </div>

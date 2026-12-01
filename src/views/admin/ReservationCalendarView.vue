@@ -6,9 +6,7 @@
         <h2 class="fw-bold brand-font mb-1 text-dark">
           <i class="fa-solid fa-calendar-days text-danger me-2"></i>Lịch Đặt Bàn (Reservation Calendar)
         </h2>
-        <p class="text-muted small mb-0">
-          Quan sát trực quan mật độ và lịch hẹn khách đặt bàn theo Ngày, Tuần và Toàn Tháng
-        </p>
+        <p class="text-muted small mb-0">Quan sát trực quan mật độ và lịch hẹn khách đặt bàn theo Ngày, Tuần và Toàn Tháng</p>
       </div>
 
       <!-- Navigation & Mode Switcher -->
@@ -17,19 +15,28 @@
         <div class="btn-group btn-group-sm p-1 bg-light border rounded-pill shadow-2xs">
           <button
             @click="currentViewMode = 'month'"
-            :class="['btn rounded-pill px-3 fw-bold fs-8', currentViewMode === 'month' ? 'btn-danger text-white' : 'btn-light text-dark']"
+            :class="[
+              'btn rounded-pill px-3 fw-bold fs-8',
+              currentViewMode === 'month' ? 'btn-danger text-white' : 'btn-light text-dark',
+            ]"
           >
             <i class="fa-solid fa-calendar-days me-1"></i> Tháng
           </button>
           <button
             @click="currentViewMode = 'week'"
-            :class="['btn rounded-pill px-3 fw-bold fs-8', currentViewMode === 'week' ? 'btn-danger text-white' : 'btn-light text-dark']"
+            :class="[
+              'btn rounded-pill px-3 fw-bold fs-8',
+              currentViewMode === 'week' ? 'btn-danger text-white' : 'btn-light text-dark',
+            ]"
           >
             <i class="fa-solid fa-calendar-week me-1"></i> Tuần
           </button>
           <button
             @click="currentViewMode = 'day'"
-            :class="['btn rounded-pill px-3 fw-bold fs-8', currentViewMode === 'day' ? 'btn-danger text-white' : 'btn-light text-dark']"
+            :class="[
+              'btn rounded-pill px-3 fw-bold fs-8',
+              currentViewMode === 'day' ? 'btn-danger text-white' : 'btn-light text-dark',
+            ]"
           >
             <i class="fa-solid fa-calendar-day me-1"></i> Ngày
           </button>
@@ -40,9 +47,7 @@
           <button @click="navigateDate(-1)" class="btn btn-sm btn-light rounded-circle px-2 py-1" title="Trước">
             <i class="fa-solid fa-chevron-left fs-8"></i>
           </button>
-          <button @click="goToToday" class="btn btn-sm btn-outline-danger rounded-pill px-2.5 py-1 fw-bold fs-8">
-            Hôm Nay
-          </button>
+          <button @click="goToToday" class="btn btn-sm btn-outline-danger rounded-pill px-2.5 py-1 fw-bold fs-8">Hôm Nay</button>
           <button @click="navigateDate(1)" class="btn btn-sm btn-light rounded-circle px-2 py-1" title="Sau">
             <i class="fa-solid fa-chevron-right fs-8"></i>
           </button>
@@ -71,7 +76,7 @@
 
       <!-- Filters: Status & Area -->
       <div class="d-flex gap-2 align-items-center flex-wrap">
-        <select v-model="filterStatus" class="form-select form-select-sm fs-8 fw-semibold" style="width: 150px;">
+        <select v-model="filterStatus" class="form-select form-select-sm fs-8 fw-semibold" style="width: 150px">
           <option value="">Tất cả trạng thái</option>
           <option value="CONFIRMED">Đã duyệt (Confirmed)</option>
           <option value="ARRIVED">Đang ăn (Arrived)</option>
@@ -80,7 +85,7 @@
           <option value="COMPLETED">Hoàn tất (Completed)</option>
         </select>
 
-        <select v-model="filterArea" class="form-select form-select-sm fs-8 fw-semibold" style="width: 160px;">
+        <select v-model="filterArea" class="form-select form-select-sm fs-8 fw-semibold" style="width: 160px">
           <option value="">Tất cả khu vực</option>
           <option v-for="area in tableStore.areas" :key="area.id" :value="area.id">
             {{ area.name }}
@@ -122,7 +127,7 @@
           </div>
           <div>
             <small class="text-muted fs-8 d-block">Tiền Cọc Thu Được</small>
-            <strong class="text-success fs-5">{{ totalDeposit.toLocaleString('vi-VN') }}đ</strong>
+            <strong class="text-success fs-5">{{ totalDeposit.toLocaleString("vi-VN") }}đ</strong>
           </div>
         </div>
       </div>
@@ -134,7 +139,7 @@
           </div>
           <div>
             <small class="text-muted fs-8 d-block">Đã Check-in / Đến Ăn</small>
-            <strong class="text-primary fs-5">{{ countStatus('ARRIVED') + countStatus('COMPLETED') }} đơn</strong>
+            <strong class="text-primary fs-5">{{ countStatus("ARRIVED") + countStatus("COMPLETED") }} đơn</strong>
           </div>
         </div>
       </div>
@@ -224,10 +229,12 @@ const filteredReservations = computed(() => {
   return rawReservations.value.filter((r) => {
     if (filterStatus.value && r.status !== filterStatus.value) return false;
     if (filterArea.value) {
-      const hasArea = r.tables && r.tables.some((t) => {
-        const areaId = (t.area?.id || t.area || t.areaId || "").toString();
-        return areaId === filterArea.value.toString();
-      });
+      const hasArea =
+        r.tables &&
+        r.tables.some((t) => {
+          const areaId = (t.area?.id || t.area || t.areaId || "").toString();
+          return areaId === filterArea.value.toString();
+        });
       if (!hasArea) return false;
     }
     return true;
@@ -240,9 +247,7 @@ const totalGuests = computed(() => {
 });
 
 const totalDeposit = computed(() => {
-  return filteredReservations.value
-    .filter((r) => r.depositStatus === "PAID")
-    .reduce((sum, r) => sum + (r.depositAmount || 0), 0);
+  return filteredReservations.value.filter((r) => r.depositStatus === "PAID").reduce((sum, r) => sum + (r.depositAmount || 0), 0);
 });
 
 const countStatus = (status) => {
@@ -296,7 +301,7 @@ const monthCalendarDays = computed(() => {
 
   // 2. Ngày trong tháng hiện tại
   for (let i = 1; i <= lastDayOfMonth.getDate(); i++) {
-    const dateString = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+    const dateString = `${year}-${String(month + 1).padStart(2, "0")}-${String(i).padStart(2, "0")}`;
     days.push({
       dateString,
       dayNumber: i,
@@ -418,9 +423,7 @@ const handleDepositModalSubmit = async ({ reservationId, paymentMethod }) => {
 
 const handleCheckInFromModal = async (reservation) => {
   try {
-    const tableIds = reservation.tables && reservation.tables.length > 0
-      ? reservation.tables.map((t) => t.id || t)
-      : [];
+    const tableIds = reservation.tables && reservation.tables.length > 0 ? reservation.tables.map((t) => t.id || t) : [];
     await sessionStore.checkInReservation(reservation.id, reservation.guestsCount, tableIds);
     toast.success(`Check-in mở bàn thành công cho khách hàng ${reservation.customerName}!`);
     selectedReservation.value = null;

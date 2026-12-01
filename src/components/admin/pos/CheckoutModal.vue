@@ -1,11 +1,18 @@
 <template>
-  <div class="modal d-block pos-backdrop" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="pay-title" @click.self="$emit('close')">
+  <div
+    class="modal d-block pos-backdrop"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pay-title"
+    @click.self="$emit('close')"
+  >
     <div class="modal-dialog modal-dialog-centered">
       <form class="modal-content pay" @submit.prevent="submit">
         <header class="pay-head">
           <div>
             <h2 id="pay-title" class="sign pay-title">Thanh toán bàn {{ tableNumbers }}</h2>
-            <p class="pay-sub">{{ session.customerName || 'Khách tại quán' }}, {{ session.actualGuestsCount || 1 }} người</p>
+            <p class="pay-sub">{{ session.customerName || "Khách tại quán" }}, {{ session.actualGuestsCount || 1 }} người</p>
           </div>
           <button type="button" class="btn-close" aria-label="Đóng" @click="$emit('close')"></button>
         </header>
@@ -26,11 +33,25 @@
           <div class="row g-3 mb-3">
             <div class="col-sm-6">
               <label class="field-label" for="pay-voucher">Mã giảm giá</label>
-              <input id="pay-voucher" v-model="form.voucherCode" type="text" class="form-control text-uppercase" autocomplete="off" />
+              <input
+                id="pay-voucher"
+                v-model="form.voucherCode"
+                type="text"
+                class="form-control text-uppercase"
+                autocomplete="off"
+              />
             </div>
             <div class="col-sm-6">
               <label class="field-label" for="pay-discount">Giảm thêm (đồng)</label>
-              <input id="pay-discount" v-model.number="form.discountAmount" type="number" min="0" step="1000" inputmode="numeric" class="form-control" />
+              <input
+                id="pay-discount"
+                v-model.number="form.discountAmount"
+                type="number"
+                min="0"
+                step="1000"
+                inputmode="numeric"
+                class="form-control"
+              />
             </div>
           </div>
 
@@ -47,7 +68,7 @@
                 :aria-checked="form.taxPercent === v"
                 @click="form.taxPercent = v"
               >
-                {{ v === 0 ? 'Không tính' : `${v}%` }}
+                {{ v === 0 ? "Không tính" : `${v}%` }}
               </button>
             </div>
           </div>
@@ -59,7 +80,7 @@
           <button type="button" class="btn btn-outline-dark" @click="$emit('close')">Đóng</button>
           <button type="submit" class="btn btn-dark btn-lg" :disabled="submitting">
             <span v-if="submitting" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-            {{ isOnline ? `Tạo mã ${methodLabel}` : 'Thu tiền và trả bàn' }}
+            {{ isOnline ? `Tạo mã ${methodLabel}` : "Thu tiền và trả bàn" }}
           </button>
         </footer>
       </form>
@@ -131,7 +152,9 @@ const tableNumbers = computed(() => {
 </script>
 
 <style scoped>
-.pos-backdrop { background: rgba(16, 24, 42, 0.55); }
+.pos-backdrop {
+  background: rgba(16, 24, 42, 0.55);
+}
 .pay {
   border: 0;
   border-radius: var(--r-lg);
@@ -152,10 +175,21 @@ const tableNumbers = computed(() => {
   color: var(--cham);
   margin: 0;
 }
-.pay-sub { margin: 0.35rem 0 0; color: var(--muted); }
-.pay-body { padding: 1.25rem 1.5rem; }
-fieldset { border: 0; padding: 0; margin: 0; }
-legend { float: none; }
+.pay-sub {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+}
+.pay-body {
+  padding: 1.25rem 1.5rem;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+legend {
+  float: none;
+}
 
 .methods {
   display: grid;
@@ -180,12 +214,30 @@ legend { float: none; }
   cursor: pointer;
   text-align: center;
 }
-.method i { font-size: 1.25rem; color: var(--muted); }
-.method:hover { border-color: var(--cham); }
-.method.on { border-color: var(--cham); background: var(--cham); color: #fff; }
-.method.on i { color: #fff; }
-.method:focus-within { outline: 3px solid var(--cua); outline-offset: 2px; }
-.pay-hint { margin: 0.5rem 0 0; font-size: 0.875rem; color: var(--muted); }
+.method i {
+  font-size: 1.25rem;
+  color: var(--muted);
+}
+.method:hover {
+  border-color: var(--cham);
+}
+.method.on {
+  border-color: var(--cham);
+  background: var(--cham);
+  color: #fff;
+}
+.method.on i {
+  color: #fff;
+}
+.method:focus-within {
+  outline: 3px solid var(--cua);
+  outline-offset: 2px;
+}
+.pay-hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
 
 .pay-foot {
   display: grid;
@@ -194,9 +246,19 @@ legend { float: none; }
   padding: 1rem 1.5rem 1.25rem;
   border-top: 1px solid var(--line);
 }
-.pay-foot .btn { min-height: 48px; font-weight: 700; }
+.pay-foot .btn {
+  min-height: 48px;
+  font-weight: 700;
+}
 @media (max-width: 575.98px) {
-  .methods { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .pay-head, .pay-body, .pay-foot { padding-left: 1rem; padding-right: 1rem; }
+  .methods {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .pay-head,
+  .pay-body,
+  .pay-foot {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
 }
 </style>

@@ -1,10 +1,12 @@
 <template>
   <div class="step-panel">
-    <h2 class="panel-title">{{ isEnglish ? 'Want dishes ready when you sit down?' : 'Muốn món lên ngay khi ngồi vào bàn?' }}</h2>
+    <h2 class="panel-title">{{ isEnglish ? "Want dishes ready when you sit down?" : "Muốn món lên ngay khi ngồi vào bàn?" }}</h2>
     <p class="panel-sub">
-      {{ isEnglish
-        ? 'Optional. Pre-ordered dishes need a 50% deposit, deducted from your bill.'
-        : 'Không bắt buộc. Món đặt trước cần cọc 50%, được trừ vào hóa đơn.' }}
+      {{
+        isEnglish
+          ? "Optional. Pre-ordered dishes need a 50% deposit, deducted from your bill."
+          : "Không bắt buộc. Món đặt trước cần cọc 50%, được trừ vào hóa đơn."
+      }}
     </p>
 
     <div class="pick-tools">
@@ -17,7 +19,7 @@
       />
       <div v-if="menuCategories.length" class="chip-row" role="group" :aria-label="isEnglish ? 'Category' : 'Danh mục'">
         <button type="button" :class="['chip', { on: selectedCategory === 'ALL' }]" @click="selectedCategory = 'ALL'">
-          {{ isEnglish ? 'All' : 'Tất cả' }}
+          {{ isEnglish ? "All" : "Tất cả" }}
         </button>
         <button
           v-for="cat in menuCategories"
@@ -33,17 +35,10 @@
 
     <ul class="pick-list">
       <li v-for="dish in filteredDishes" :key="dish.id" :class="['pick-row', { has: qtyOf(dish.id) > 0 }]">
-        <img
-          :src="getImageUrl(dish.image)"
-          alt=""
-          class="pick-thumb"
-          width="56"
-          height="56"
-          loading="lazy"
-        />
+        <img :src="getImageUrl(dish.image)" alt="" class="pick-thumb" width="56" height="56" loading="lazy" />
         <div class="pick-info">
           <span class="pick-name">{{ dish.name }}</span>
-          <span class="pick-price">{{ dish.price.toLocaleString('vi-VN') }}đ</span>
+          <span class="pick-price">{{ dish.price.toLocaleString("vi-VN") }}đ</span>
         </div>
         <button
           v-if="qtyOf(dish.id) === 0"
@@ -52,7 +47,7 @@
           :aria-label="(isEnglish ? 'Add ' : 'Thêm ') + dish.name"
           @click="$emit('update-qty', dish.id, 1)"
         >
-          {{ isEnglish ? 'Add' : 'Thêm' }}
+          {{ isEnglish ? "Add" : "Thêm" }}
         </button>
         <div v-else class="qty" role="group" :aria-label="dish.name">
           <button
@@ -75,25 +70,38 @@
         </div>
       </li>
       <li v-if="filteredDishes.length === 0" class="pick-empty">
-        {{ dishes.length
-          ? (isEnglish ? 'No dish matches. Try another word or category.' : 'Không có món khớp. Thử từ khác hoặc danh mục khác.')
-          : (isEnglish ? 'The menu did not load. You can skip this step and order at the table.' : 'Chưa tải được thực đơn. Bạn có thể bỏ qua bước này và gọi món tại bàn.') }}
+        {{
+          dishes.length
+            ? isEnglish
+              ? "No dish matches. Try another word or category."
+              : "Không có món khớp. Thử từ khác hoặc danh mục khác."
+            : isEnglish
+              ? "The menu did not load. You can skip this step and order at the table."
+              : "Chưa tải được thực đơn. Bạn có thể bỏ qua bước này và gọi món tại bàn."
+        }}
       </li>
     </ul>
 
     <p v-if="selectedDishesList.length" class="pick-sum">
       {{ isEnglish ? `${itemCount} dishes, ` : `${itemCount} món, ` }}
-      <strong>{{ preOrderTotal.toLocaleString('vi-VN') }}đ</strong><span>{{ isEnglish ? ', deposit' : ', cọc' }} {{ totalDeposit.toLocaleString('vi-VN') }}đ</span>
+      <strong>{{ preOrderTotal.toLocaleString("vi-VN") }}đ</strong
+      ><span>{{ isEnglish ? ", deposit" : ", cọc" }} {{ totalDeposit.toLocaleString("vi-VN") }}đ</span>
     </p>
 
     <div class="panel-actions">
       <button type="button" @click="$emit('back')" class="btn btn-outline-dark">
-        {{ isEnglish ? 'Back' : 'Quay lại' }}
+        {{ isEnglish ? "Back" : "Quay lại" }}
       </button>
       <button type="button" @click="$emit('next')" class="btn btn-danger btn-lg px-4">
-        {{ selectedDishesList.length
-          ? (isEnglish ? 'Review booking' : 'Xem lại đơn')
-          : (isEnglish ? 'Skip, order at the table' : 'Bỏ qua, gọi món tại bàn') }}
+        {{
+          selectedDishesList.length
+            ? isEnglish
+              ? "Review booking"
+              : "Xem lại đơn"
+            : isEnglish
+              ? "Skip, order at the table"
+              : "Bỏ qua, gọi món tại bàn"
+        }}
       </button>
     </div>
   </div>
@@ -194,7 +202,9 @@ const itemCount = computed(() => selectedDishesList.value.reduce((n, i) => n + i
   padding: 0.65rem 0.25rem;
   border-bottom: 1px solid var(--line);
 }
-.pick-row.has { background: var(--cua-soft); }
+.pick-row.has {
+  background: var(--cua-soft);
+}
 .pick-thumb {
   width: 56px;
   height: 56px;
@@ -221,7 +231,9 @@ const itemCount = computed(() => selectedDishesList.value.reduce((n, i) => n + i
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-.pick-add { min-width: 72px; }
+.pick-add {
+  min-width: 72px;
+}
 .qty {
   display: flex;
   align-items: center;
@@ -237,7 +249,9 @@ const itemCount = computed(() => selectedDishesList.value.reduce((n, i) => n + i
   color: var(--cua);
   border-radius: 50%;
 }
-.qty-btn:hover { background: var(--cua-soft); }
+.qty-btn:hover {
+  background: var(--cua-soft);
+}
 .qty-val {
   min-width: 1.5rem;
   text-align: center;
@@ -254,5 +268,7 @@ const itemCount = computed(() => selectedDishesList.value.reduce((n, i) => n + i
   margin: 0 0 1rem;
   color: var(--cham);
 }
-.pick-sum span { color: var(--muted); }
+.pick-sum span {
+  color: var(--muted);
+}
 </style>

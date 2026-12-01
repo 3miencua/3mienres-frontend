@@ -3,10 +3,10 @@
     v-if="reservation"
     class="modal fade show d-block"
     tabindex="-1"
-    style="background: rgba(0,0,0,0.5);"
+    style="background: rgba(0, 0, 0, 0.5)"
     @click.self="$emit('close')"
   >
-    <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 420px">
       <div class="modal-content rounded-4 border-0 shadow-lg">
         <div class="modal-header border-bottom py-3">
           <h6 class="modal-title fw-bold text-dark">
@@ -20,7 +20,7 @@
               :src="`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(reservation.reservationCode)}`"
               :alt="reservation.reservationCode"
               class="img-fluid rounded-3 bg-white p-2 border"
-              style="width: 180px; height: 180px;"
+              style="width: 180px; height: 180px"
             />
           </div>
           <h5 class="fw-bold text-danger mb-1 brand-font">{{ reservation.reservationCode }}</h5>
@@ -34,12 +34,9 @@
               :disabled="downloading"
             >
               <i class="fa-solid fa-download me-1"></i>
-              {{ downloading ? 'Đang tạo...' : 'Tải Thẻ Check-in (PNG)' }}
+              {{ downloading ? "Đang tạo..." : "Tải Thẻ Check-in (PNG)" }}
             </button>
-            <button
-              @click="downloadSimple"
-              class="btn btn-outline-secondary rounded-pill px-3 py-1.5 fw-semibold btn-sm"
-            >
+            <button @click="downloadSimple" class="btn btn-outline-secondary rounded-pill px-3 py-1.5 fw-semibold btn-sm">
               Tải Ảnh QR
             </button>
           </div>

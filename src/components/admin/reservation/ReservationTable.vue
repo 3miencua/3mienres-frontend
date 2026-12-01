@@ -1,9 +1,7 @@
 <template>
   <div class="glass-card p-4 rounded-4 bg-white shadow-sm">
     <div class="d-flex justify-content-between align-items-center mb-3">
-      <h6 class="fw-bold text-dark mb-0">
-        <i class="fa-solid fa-list-check me-2 text-danger"></i>Danh Sách Đơn Đặt Bàn Gần Đây
-      </h6>
+      <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-list-check me-2 text-danger"></i>Danh Sách Đơn Đặt Bàn Gần Đây</h6>
       <span class="badge bg-light text-secondary border px-2.5 py-1.5 rounded-pill fs-8">
         Tổng: {{ meta.total || reservations.length }} đơn
       </span>
@@ -38,19 +36,24 @@
               <strong class="d-block text-dark">{{ res.customerName }}</strong>
               <small class="text-muted">{{ res.customerPhone }}</small>
             </td>
-            <td><span class="badge bg-secondary rounded-pill px-2.5 py-1">{{ res.guestsCount }} người</span></td>
             <td>
-              <small class="fw-semibold text-danger d-block">{{ new Date(res.startAt).toLocaleString('vi-VN') }}</small>
-              <div v-if="res.rescheduleRequest?.status === 'PENDING'" class="mt-1 p-1 bg-warning bg-opacity-15 border border-warning rounded-2 fs-9 text-dark">
+              <span class="badge bg-secondary rounded-pill px-2.5 py-1">{{ res.guestsCount }} người</span>
+            </td>
+            <td>
+              <small class="fw-semibold text-danger d-block">{{ new Date(res.startAt).toLocaleString("vi-VN") }}</small>
+              <div
+                v-if="res.rescheduleRequest?.status === 'PENDING'"
+                class="mt-1 p-1 bg-warning bg-opacity-15 border border-warning rounded-2 fs-9 text-dark"
+              >
                 <strong>⏳ Xin dời sang:</strong><br />
-                <span class="text-danger fw-bold">{{ new Date(res.rescheduleRequest.requestedStartAt).toLocaleString('vi-VN') }}</span>
+                <span class="text-danger fw-bold">{{
+                  new Date(res.rescheduleRequest.requestedStartAt).toLocaleString("vi-VN")
+                }}</span>
               </div>
             </td>
             <td>
               <div v-if="res.tables && res.tables.length > 0" class="d-flex gap-1 flex-wrap">
-                <span v-for="t in res.tables" :key="t.id" class="badge bg-danger rounded-pill">
-                  Bàn {{ t.tableNumber }}
-                </span>
+                <span v-for="t in res.tables" :key="t.id" class="badge bg-danger rounded-pill"> Bàn {{ t.tableNumber }} </span>
               </div>
               <span v-else class="text-muted fs-8">Chưa gán bàn</span>
             </td>
@@ -58,29 +61,43 @@
               <span
                 :class="[
                   'badge px-2.5 py-1.5 rounded-pill fs-8',
-                  res.rescheduleRequest?.status === 'PENDING' ? 'bg-warning text-dark border border-warning' :
-                  res.status === 'CONFIRMED' ? 'bg-success' : 
-                  res.status === 'ARRIVED' ? 'bg-primary' : 
-                  res.status === 'NO_SHOW' ? 'bg-dark text-white' :
-                  res.status === 'CANCELLED' ? 'bg-danger bg-opacity-10 text-danger' :
-                  res.status === 'COMPLETED' ? 'bg-secondary' : 'bg-warning text-dark'
+                  res.rescheduleRequest?.status === 'PENDING'
+                    ? 'bg-warning text-dark border border-warning'
+                    : res.status === 'CONFIRMED'
+                      ? 'bg-success'
+                      : res.status === 'ARRIVED'
+                        ? 'bg-primary'
+                        : res.status === 'NO_SHOW'
+                          ? 'bg-dark text-white'
+                          : res.status === 'CANCELLED'
+                            ? 'bg-danger bg-opacity-10 text-danger'
+                            : res.status === 'COMPLETED'
+                              ? 'bg-secondary'
+                              : 'bg-warning text-dark',
                 ]"
               >
-                {{ 
-                  res.rescheduleRequest?.status === 'PENDING' ? '⏳ Chờ duyệt dời' :
-                  res.status === 'CONFIRMED' ? 'Đã duyệt' : 
-                  res.status === 'ARRIVED' ? 'Đã đến' : 
-                  res.status === 'NO_SHOW' ? 'Vắng mặt (No-Show)' :
-                  res.status === 'CANCELLED' ? 'Đã hủy' :
-                  res.status === 'COMPLETED' ? 'Hoàn tất' : res.status 
+                {{
+                  res.rescheduleRequest?.status === "PENDING"
+                    ? "⏳ Chờ duyệt dời"
+                    : res.status === "CONFIRMED"
+                      ? "Đã duyệt"
+                      : res.status === "ARRIVED"
+                        ? "Đã đến"
+                        : res.status === "NO_SHOW"
+                          ? "Vắng mặt (No-Show)"
+                          : res.status === "CANCELLED"
+                            ? "Đã hủy"
+                            : res.status === "COMPLETED"
+                              ? "Hoàn tất"
+                              : res.status
                 }}
               </span>
             </td>
             <td>
               <template v-if="res.depositAmount > 0">
-                <strong class="d-block text-danger small">{{ res.depositAmount.toLocaleString('vi-VN') }}đ</strong>
+                <strong class="d-block text-danger small">{{ res.depositAmount.toLocaleString("vi-VN") }}đ</strong>
                 <span :class="['badge rounded-pill fs-8', res.depositStatus === 'PAID' ? 'bg-success' : 'bg-warning text-dark']">
-                  {{ res.depositStatus === 'PAID' ? 'Đã nhận' : 'Chưa nhận' }}
+                  {{ res.depositStatus === "PAID" ? "Đã nhận" : "Chưa nhận" }}
                 </span>
               </template>
               <span v-else class="text-muted fs-8">Không cọc</span>
@@ -115,7 +132,11 @@
                 </template>
 
                 <button
-                  v-if="res.depositAmount > 0 && res.depositStatus !== 'PAID' && (res.status === 'CONFIRMED' || res.status === 'PENDING')"
+                  v-if="
+                    res.depositAmount > 0 &&
+                    res.depositStatus !== 'PAID' &&
+                    (res.status === 'CONFIRMED' || res.status === 'PENDING')
+                  "
                   @click="$emit('confirm-deposit', res)"
                   class="btn btn-warning btn-sm rounded-pill px-2.5 py-1 fw-bold fs-8"
                 >
@@ -165,7 +186,9 @@
                 >
                   <i class="fa-solid fa-user-xmark me-1"></i> No-Show
                 </button>
-                <span v-if="res.status === 'ARRIVED' || res.status === 'COMPLETED'" class="text-muted small fs-8">Đã vào bàn</span>
+                <span v-if="res.status === 'ARRIVED' || res.status === 'COMPLETED'" class="text-muted small fs-8"
+                  >Đã vào bàn</span
+                >
                 <span v-if="res.status === 'NO_SHOW'" class="text-muted small fs-8">Quá giờ hủy bàn</span>
                 <span v-if="res.status === 'CANCELLED'" class="text-danger small fs-8">Đã hủy</span>
               </div>

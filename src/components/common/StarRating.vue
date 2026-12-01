@@ -7,7 +7,7 @@
         n <= current ? 'fa-solid text-warning' : 'fa-regular text-muted',
         'fa-star',
         sizeClass,
-        readonly ? '' : 'star-clickable'
+        readonly ? '' : 'star-clickable',
       ]"
       @click="!readonly && $emit('update:modelValue', n)"
     ></i>

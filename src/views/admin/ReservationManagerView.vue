@@ -13,26 +13,36 @@
 
       <!-- Quick Search & Refresh -->
       <div class="d-flex gap-2 align-items-center flex-wrap">
-        <button @click="showCreateModal = true" class="btn btn-danger btn-sm rounded-pill px-3 fw-bold shadow-2xs" title="Tạo đơn đặt bàn trực tiếp khi khách gọi qua Hotline">
+        <button
+          @click="showCreateModal = true"
+          class="btn btn-danger btn-sm rounded-pill px-3 fw-bold shadow-2xs"
+          title="Tạo đơn đặt bàn trực tiếp khi khách gọi qua Hotline"
+        >
           <i class="fa-solid fa-plus me-1"></i> Đặt Bàn Mới (Hotline)
         </button>
-        <div class="input-group input-group-sm" style="width: 220px;">
+        <div class="input-group input-group-sm" style="width: 220px">
           <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
-          <input
-            v-model="search"
-            @keyup.enter="onSearch"
-            type="text"
-            class="form-control"
-            placeholder="Tìm mã / tên / SĐT..."
-          />
+          <input v-model="search" @keyup.enter="onSearch" type="text" class="form-control" placeholder="Tìm mã / tên / SĐT..." />
         </div>
-        <router-link to="/admin/calendar" class="btn btn-outline-danger btn-sm rounded-pill px-3 shadow-2xs" title="Xem dạng cuốn lịch Tháng / Tuần / Ngày">
+        <router-link
+          to="/admin/calendar"
+          class="btn btn-outline-danger btn-sm rounded-pill px-3 shadow-2xs"
+          title="Xem dạng cuốn lịch Tháng / Tuần / Ngày"
+        >
           <i class="fa-solid fa-calendar-days me-1"></i> Cuốn Lịch
         </router-link>
-        <button @click="showTimelineModal = true" class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-2xs" title="Xem lịch đặt bàn theo từng khung giờ trong ngày">
+        <button
+          @click="showTimelineModal = true"
+          class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-2xs"
+          title="Xem lịch đặt bàn theo từng khung giờ trong ngày"
+        >
           <i class="fa-solid fa-clock me-1"></i> Timeline Ngày
         </button>
-        <button @click="handleScanNoShow" class="btn btn-outline-dark btn-sm rounded-pill px-3 shadow-2xs" title="Quét các đơn quá giờ hẹn để chuyển sang No-Show">
+        <button
+          @click="handleScanNoShow"
+          class="btn btn-outline-dark btn-sm rounded-pill px-3 shadow-2xs"
+          title="Quét các đơn quá giờ hẹn để chuyển sang No-Show"
+        >
           <i class="fa-solid fa-user-clock me-1"></i> Quét No-Show
         </button>
         <button @click="fetchReservations" class="btn btn-outline-danger btn-sm rounded-pill px-3 shadow-2xs">
@@ -77,10 +87,7 @@
     />
 
     <!-- 3. Modal Xem / Tải QR của đơn -->
-    <ReservationQRModal
-      :reservation="selectedResQR"
-      @close="selectedResQR = null"
-    />
+    <ReservationQRModal :reservation="selectedResQR" @close="selectedResQR = null" />
 
     <!-- 4. Modal Tùy chỉnh Check-in -->
     <CheckInCustomModal
@@ -93,10 +100,7 @@
     />
 
     <!-- 5. Modal Lịch Đặt Bàn Hôm Nay (Timeline) -->
-    <TableTimelineModal
-      v-if="showTimelineModal"
-      @close="showTimelineModal = false"
-    />
+    <TableTimelineModal v-if="showTimelineModal" @close="showTimelineModal = false" />
 
     <!-- 6. Modal Xác Nhận Thu Cọc (Tiền mặt / Chuyển khoản) -->
     <DepositConfirmModal
@@ -227,7 +231,7 @@ const handleCodeScanned = async (code) => {
 
   const cleanCode = code.trim().toUpperCase();
   const localFound = reservations.value.find(
-    (r) => r.reservationCode?.toUpperCase() === cleanCode || r.customerPhone === cleanCode
+    (r) => r.reservationCode?.toUpperCase() === cleanCode || r.customerPhone === cleanCode,
   );
   if (localFound) {
     directMatchedReservation.value = localFound;
@@ -269,9 +273,7 @@ const handleDepositModalSubmit = async ({ reservationId, paymentMethod }) => {
 const handleCheckIn = async (reservation) => {
   checkInLoading.value = true;
   try {
-    const tableIds = reservation.tables && reservation.tables.length > 0
-      ? reservation.tables.map((t) => t.id || t)
-      : [];
+    const tableIds = reservation.tables && reservation.tables.length > 0 ? reservation.tables.map((t) => t.id || t) : [];
     await sessionStore.checkInReservation(reservation.id, reservation.guestsCount, tableIds);
     toast.success(`Check-in mở bàn thành công cho khách hàng ${reservation.customerName}!`);
     await fetchReservations();

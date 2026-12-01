@@ -4,10 +4,10 @@
       <!-- ═══ HEADER ═══ -->
       <div class="text-center max-w-2xl mx-auto mb-4">
         <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-1.5 rounded-pill fw-bold mb-2 fs-8 text-uppercase">
-          <i class="fa-solid fa-user-gear me-1"></i> {{ langStore.t('profile.badge') }}
+          <i class="fa-solid fa-user-gear me-1"></i> {{ langStore.t("profile.badge") }}
         </span>
-        <h1 class="display-6 fw-bold brand-font text-dark mb-1">{{ langStore.t('profile.title') }}</h1>
-        <p class="text-muted small mb-0">{{ langStore.t('profile.subtitle') }}</p>
+        <h1 class="display-6 fw-bold brand-font text-dark mb-1">{{ langStore.t("profile.title") }}</h1>
+        <p class="text-muted small mb-0">{{ langStore.t("profile.subtitle") }}</p>
       </div>
 
       <div class="row g-4">
@@ -17,12 +17,14 @@
           <div class="vip-member-card p-4 rounded-4 text-white position-relative overflow-hidden mb-3 shadow">
             <div class="vip-bg-decor"></div>
             <div class="d-flex justify-content-between align-items-center position-relative z-1 mb-3">
-              <span class="badge bg-dark bg-opacity-40 text-white border border-warning border-opacity-30 rounded-pill px-3 py-1.5 fs-8 fw-bold">
+              <span
+                class="badge bg-dark bg-opacity-40 text-white border border-warning border-opacity-30 rounded-pill px-3 py-1.5 fs-8 fw-bold"
+              >
                 <i class="fa-solid fa-crown text-warning me-1.5"></i>
-                {{ rankInfo?.currentRank?.name || (langStore.isEnglish ? 'Bronze Tier' : 'Hạng Đồng') }}
+                {{ rankInfo?.currentRank?.name || (langStore.isEnglish ? "Bronze Tier" : "Hạng Đồng") }}
               </span>
               <span class="badge bg-warning text-dark rounded-pill px-2.5 py-1 fs-8 fw-bold shadow-2xs">
-                {{ langStore.isEnglish ? 'Discount' : 'Ưu đãi' }} {{ rankInfo?.currentRank?.discountPercent || 0 }}%
+                {{ langStore.isEnglish ? "Discount" : "Ưu đãi" }} {{ rankInfo?.currentRank?.discountPercent || 0 }}%
               </span>
             </div>
 
@@ -33,12 +35,15 @@
               </div>
               <div class="min-w-0">
                 <div class="d-flex align-items-center gap-1.5">
-                  <h5 class="fw-bold mb-0 text-white text-truncate brand-font">{{ profile.name || '---' }}</h5>
-                  <span v-if="authStore.user?.role && authStore.user.role !== 'customer'" class="badge bg-danger text-white rounded-pill px-1.5 py-0.5 fs-9 text-uppercase">
+                  <h5 class="fw-bold mb-0 text-white text-truncate brand-font">{{ profile.name || "---" }}</h5>
+                  <span
+                    v-if="authStore.user?.role && authStore.user.role !== 'customer'"
+                    class="badge bg-danger text-white rounded-pill px-1.5 py-0.5 fs-9 text-uppercase"
+                  >
                     {{ authStore.user.role }}
                   </span>
                 </div>
-                <small class="text-white-50 fs-8 d-block text-truncate">{{ profile.email || '---' }}</small>
+                <small class="text-white-50 fs-8 d-block text-truncate">{{ profile.email || "---" }}</small>
                 <small class="text-warning fs-8 fw-semibold" v-if="profile.phone">
                   <i class="fa-solid fa-phone me-1"></i>{{ profile.phone }}
                 </small>
@@ -48,22 +53,24 @@
             <!-- Total Spent & Progress -->
             <div class="pt-3 border-top border-white border-opacity-15 position-relative z-1">
               <div class="d-flex justify-content-between align-items-center small mb-1.5">
-                <span class="text-white-50 fs-8">{{ langStore.t('profile.totalSpent') }}:</span>
-                <strong class="text-warning fs-7">{{ (profile.totalSpent || 0).toLocaleString('vi-VN') }}đ</strong>
+                <span class="text-white-50 fs-8">{{ langStore.t("profile.totalSpent") }}:</span>
+                <strong class="text-warning fs-7">{{ (profile.totalSpent || 0).toLocaleString("vi-VN") }}đ</strong>
               </div>
 
               <!-- Progress bar to next rank -->
               <div v-if="rankInfo?.nextRank">
-                <div class="progress rounded-pill bg-dark bg-opacity-40" style="height: 6px;">
+                <div class="progress rounded-pill bg-dark bg-opacity-40" style="height: 6px">
                   <div
                     class="progress-bar bg-warning"
                     role="progressbar"
-                    :style="{ width: Math.min(100, ((profile.totalSpent / (rankInfo.nextRank.minSpent || 1)) * 100)) + '%' }"
+                    :style="{ width: Math.min(100, (profile.totalSpent / (rankInfo.nextRank.minSpent || 1)) * 100) + '%' }"
                   ></div>
                 </div>
                 <div class="d-flex justify-content-between fs-9 text-white-50 mt-1">
-                  <span>{{ langStore.isEnglish ? 'Next rank:' : 'Lên hạng:' }} <strong>{{ rankInfo.nextRank.name }}</strong></span>
-                  <span class="text-warning fw-semibold">{{ (rankInfo.amountToNextRank || 0).toLocaleString('vi-VN') }}đ</span>
+                  <span
+                    >{{ langStore.isEnglish ? "Next rank:" : "Lên hạng:" }} <strong>{{ rankInfo.nextRank.name }}</strong></span
+                  >
+                  <span class="text-warning fw-semibold">{{ (rankInfo.amountToNextRank || 0).toLocaleString("vi-VN") }}đ</span>
                 </div>
               </div>
             </div>
@@ -78,16 +85,27 @@
                 @click="activeTab = tab.key"
                 :class="[
                   'profile-nav-btn btn text-start d-flex align-items-center justify-content-between px-3 py-2.5 rounded-3 border-0 transition-all',
-                  activeTab === tab.key ? 'active-tab' : 'text-secondary hover-bg'
+                  activeTab === tab.key ? 'active-tab' : 'text-secondary hover-bg',
                 ]"
               >
                 <div class="d-flex align-items-center gap-2.5">
-                  <div :class="['tab-icon-box rounded-3 d-flex align-items-center justify-content-center', activeTab === tab.key ? 'bg-white text-danger' : 'bg-light text-muted']">
+                  <div
+                    :class="[
+                      'tab-icon-box rounded-3 d-flex align-items-center justify-content-center',
+                      activeTab === tab.key ? 'bg-white text-danger' : 'bg-light text-muted',
+                    ]"
+                  >
                     <i :class="tab.icon"></i>
                   </div>
                   <span class="fw-semibold fs-7">{{ tab.title }}</span>
                 </div>
-                <span v-if="tab.badge" :class="['badge rounded-pill fs-9 px-2 py-0.5', activeTab === tab.key ? 'bg-white text-danger' : 'bg-light text-muted border']">
+                <span
+                  v-if="tab.badge"
+                  :class="[
+                    'badge rounded-pill fs-9 px-2 py-0.5',
+                    activeTab === tab.key ? 'bg-white text-danger' : 'bg-light text-muted border',
+                  ]"
+                >
                   {{ tab.badge }}
                 </span>
                 <i v-else class="fa-solid fa-chevron-right fs-9 opacity-50"></i>
@@ -98,9 +116,13 @@
           <!-- Quick Action Buttons -->
           <div class="d-flex gap-2">
             <router-link to="/dat-ban" class="btn btn-outline-danger btn-sm rounded-pill flex-grow-1 fw-semibold py-2">
-              <i class="fa-solid fa-calendar-plus me-1"></i> {{ langStore.isEnglish ? 'Book Table' : 'Đặt Bàn Ngay' }}
+              <i class="fa-solid fa-calendar-plus me-1"></i> {{ langStore.isEnglish ? "Book Table" : "Đặt Bàn Ngay" }}
             </router-link>
-            <button @click="handleLogout" class="btn btn-light btn-sm rounded-pill px-3 py-2 text-muted fw-medium border" title="Đăng xuất">
+            <button
+              @click="handleLogout"
+              class="btn btn-light btn-sm rounded-pill px-3 py-2 text-muted fw-medium border"
+              title="Đăng xuất"
+            >
               <i class="fa-solid fa-arrow-right-from-bracket"></i>
             </button>
           </div>
@@ -113,46 +135,70 @@
             <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
               <div>
                 <h5 class="fw-bold brand-font text-dark mb-0">
-                  <i class="fa-solid fa-user-pen text-danger me-2"></i>{{ langStore.isEnglish ? 'Personal Information' : 'Thông Tin Cá Nhân & Liên Hệ' }}
+                  <i class="fa-solid fa-user-pen text-danger me-2"></i
+                  >{{ langStore.isEnglish ? "Personal Information" : "Thông Tin Cá Nhân & Liên Hệ" }}
                 </h5>
-                <small class="text-muted fs-8">{{ langStore.isEnglish ? 'Update your display name and contact phone number.' : 'Cập nhật họ tên và số điện thoại liên lạc khi đặt bàn.' }}</small>
+                <small class="text-muted fs-8">{{
+                  langStore.isEnglish
+                    ? "Update your display name and contact phone number."
+                    : "Cập nhật họ tên và số điện thoại liên lạc khi đặt bàn."
+                }}</small>
               </div>
             </div>
 
             <div class="row g-3 mb-4">
               <div class="col-md-6">
                 <label class="form-label fw-semibold fs-7 text-dark">
-                  {{ langStore.isEnglish ? 'Full Name' : 'Họ và tên' }} <span class="text-danger">*</span>
+                  {{ langStore.isEnglish ? "Full Name" : "Họ và tên" }} <span class="text-danger">*</span>
                 </label>
                 <div class="input-group">
                   <span class="input-group-text bg-light text-muted border-end-0"><i class="fa-solid fa-user"></i></span>
-                  <input v-model="profile.name" type="text" class="form-control border-start-0 fs-7 py-2.5" placeholder="Nhập họ và tên..." />
+                  <input
+                    v-model="profile.name"
+                    type="text"
+                    class="form-control border-start-0 fs-7 py-2.5"
+                    placeholder="Nhập họ và tên..."
+                  />
                 </div>
               </div>
 
               <div class="col-md-6">
                 <label class="form-label fw-semibold fs-7 text-dark">
-                  {{ langStore.isEnglish ? 'Phone Number' : 'Số điện thoại' }} <span class="text-danger">*</span>
+                  {{ langStore.isEnglish ? "Phone Number" : "Số điện thoại" }} <span class="text-danger">*</span>
                 </label>
                 <div class="input-group">
                   <span class="input-group-text bg-light text-muted border-end-0"><i class="fa-solid fa-phone"></i></span>
-                  <input v-model="profile.phone" type="tel" class="form-control border-start-0 fs-7 py-2.5" placeholder="Ví dụ: 0988776655" />
+                  <input
+                    v-model="profile.phone"
+                    type="tel"
+                    class="form-control border-start-0 fs-7 py-2.5"
+                    placeholder="Ví dụ: 0988776655"
+                  />
                 </div>
               </div>
 
               <div class="col-12">
                 <label class="form-label fw-semibold fs-7 text-dark">
-                  {{ langStore.isEnglish ? 'Email Address' : 'Địa chỉ Email' }}
+                  {{ langStore.isEnglish ? "Email Address" : "Địa chỉ Email" }}
                 </label>
                 <div class="input-group">
                   <span class="input-group-text bg-light text-muted border-end-0"><i class="fa-solid fa-envelope"></i></span>
-                  <input :value="profile.email" type="email" class="form-control border-start-0 fs-7 py-2.5 bg-light text-muted" disabled />
+                  <input
+                    :value="profile.email"
+                    type="email"
+                    class="form-control border-start-0 fs-7 py-2.5 bg-light text-muted"
+                    disabled
+                  />
                   <span class="input-group-text bg-light text-success border-start-0 fs-8 fw-semibold">
-                    <i class="fa-solid fa-circle-check me-1"></i> {{ langStore.isEnglish ? 'Verified' : 'Đã kích hoạt' }}
+                    <i class="fa-solid fa-circle-check me-1"></i> {{ langStore.isEnglish ? "Verified" : "Đã kích hoạt" }}
                   </span>
                 </div>
                 <small class="text-muted fs-9 d-block mt-1">
-                  {{ langStore.isEnglish ? 'Email is tied to your account authentication.' : 'Email gắn liền với tài khoản đăng nhập và không thể thay đổi.' }}
+                  {{
+                    langStore.isEnglish
+                      ? "Email is tied to your account authentication."
+                      : "Email gắn liền với tài khoản đăng nhập và không thể thay đổi."
+                  }}
                 </small>
               </div>
             </div>
@@ -161,16 +207,26 @@
               <button @click="saveInfo" :disabled="saving" class="btn btn-danger rounded-pill px-4 py-2.5 fw-bold shadow-sm">
                 <span v-if="saving" class="spinner-border spinner-border-sm me-2"></span>
                 <i v-else class="fa-solid fa-floppy-disk me-1.5"></i>
-                {{ langStore.isEnglish ? 'Save Changes' : 'Lưu Thay Đổi Thông Tin' }}
+                {{ langStore.isEnglish ? "Save Changes" : "Lưu Thay Đổi Thông Tin" }}
               </button>
             </div>
           </div>
 
           <!-- ── TAB 2: LỊCH SỬ HÓA ĐƠN DÙNG BỮA (E-RECEIPT HISTORY) ── -->
-          <ProfileInvoicesTab v-else-if="activeTab === 'invoices'" :invoices="invoices" :loading="invoicesLoading" @view="viewInvoice" />
+          <ProfileInvoicesTab
+            v-else-if="activeTab === 'invoices'"
+            :invoices="invoices"
+            :loading="invoicesLoading"
+            @view="viewInvoice"
+          />
 
           <!-- ── TAB 3: MÓN ĂN YÊU THÍCH (FAVORITE DISHES) ── -->
-          <ProfileFavoritesTab v-else-if="activeTab === 'favorites'" :dishes="favoriteDishes" :loading="favoritesLoading" @remove="removeFavorite" />
+          <ProfileFavoritesTab
+            v-else-if="activeTab === 'favorites'"
+            :dishes="favoriteDishes"
+            :loading="favoritesLoading"
+            @remove="removeFavorite"
+          />
 
           <!-- ── TAB 4: LỊCH SỬ ĐẶT BÀN ── -->
           <ProfileReservationsTab v-else-if="activeTab === 'history'" :reservations="reservations" />
@@ -180,20 +236,25 @@
             <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
               <div>
                 <h5 class="fw-bold brand-font text-dark mb-0">
-                  <i class="fa-solid fa-map-location-dot text-danger me-2"></i>{{ langStore.isEnglish ? 'Address Book' : 'Sổ Địa Chỉ Giao Hàng & Nhận Quà' }}
+                  <i class="fa-solid fa-map-location-dot text-danger me-2"></i
+                  >{{ langStore.isEnglish ? "Address Book" : "Sổ Địa Chỉ Giao Hàng & Nhận Quà" }}
                 </h5>
-                <small class="text-muted fs-8">{{ langStore.isEnglish ? 'Manage your delivery and member gift addresses.' : 'Quản lý địa chỉ giao món tận nơi hoặc quà tri ân thành viên.' }}</small>
+                <small class="text-muted fs-8">{{
+                  langStore.isEnglish
+                    ? "Manage your delivery and member gift addresses."
+                    : "Quản lý địa chỉ giao món tận nơi hoặc quà tri ân thành viên."
+                }}</small>
               </div>
               <button @click="addAddress" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-semibold">
-                <i class="fa-solid fa-plus me-1"></i> {{ langStore.isEnglish ? 'Add Address' : 'Thêm Địa Chỉ' }}
+                <i class="fa-solid fa-plus me-1"></i> {{ langStore.isEnglish ? "Add Address" : "Thêm Địa Chỉ" }}
               </button>
             </div>
 
             <div v-if="profile.addresses.length === 0" class="text-center py-5 text-muted">
               <i class="fa-solid fa-location-dot display-6 text-secondary opacity-40 mb-2 d-block"></i>
-              <p class="small mb-2">{{ langStore.isEnglish ? 'No saved addresses yet.' : 'Bạn chưa lưu địa chỉ nào.' }}</p>
+              <p class="small mb-2">{{ langStore.isEnglish ? "No saved addresses yet." : "Bạn chưa lưu địa chỉ nào." }}</p>
               <button @click="addAddress" class="btn btn-danger btn-sm rounded-pill px-3 fw-bold">
-                <i class="fa-solid fa-plus me-1"></i> {{ langStore.isEnglish ? 'Add First Address' : 'Thêm Địa Chỉ Đầu Tiên' }}
+                <i class="fa-solid fa-plus me-1"></i> {{ langStore.isEnglish ? "Add First Address" : "Thêm Địa Chỉ Đầu Tiên" }}
               </button>
             </div>
 
@@ -202,16 +263,27 @@
                 <div class="d-flex justify-content-between align-items-center mb-2 pb-1.5 border-bottom">
                   <div class="d-flex align-items-center gap-2">
                     <span class="badge bg-danger rounded-pill px-2.5 py-1 fs-9 fw-bold">#{{ idx + 1 }}</span>
-                    <input v-model="addr.title" type="text" class="form-control form-control-sm fw-bold border-0 bg-transparent p-0" placeholder="Tên gợi nhớ (Nhà riêng, Cơ quan...)" style="max-width: 220px;" />
+                    <input
+                      v-model="addr.title"
+                      type="text"
+                      class="form-control form-control-sm fw-bold border-0 bg-transparent p-0"
+                      placeholder="Tên gợi nhớ (Nhà riêng, Cơ quan...)"
+                      style="max-width: 220px"
+                    />
                   </div>
                   <div class="d-flex align-items-center gap-2">
                     <div class="form-check m-0">
                       <input v-model="addr.isDefault" type="checkbox" class="form-check-input" :id="`def-${idx}`" />
                       <label class="form-check-label fs-9 fw-semibold text-muted cursor-pointer" :for="`def-${idx}`">
-                        {{ langStore.isEnglish ? 'Default' : 'Mặc định' }}
+                        {{ langStore.isEnglish ? "Default" : "Mặc định" }}
                       </label>
                     </div>
-                    <button @click="removeAddress(idx)" class="btn btn-outline-danger btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center" style="width: 26px; height: 26px;" title="Xóa">
+                    <button
+                      @click="removeAddress(idx)"
+                      class="btn btn-outline-danger btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center"
+                      style="width: 26px; height: 26px"
+                      title="Xóa"
+                    >
                       <i class="fa-solid fa-trash-can fs-9"></i>
                     </button>
                   </div>
@@ -219,16 +291,31 @@
 
                 <div class="row g-2">
                   <div class="col-12">
-                    <input v-model="addr.addressDetail" type="text" class="form-control form-control-sm fs-8" placeholder="Số nhà, tên đường chi tiết..." />
+                    <input
+                      v-model="addr.addressDetail"
+                      type="text"
+                      class="form-control form-control-sm fs-8"
+                      placeholder="Số nhà, tên đường chi tiết..."
+                    />
                   </div>
                   <div class="col-md-4">
                     <input v-model="addr.ward" type="text" class="form-control form-control-sm fs-8" placeholder="Phường / Xã" />
                   </div>
                   <div class="col-md-4">
-                    <input v-model="addr.district" type="text" class="form-control form-control-sm fs-8" placeholder="Quận / Huyện" />
+                    <input
+                      v-model="addr.district"
+                      type="text"
+                      class="form-control form-control-sm fs-8"
+                      placeholder="Quận / Huyện"
+                    />
                   </div>
                   <div class="col-md-4">
-                    <input v-model="addr.city" type="text" class="form-control form-control-sm fs-8" placeholder="Tỉnh / Thành phố" />
+                    <input
+                      v-model="addr.city"
+                      type="text"
+                      class="form-control form-control-sm fs-8"
+                      placeholder="Tỉnh / Thành phố"
+                    />
                   </div>
                 </div>
               </div>
@@ -238,7 +325,7 @@
               <button @click="saveInfo" :disabled="saving" class="btn btn-danger rounded-pill px-4 py-2.5 fw-bold shadow-sm">
                 <span v-if="saving" class="spinner-border spinner-border-sm me-2"></span>
                 <i v-else class="fa-solid fa-floppy-disk me-1.5"></i>
-                {{ langStore.isEnglish ? 'Save Addresses' : 'Lưu Danh Sách Địa Chỉ' }}
+                {{ langStore.isEnglish ? "Save Addresses" : "Lưu Danh Sách Địa Chỉ" }}
               </button>
             </div>
           </div>
@@ -255,11 +342,7 @@
     </div>
 
     <!-- ═══ E-INVOICE MODAL ═══ -->
-    <EInvoiceModal
-      v-if="selectedInvoice"
-      :invoice="selectedInvoice"
-      @close="selectedInvoice = null"
-    />
+    <EInvoiceModal v-if="selectedInvoice" :invoice="selectedInvoice" @close="selectedInvoice = null" />
   </div>
 </template>
 
@@ -293,7 +376,7 @@ watch(
     if (newTab) {
       activeTab.value = newTab;
     }
-  }
+  },
 );
 
 const reservations = ref([]);

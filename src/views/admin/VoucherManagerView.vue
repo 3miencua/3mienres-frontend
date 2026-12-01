@@ -30,7 +30,7 @@
           </select>
         </div>
         <div class="col-md-3">
-          <label class="form-label small fw-semibold">Giá trị ({{ form.type === 'PERCENT' ? '%' : 'đ' }})</label>
+          <label class="form-label small fw-semibold">Giá trị ({{ form.type === "PERCENT" ? "%" : "đ" }})</label>
           <input v-model.number="form.value" type="number" min="0" class="form-control" />
         </div>
         <div class="col-md-3">
@@ -72,17 +72,25 @@
           </thead>
           <tbody>
             <tr v-for="v in vouchers" :key="v.id">
-              <td><strong class="text-danger">{{ v.code }}</strong></td>
+              <td>
+                <strong class="text-danger">{{ v.code }}</strong>
+              </td>
               <td>{{ v.title }}</td>
               <td>
-                {{ v.type === 'PERCENT' ? `${v.value}%` : `${v.value.toLocaleString('vi-VN')}đ` }}
-                <small v-if="v.minOrderValue > 0" class="text-muted d-block">đơn ≥ {{ v.minOrderValue.toLocaleString('vi-VN') }}đ</small>
+                {{ v.type === "PERCENT" ? `${v.value}%` : `${v.value.toLocaleString("vi-VN")}đ` }}
+                <small v-if="v.minOrderValue > 0" class="text-muted d-block"
+                  >đơn ≥ {{ v.minOrderValue.toLocaleString("vi-VN") }}đ</small
+                >
               </td>
-              <td><small>{{ new Date(v.endDate).toLocaleDateString('vi-VN') }}</small></td>
-              <td><span class="badge bg-secondary">{{ v.usedCount }}/{{ v.usageLimit || '∞' }}</span></td>
+              <td>
+                <small>{{ new Date(v.endDate).toLocaleDateString("vi-VN") }}</small>
+              </td>
+              <td>
+                <span class="badge bg-secondary">{{ v.usedCount }}/{{ v.usageLimit || "∞" }}</span>
+              </td>
               <td>
                 <span :class="['badge rounded-pill', v.isActive ? 'bg-success' : 'bg-danger']">
-                  {{ v.isActive ? 'Đang hoạt động' : 'Đã tắt' }}
+                  {{ v.isActive ? "Đang hoạt động" : "Đã tắt" }}
                 </span>
               </td>
             </tr>

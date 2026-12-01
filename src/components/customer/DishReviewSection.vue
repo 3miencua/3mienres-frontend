@@ -12,7 +12,7 @@
           </span>
         </div>
         <h4 class="fw-bold brand-font text-dark mb-0">
-          {{ isEnglish ? 'Customer Reviews & Feedback' : 'Cảm Nhận Từ Thực Khách 3 Miền Cua' }}
+          {{ isEnglish ? "Customer Reviews & Feedback" : "Cảm Nhận Từ Thực Khách 3 Miền Cua" }}
         </h4>
       </div>
       <button
@@ -20,7 +20,7 @@
         @click="showForm = true"
         class="btn btn-outline-danger rounded-pill px-3.5 py-1.5 fw-bold fs-8 shadow-2xs"
       >
-        <i class="fa-solid fa-pen-nib me-1.5"></i>{{ isEnglish ? 'Write a Review' : 'Viết Đánh Giá' }}
+        <i class="fa-solid fa-pen-nib me-1.5"></i>{{ isEnglish ? "Write a Review" : "Viết Đánh Giá" }}
       </button>
     </div>
 
@@ -37,7 +37,11 @@
               <i
                 v-for="star in 5"
                 :key="star"
-                :class="star <= Math.round(averageRating) ? 'fa-solid fa-star text-warning' : 'fa-regular fa-star text-secondary opacity-35'"
+                :class="
+                  star <= Math.round(averageRating)
+                    ? 'fa-solid fa-star text-warning'
+                    : 'fa-regular fa-star text-secondary opacity-35'
+                "
               ></i>
             </div>
             <small class="text-muted fs-8">
@@ -55,21 +59,21 @@
               @click="selectedStarFilter = selectedStarFilter === star ? 0 : star"
               :class="[
                 'star-bar-row d-flex align-items-center gap-2.5 px-2.5 py-1 rounded-3 transition-all cursor-pointer',
-                selectedStarFilter === star ? 'bg-warning bg-opacity-20 shadow-2xs' : 'hover-bg-subtle'
+                selectedStarFilter === star ? 'bg-warning bg-opacity-20 shadow-2xs' : 'hover-bg-subtle',
               ]"
               :title="`Xem các đánh giá ${star} sao`"
             >
-              <div class="d-flex align-items-center gap-1 text-muted fw-bold fs-8" style="width: 55px;">
+              <div class="d-flex align-items-center gap-1 text-muted fw-bold fs-8" style="width: 55px">
                 <span>{{ star }}</span>
                 <i class="fa-solid fa-star text-warning fs-9"></i>
               </div>
-              <div class="progress flex-grow-1 rounded-pill bg-secondary bg-opacity-15" style="height: 8px;">
+              <div class="progress flex-grow-1 rounded-pill bg-secondary bg-opacity-15" style="height: 8px">
                 <div
                   class="progress-bar bg-warning rounded-pill transition-all"
                   :style="{ width: getStarPercent(star) + '%' }"
                 ></div>
               </div>
-              <span class="text-muted fs-9 text-end fw-semibold" style="width: 40px;">
+              <span class="text-muted fs-9 text-end fw-semibold" style="width: 40px">
                 {{ countStar(star) }}
               </span>
             </div>
@@ -87,7 +91,7 @@
           <div class="icon-circle-sm bg-danger text-white rounded-circle d-flex align-items-center justify-content-center">
             <i class="fa-solid fa-pen-fancy fs-9"></i>
           </div>
-          {{ isEnglish ? 'Share Your Experience' : 'Chia Sẻ Cảm Nhận Của Bạn Về Món Ăn' }}
+          {{ isEnglish ? "Share Your Experience" : "Chia Sẻ Cảm Nhận Của Bạn Về Món Ăn" }}
         </h6>
         <span v-if="isAuthenticated" class="text-muted fs-9">
           Đăng với tên: <strong class="text-danger">{{ authStore.user?.name }}</strong>
@@ -96,17 +100,23 @@
 
       <!-- Nếu chưa đăng nhập -->
       <div v-if="!isAuthenticated" class="text-center py-4 bg-light rounded-4 border border-dashed">
-        <div class="icon-circle-lg bg-danger bg-opacity-10 text-danger rounded-circle mx-auto mb-2.5 d-flex align-items-center justify-content-center">
+        <div
+          class="icon-circle-lg bg-danger bg-opacity-10 text-danger rounded-circle mx-auto mb-2.5 d-flex align-items-center justify-content-center"
+        >
           <i class="fa-solid fa-user-lock fs-4"></i>
         </div>
         <h6 class="fw-bold text-dark mb-1">
-          {{ isEnglish ? 'Login Required' : 'Đăng Nhập Để Gửi Đánh Giá' }}
+          {{ isEnglish ? "Login Required" : "Đăng Nhập Để Gửi Đánh Giá" }}
         </h6>
         <p class="text-muted small mb-3 max-w-md mx-auto fs-8">
-          {{ isEnglish ? 'Please log in with your account to rate this dish and earn member points!' : 'Vui lòng đăng nhập tài khoản để đánh giá độ ngon của món ăn và tích lũy điểm hội viên nhé!' }}
+          {{
+            isEnglish
+              ? "Please log in with your account to rate this dish and earn member points!"
+              : "Vui lòng đăng nhập tài khoản để đánh giá độ ngon của món ăn và tích lũy điểm hội viên nhé!"
+          }}
         </p>
         <router-link to="/login" class="btn btn-danger rounded-pill px-4 py-2 fw-bold fs-8 shadow-sm">
-          <i class="fa-solid fa-right-to-bracket me-1.5"></i>{{ isEnglish ? 'Login Now' : 'Đăng Nhập Ngay' }}
+          <i class="fa-solid fa-right-to-bracket me-1.5"></i>{{ isEnglish ? "Login Now" : "Đăng Nhập Ngay" }}
         </router-link>
       </div>
 
@@ -116,7 +126,7 @@
         <div class="p-3 bg-light rounded-4 border mb-3">
           <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
             <label class="form-label small fw-bold text-dark mb-0">
-              {{ isEnglish ? 'Your Rating:' : 'Đánh giá mức độ hài lòng:' }}
+              {{ isEnglish ? "Your Rating:" : "Đánh giá mức độ hài lòng:" }}
             </label>
             <span class="badge bg-warning text-dark rounded-pill px-3 py-1.5 fs-8 fw-bold shadow-2xs animate-fade">
               <i class="fa-solid fa-thumbs-up me-1"></i>{{ starText(hoverRating || reviewForm.rating) }}
@@ -133,7 +143,9 @@
                 @mouseleave="hoverRating = 0"
                 :class="[
                   'cursor-pointer transition-transform star-btn',
-                  (hoverRating ? s <= hoverRating : s <= reviewForm.rating) ? 'fa-solid fa-star text-warning' : 'fa-regular fa-star text-secondary opacity-35'
+                  (hoverRating ? s <= hoverRating : s <= reviewForm.rating)
+                    ? 'fa-solid fa-star text-warning'
+                    : 'fa-regular fa-star text-secondary opacity-35',
                 ]"
               ></i>
             </div>
@@ -164,13 +176,15 @@
             v-model="reviewForm.comment"
             rows="3"
             class="form-control rounded-4 fs-7 p-3 border review-textarea"
-            :placeholder="isEnglish ? 'Describe the taste, freshness, and presentation of this dish...' : 'Hãy mô tả hương vị, độ tươi ngon và cảm nhận của bạn khi thưởng thức món ăn này...'"
+            :placeholder="
+              isEnglish
+                ? 'Describe the taste, freshness, and presentation of this dish...'
+                : 'Hãy mô tả hương vị, độ tươi ngon và cảm nhận của bạn khi thưởng thức món ăn này...'
+            "
             maxlength="500"
             required
           ></textarea>
-          <span class="position-absolute bottom-0 end-0 m-2.5 text-muted fs-9">
-            {{ reviewForm.comment.length }}/500
-          </span>
+          <span class="position-absolute bottom-0 end-0 m-2.5 text-muted fs-9"> {{ reviewForm.comment.length }}/500 </span>
         </div>
 
         <div class="d-flex justify-content-end align-items-center gap-2">
@@ -181,7 +195,7 @@
           >
             <span v-if="submitting" class="spinner-border spinner-border-sm"></span>
             <i v-else class="fa-solid fa-paper-plane"></i>
-            {{ isEnglish ? 'Send Review' : 'Gửi Đánh Giá' }}
+            {{ isEnglish ? "Send Review" : "Gửi Đánh Giá" }}
           </button>
         </div>
       </form>
@@ -191,19 +205,25 @@
     <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2 pt-2 border-top">
       <div class="d-flex align-items-center gap-1.5 flex-wrap">
         <span class="small fw-bold text-muted me-1.5 fs-8">
-          <i class="fa-solid fa-filter text-danger me-1"></i>{{ isEnglish ? 'Filter:' : 'Lọc:' }}
+          <i class="fa-solid fa-filter text-danger me-1"></i>{{ isEnglish ? "Filter:" : "Lọc:" }}
         </span>
         <button
           @click="selectedStarFilter = 0"
-          :class="['btn btn-sm rounded-pill px-3 fs-8 fw-semibold transition-all', selectedStarFilter === 0 ? 'btn-danger shadow-sm' : 'btn-light border text-secondary']"
+          :class="[
+            'btn btn-sm rounded-pill px-3 fs-8 fw-semibold transition-all',
+            selectedStarFilter === 0 ? 'btn-danger shadow-sm' : 'btn-light border text-secondary',
+          ]"
         >
-          {{ isEnglish ? 'All' : 'Tất cả' }} ({{ reviews.length }})
+          {{ isEnglish ? "All" : "Tất cả" }} ({{ reviews.length }})
         </button>
         <button
           v-for="s in [5, 4, 3, 2, 1]"
           :key="s"
           @click="selectedStarFilter = s"
-          :class="['btn btn-sm rounded-pill px-3 fs-8 fw-semibold transition-all', selectedStarFilter === s ? 'btn-danger shadow-sm' : 'btn-light border text-secondary']"
+          :class="[
+            'btn btn-sm rounded-pill px-3 fs-8 fw-semibold transition-all',
+            selectedStarFilter === s ? 'btn-danger shadow-sm' : 'btn-light border text-secondary',
+          ]"
         >
           {{ s }} <i class="fa-solid fa-star text-warning fs-9"></i> ({{ countStar(s) }})
         </button>
@@ -220,13 +240,22 @@
       <p class="text-muted fs-8 mt-2 mb-0">Đang tải nhận xét...</p>
     </div>
 
-    <div v-else-if="filteredReviews.length === 0" class="text-center py-5 text-muted bg-light rounded-4 border border-dashed my-2">
-      <div class="icon-circle-lg bg-light border text-secondary opacity-50 rounded-circle mx-auto mb-2 d-flex align-items-center justify-content-center">
+    <div
+      v-else-if="filteredReviews.length === 0"
+      class="text-center py-5 text-muted bg-light rounded-4 border border-dashed my-2"
+    >
+      <div
+        class="icon-circle-lg bg-light border text-secondary opacity-50 rounded-circle mx-auto mb-2 d-flex align-items-center justify-content-center"
+      >
         <i class="fa-regular fa-comment-dots fs-3"></i>
       </div>
       <h6 class="fw-bold text-dark fs-7 mb-1">Chưa Có Đánh Giá Nào</h6>
       <p class="small text-muted mb-0 fs-8">
-        {{ isEnglish ? 'Be the first to share your review for this delicious dish!' : 'Hãy là người đầu tiên thưởng thức và để lại cảm nhận cho món ăn này nhé!' }}
+        {{
+          isEnglish
+            ? "Be the first to share your review for this delicious dish!"
+            : "Hãy là người đầu tiên thưởng thức và để lại cảm nhận cho món ăn này nhé!"
+        }}
       </p>
     </div>
 
@@ -239,13 +268,17 @@
         <!-- Header: Avatar + User Info + Stars -->
         <div class="d-flex justify-content-between align-items-start mb-2.5 flex-wrap gap-2">
           <div class="d-flex align-items-center gap-3">
-            <div class="review-avatar rounded-circle d-flex align-items-center justify-content-center text-white fw-bold shadow-2xs">
+            <div
+              class="review-avatar rounded-circle d-flex align-items-center justify-content-center text-white fw-bold shadow-2xs"
+            >
               {{ getInitials(r.user?.name) }}
             </div>
             <div>
               <div class="d-flex align-items-center gap-2">
-                <strong class="text-dark fs-7">{{ r.user?.name || (isEnglish ? 'Guest Customer' : 'Khách Hàng') }}</strong>
-                <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2 py-0.5 fs-9 fw-semibold border border-success border-opacity-20">
+                <strong class="text-dark fs-7">{{ r.user?.name || (isEnglish ? "Guest Customer" : "Khách Hàng") }}</strong>
+                <span
+                  class="badge bg-success bg-opacity-10 text-success rounded-pill px-2 py-0.5 fs-9 fw-semibold border border-success border-opacity-20"
+                >
                   <i class="fa-solid fa-circle-check me-1"></i>Đã Thưởng Thức
                 </span>
               </div>
@@ -257,10 +290,16 @@
           </div>
 
           <!-- Stars Badge -->
-          <div class="d-flex align-items-center gap-1.5 bg-warning bg-opacity-10 px-2.5 py-1 rounded-pill border border-warning border-opacity-20">
+          <div
+            class="d-flex align-items-center gap-1.5 bg-warning bg-opacity-10 px-2.5 py-1 rounded-pill border border-warning border-opacity-20"
+          >
             <span class="fw-black text-warning-emphasis fs-8">{{ r.rating }}.0</span>
             <div class="d-flex gap-0.5 text-warning fs-9">
-              <i v-for="star in 5" :key="star" :class="star <= r.rating ? 'fa-solid fa-star' : 'fa-regular fa-star text-secondary opacity-30'"></i>
+              <i
+                v-for="star in 5"
+                :key="star"
+                :class="star <= r.rating ? 'fa-solid fa-star' : 'fa-regular fa-star text-secondary opacity-30'"
+              ></i>
             </div>
           </div>
         </div>
@@ -273,10 +312,15 @@
         </div>
 
         <!-- Phản hồi chính thức từ Nhà Hàng -->
-        <div v-if="r.reply && r.reply.comment" class="restaurant-reply-card rounded-4 p-3 border-start border-4 border-danger bg-light mt-3 shadow-2xs">
+        <div
+          v-if="r.reply && r.reply.comment"
+          class="restaurant-reply-card rounded-4 p-3 border-start border-4 border-danger bg-light mt-3 shadow-2xs"
+        >
           <div class="d-flex align-items-center justify-content-between mb-1.5">
             <div class="d-flex align-items-center gap-2">
-              <span class="badge bg-danger text-white rounded-pill px-2.5 py-1 fs-9 fw-bold d-inline-flex align-items-center gap-1">
+              <span
+                class="badge bg-danger text-white rounded-pill px-2.5 py-1 fs-9 fw-bold d-inline-flex align-items-center gap-1"
+              >
                 <i class="fa-solid fa-crown text-warning"></i>
                 Nhà Hàng 3 Miền Cua Phản Hồi
               </span>
@@ -285,9 +329,7 @@
               <i class="fa-regular fa-calendar me-1"></i>{{ formatDate(r.reply.repliedAt) }}
             </small>
           </div>
-          <p class="small text-secondary mb-0 fst-italic" style="line-height: 1.6;">
-            "{{ r.reply.comment }}"
-          </p>
+          <p class="small text-secondary mb-0 fst-italic" style="line-height: 1.6">"{{ r.reply.comment }}"</p>
         </div>
       </div>
     </div>

@@ -9,9 +9,7 @@
               <i class="fa-solid fa-receipt fs-5"></i>
             </div>
             <div>
-              <h5 class="modal-title fw-bold brand-font mb-0">
-                Hóa Đơn Điện Tử (E-Receipt)
-              </h5>
+              <h5 class="modal-title fw-bold brand-font mb-0">Hóa Đơn Điện Tử (E-Receipt)</h5>
               <small class="text-white-50 fs-9">Mã: {{ invoice.invoiceCode }}</small>
             </div>
           </div>
@@ -43,7 +41,11 @@
               <div class="d-flex justify-content-between">
                 <span class="text-muted">Thời Gian Vào:</span>
                 <span class="text-secondary">
-                  {{ invoice.diningSession?.checkInTime ? new Date(invoice.diningSession.checkInTime).toLocaleString('vi-VN') : '---' }}
+                  {{
+                    invoice.diningSession?.checkInTime
+                      ? new Date(invoice.diningSession.checkInTime).toLocaleString("vi-VN")
+                      : "---"
+                  }}
                 </span>
               </div>
             </div>
@@ -52,7 +54,11 @@
               <div class="d-flex justify-content-between mb-1">
                 <span class="text-muted">Ngày Thanh Toán:</span>
                 <strong class="text-dark">
-                  {{ invoice.paidAt ? new Date(invoice.paidAt).toLocaleString('vi-VN') : new Date(invoice.createdAt).toLocaleString('vi-VN') }}
+                  {{
+                    invoice.paidAt
+                      ? new Date(invoice.paidAt).toLocaleString("vi-VN")
+                      : new Date(invoice.createdAt).toLocaleString("vi-VN")
+                  }}
                 </strong>
               </div>
               <div class="d-flex justify-content-between mb-1">
@@ -63,7 +69,7 @@
               </div>
               <div class="d-flex justify-content-between">
                 <span class="text-muted">Thu Ngân:</span>
-                <span class="text-dark fw-semibold">{{ invoice.cashier?.name || 'Quầy Thu Ngân' }}</span>
+                <span class="text-dark fw-semibold">{{ invoice.cashier?.name || "Quầy Thu Ngân" }}</span>
               </div>
             </div>
           </div>
@@ -71,14 +77,14 @@
           <!-- Dishes Ordered Table -->
           <div class="card border-0 rounded-4 overflow-hidden mb-3 shadow-2xs">
             <div class="table-responsive">
-              <table class="table table-sm table-striped align-middle mb-0" style="font-size: 0.82rem;">
+              <table class="table table-sm table-striped align-middle mb-0" style="font-size: 0.82rem">
                 <thead class="table-danger text-dark fw-bold">
                   <tr>
-                    <th style="width: 40px;" class="text-center">#</th>
+                    <th style="width: 40px" class="text-center">#</th>
                     <th>Món Ăn</th>
-                    <th style="width: 60px;" class="text-center">SL</th>
-                    <th style="width: 100px;" class="text-end">Đơn Giá</th>
-                    <th style="width: 110px;" class="text-end">Thành Tiền</th>
+                    <th style="width: 60px" class="text-center">SL</th>
+                    <th style="width: 100px" class="text-end">Đơn Giá</th>
+                    <th style="width: 110px" class="text-end">Thành Tiền</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -92,8 +98,8 @@
                         {{ item.quantity }}
                       </span>
                     </td>
-                    <td class="text-end text-muted">{{ item.price.toLocaleString('vi-VN') }}đ</td>
-                    <td class="text-end fw-bold text-dark">{{ (item.price * item.quantity).toLocaleString('vi-VN') }}đ</td>
+                    <td class="text-end text-muted">{{ item.price.toLocaleString("vi-VN") }}đ</td>
+                    <td class="text-end fw-bold text-dark">{{ (item.price * item.quantity).toLocaleString("vi-VN") }}đ</td>
                   </tr>
                 </tbody>
               </table>
@@ -104,27 +110,26 @@
           <div class="bg-white p-3 rounded-4 border">
             <div class="d-flex justify-content-between small mb-1.5">
               <span class="text-muted">Tổng Tạm Tính:</span>
-              <strong class="text-dark">{{ (invoice.subtotal || 0).toLocaleString('vi-VN') }}đ</strong>
+              <strong class="text-dark">{{ (invoice.subtotal || 0).toLocaleString("vi-VN") }}đ</strong>
             </div>
 
             <div v-if="invoice.discountAmount > 0" class="d-flex justify-content-between small text-success mb-1.5">
               <span>
                 <i class="fa-solid fa-tag me-1"></i>Chiết Khấu / Giảm Giá
                 <span v-if="invoice.voucherCode" class="badge bg-success bg-opacity-15 text-success ms-1">
-                  {{ invoice.voucherCode }}
-                </span>:
+                  {{ invoice.voucherCode }} </span>:
               </span>
-              <strong>-{{ (invoice.discountAmount || 0).toLocaleString('vi-VN') }}đ</strong>
+              <strong>-{{ (invoice.discountAmount || 0).toLocaleString("vi-VN") }}đ</strong>
             </div>
 
             <div v-if="invoice.taxAmount > 0" class="d-flex justify-content-between small text-muted mb-1.5">
               <span>Thuế VAT ({{ invoice.taxPercent || 8 }}%):</span>
-              <span>+{{ (invoice.taxAmount || 0).toLocaleString('vi-VN') }}đ</span>
+              <span>+{{ (invoice.taxAmount || 0).toLocaleString("vi-VN") }}đ</span>
             </div>
 
             <div v-if="invoice.depositDeducted > 0" class="d-flex justify-content-between small text-primary mb-1.5">
               <span><i class="fa-solid fa-money-bill-transfer me-1"></i>Đã Trừ Tiền Cọc:</span>
-              <strong>-{{ (invoice.depositDeducted || 0).toLocaleString('vi-VN') }}đ</strong>
+              <strong>-{{ (invoice.depositDeducted || 0).toLocaleString("vi-VN") }}đ</strong>
             </div>
 
             <div class="d-flex justify-content-between align-items-center pt-2 border-top border-2 mt-2">
@@ -134,8 +139,8 @@
                   <i class="fa-solid fa-circle-check me-1"></i>Đã hoàn tất thanh toán
                 </small>
               </div>
-              <span class="display-6 fw-bold text-danger brand-font" style="font-size: 1.45rem;">
-                {{ (invoice.finalAmount || 0).toLocaleString('vi-VN') }}đ
+              <span class="display-6 fw-bold text-danger brand-font" style="font-size: 1.45rem">
+                {{ (invoice.finalAmount || 0).toLocaleString("vi-VN") }}đ
               </span>
             </div>
           </div>
@@ -150,9 +155,7 @@
 
         <!-- Modal Footer -->
         <div class="modal-footer bg-white border-0 px-4 py-3 d-flex justify-content-between">
-          <button @click="$emit('close')" type="button" class="btn btn-light rounded-pill px-4 fw-semibold border">
-            Đóng
-          </button>
+          <button @click="$emit('close')" type="button" class="btn btn-light rounded-pill px-4 fw-semibold border">Đóng</button>
           <div class="d-flex gap-2">
             <button @click="printReceipt" type="button" class="btn btn-outline-danger rounded-pill px-4 fw-bold">
               <i class="fa-solid fa-print me-1.5"></i> In Hóa Đơn
@@ -206,12 +209,18 @@ const allDishItems = computed(() => {
 
 const paymentMethodLabel = (method) => {
   switch (method) {
-    case "CASH": return "Tiền mặt";
-    case "BANK_TRANSFER": return "Chuyển khoản VietQR";
-    case "CARD": return "Quẹt thẻ POS";
-    case "MOMO": return "Ví MoMo";
-    case "VNPAY": return "VNPay QR";
-    default: return method || "Tiền mặt";
+    case "CASH":
+      return "Tiền mặt";
+    case "BANK_TRANSFER":
+      return "Chuyển khoản VietQR";
+    case "CARD":
+      return "Quẹt thẻ POS";
+    case "MOMO":
+      return "Ví MoMo";
+    case "VNPAY":
+      return "VNPay QR";
+    default:
+      return method || "Tiền mặt";
   }
 };
 

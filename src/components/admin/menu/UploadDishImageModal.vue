@@ -14,19 +14,13 @@
             <label class="form-label fw-semibold fs-7 text-dark d-block text-start mb-2">
               Chọn tệp hình ảnh từ máy tính (JPG, PNG, WEBP)
             </label>
-            <input
-              type="file"
-              ref="fileInput"
-              @change="handleFileSelected"
-              class="form-control py-2 fs-7"
-              accept="image/*"
-            />
+            <input type="file" ref="fileInput" @change="handleFileSelected" class="form-control py-2 fs-7" accept="image/*" />
           </div>
 
           <!-- Preview box -->
           <div v-if="previewUrl" class="text-center my-3 p-3 bg-light rounded-4 border">
             <small class="text-muted d-block mb-2 fw-semibold">Xem trước ảnh sắp tải lên:</small>
-            <img :src="previewUrl" class="img-fluid rounded-3 shadow-sm object-fit-cover" style="max-height: 180px;" />
+            <img :src="previewUrl" class="img-fluid rounded-3 shadow-sm object-fit-cover" style="max-height: 180px" />
           </div>
 
           <div v-if="errorMessage" class="alert alert-danger small rounded-3 mt-3 mb-0">{{ errorMessage }}</div>
@@ -41,7 +35,7 @@
           >
             <span v-if="uploading" class="spinner-border spinner-border-sm me-2"></span>
             <i v-else class="fa-solid fa-upload me-1.5"></i>
-            {{ uploading ? 'Đang tải lên...' : 'Tải Ảnh Lên Server' }}
+            {{ uploading ? "Đang tải lên..." : "Tải Ảnh Lên Server" }}
           </button>
         </div>
       </div>

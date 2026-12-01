@@ -4,30 +4,41 @@
       <div class="glass-card max-w-4xl mx-auto overflow-hidden rounded-5 shadow-lg border-0">
         <div class="row g-0">
           <!-- Left Column: Branding Visual -->
-          <div class="col-lg-5 text-white p-5 d-flex flex-column justify-content-between position-relative" style="background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 50%, #450a0a 100%);">
+          <div
+            class="col-lg-5 text-white p-5 d-flex flex-column justify-content-between position-relative"
+            style="background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 50%, #450a0a 100%)"
+          >
             <div class="position-relative">
               <div class="d-flex align-items-center gap-2 mb-4">
-                <div class="p-2 bg-white bg-opacity-15 rounded-3 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
+                <div
+                  class="p-2 bg-white bg-opacity-15 rounded-3 d-flex align-items-center justify-content-center"
+                  style="width: 42px; height: 42px"
+                >
                   <i class="fa-solid fa-utensils fs-4 text-warning"></i>
                 </div>
                 <span class="fw-bold fs-4 text-white">3 MIỀN CUA</span>
               </div>
               <h2 class="fw-bold text-white mb-3">Đăng Ký Thành Viên Nhận Ngay Ưu Đãi</h2>
               <p class="text-white opacity-85 small leading-relaxed mb-4">
-                Tạo tài khoản để tham gia chương trình khách hàng thân thiết, nhận chiết khấu trực tiếp và trải nghiệm dịch vụ đặt bàn ưu tiên.
+                Tạo tài khoản để tham gia chương trình khách hàng thân thiết, nhận chiết khấu trực tiếp và trải nghiệm dịch vụ đặt
+                bàn ưu tiên.
               </p>
             </div>
 
             <!-- Perks list -->
             <div class="position-relative space-y-3 my-3">
-              <div class="d-flex align-items-center gap-3 p-3 bg-black bg-opacity-20 rounded-4 border border-white border-opacity-10 mb-2">
+              <div
+                class="d-flex align-items-center gap-3 p-3 bg-black bg-opacity-20 rounded-4 border border-white border-opacity-10 mb-2"
+              >
                 <i class="fa-solid fa-crown fs-4 text-warning"></i>
                 <div>
                   <strong class="d-block text-white small">Tự Động Nâng Hạng</strong>
                   <small class="text-white opacity-75 fs-8">Hệ thống cộng dồn chi tiêu sau mỗi hóa đơn</small>
                 </div>
               </div>
-              <div class="d-flex align-items-center gap-3 p-3 bg-black bg-opacity-20 rounded-4 border border-white border-opacity-10">
+              <div
+                class="d-flex align-items-center gap-3 p-3 bg-black bg-opacity-20 rounded-4 border border-white border-opacity-10"
+              >
                 <i class="fa-solid fa-percent fs-4 text-warning"></i>
                 <div>
                   <strong class="d-block text-white small">Ưu Đãi Chiết Khấu Đến 15%</strong>
@@ -62,28 +73,18 @@
               <div class="mb-3">
                 <label class="form-label fw-semibold text-dark fs-7 mb-1">Họ và tên <span class="text-danger">*</span></label>
                 <div class="form-control-icon">
-                  <input
-                    v-model="form.name"
-                    type="text"
-                    class="form-control py-2.5"
-                    placeholder="Ví dụ: Nguyễn Văn A"
-                    required
-                  />
+                  <input v-model="form.name" type="text" class="form-control py-2.5" placeholder="Ví dụ: Nguyễn Văn A" required />
                   <i class="fa-solid fa-user"></i>
                 </div>
               </div>
 
               <!-- Phone Input -->
               <div class="mb-3">
-                <label class="form-label fw-semibold text-dark fs-7 mb-1">Số điện thoại liên hệ <span class="text-danger">*</span></label>
+                <label class="form-label fw-semibold text-dark fs-7 mb-1"
+                  >Số điện thoại liên hệ <span class="text-danger">*</span></label
+                >
                 <div class="form-control-icon">
-                  <input
-                    v-model="form.phone"
-                    type="tel"
-                    class="form-control py-2.5"
-                    placeholder="Ví dụ: 0912345678"
-                    required
-                  />
+                  <input v-model="form.phone" type="tel" class="form-control py-2.5" placeholder="Ví dụ: 0912345678" required />
                   <i class="fa-solid fa-phone"></i>
                 </div>
               </div>
@@ -107,14 +108,24 @@
               <div class="mb-4">
                 <label class="form-label fw-semibold text-dark fs-7 mb-1">Mật khẩu <span class="text-danger">*</span></label>
                 <div class="position-relative">
-                  <span class="position-absolute d-flex align-items-center" style="left: 14px; top: 50%; transform: translateY(-50%); color: #94a3b8; z-index: 5;">
+                  <span
+                    class="position-absolute d-flex align-items-center"
+                    style="left: 14px; top: 50%; transform: translateY(-50%); color: #94a3b8; z-index: 5"
+                  >
                     <i class="fa-solid fa-lock"></i>
                   </span>
                   <input
                     v-model="form.password"
                     :type="showPassword ? 'text' : 'password'"
                     class="form-control"
-                    style="padding-left: 42px; padding-right: 44px; padding-top: 0.625rem; padding-bottom: 0.625rem; border-radius: 12px; border: 1px solid #cbd5e1;"
+                    style="
+                      padding-left: 42px;
+                      padding-right: 44px;
+                      padding-top: 0.625rem;
+                      padding-bottom: 0.625rem;
+                      border-radius: 12px;
+                      border: 1px solid #cbd5e1;
+                    "
                     placeholder="Nhập mật khẩu tối thiểu 6 ký tự"
                     required
                   />
@@ -122,7 +133,7 @@
                     type="button"
                     @click="showPassword = !showPassword"
                     class="btn btn-link text-muted position-absolute d-flex align-items-center justify-content-center text-decoration-none p-0"
-                    style="right: 12px; top: 50%; transform: translateY(-50%); z-index: 5; width: 28px; height: 28px;"
+                    style="right: 12px; top: 50%; transform: translateY(-50%); z-index: 5; width: 28px; height: 28px"
                   >
                     <i :class="['fa-solid', showPassword ? 'fa-eye-slash' : 'fa-eye']"></i>
                   </button>

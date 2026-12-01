@@ -18,17 +18,12 @@
           <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 bg-light p-2.5 rounded-4 border">
             <!-- Date & Area Pickers -->
             <div class="d-flex gap-2 align-items-center flex-wrap">
-              <div class="input-group input-group-sm" style="width: 170px;">
+              <div class="input-group input-group-sm" style="width: 170px">
                 <span class="input-group-text bg-white"><i class="fa-solid fa-calendar-days text-danger"></i></span>
-                <input
-                  v-model="selectedDate"
-                  @change="fetchData"
-                  type="date"
-                  class="form-control fw-bold fs-8"
-                />
+                <input v-model="selectedDate" @change="fetchData" type="date" class="form-control fw-bold fs-8" />
               </div>
 
-              <select v-model="selectedArea" class="form-select form-select-sm fs-8 fw-semibold" style="width: 160px;">
+              <select v-model="selectedArea" class="form-select form-select-sm fs-8 fw-semibold" style="width: 160px">
                 <option value="">Tất cả khu vực</option>
                 <option v-for="area in tableStore.areas" :key="area.id" :value="area.id">
                   {{ area.name }}
@@ -41,18 +36,18 @@
             </div>
 
             <!-- Summary Chips -->
-            <div class="d-flex gap-2 align-items-center flex-wrap" style="font-size: 0.72rem;">
+            <div class="d-flex gap-2 align-items-center flex-wrap" style="font-size: 0.72rem">
               <span class="badge bg-white text-dark border rounded-pill px-2.5 py-1.5 shadow-2xs">
                 Tổng: <strong>{{ reservations.length }}</strong> đơn
               </span>
               <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2.5 py-1.5">
-                Đã duyệt: <strong>{{ countByStatus('CONFIRMED') }}</strong>
+                Đã duyệt: <strong>{{ countByStatus("CONFIRMED") }}</strong>
               </span>
               <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-2.5 py-1.5">
-                Đang ăn: <strong>{{ countByStatus('ARRIVED') }}</strong>
+                Đang ăn: <strong>{{ countByStatus("ARRIVED") }}</strong>
               </span>
               <span class="badge bg-dark bg-opacity-10 text-dark rounded-pill px-2.5 py-1.5">
-                Vắng mặt: <strong>{{ countByStatus('NO_SHOW') }}</strong>
+                Vắng mặt: <strong>{{ countByStatus("NO_SHOW") }}</strong>
               </span>
             </div>
           </div>
@@ -67,15 +62,13 @@
           <div v-else-if="filteredTables.length > 0" class="timeline-container border rounded-4 bg-white p-3 table-responsive">
             <table class="table table-bordered align-middle timeline-table mb-0">
               <thead>
-                <tr class="bg-light text-center" style="font-size: 0.72rem;">
-                  <th style="width: 110px;" class="sticky-col">Bàn / Khung Giờ</th>
-                  <th v-for="h in hourSlots" :key="h" style="min-width: 75px;">
-                    {{ String(h).padStart(2, '0') }}:00
-                  </th>
+                <tr class="bg-light text-center" style="font-size: 0.72rem">
+                  <th style="width: 110px" class="sticky-col">Bàn / Khung Giờ</th>
+                  <th v-for="h in hourSlots" :key="h" style="min-width: 75px">{{ String(h).padStart(2, "0") }}:00</th>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="t in filteredTables" :key="t.id" style="font-size: 0.72rem;">
+                <tr v-for="t in filteredTables" :key="t.id" style="font-size: 0.72rem">
                   <!-- Table Column -->
                   <td class="sticky-col bg-white">
                     <div class="d-flex align-items-center gap-1.5">
@@ -84,7 +77,7 @@
                       </span>
                       <div>
                         <small class="d-block fw-semibold text-dark">{{ t.capacity }} chỗ</small>
-                        <small class="text-muted fs-9 d-block text-truncate" style="max-width: 60px;">{{ t.area?.name }}</small>
+                        <small class="text-muted fs-9 d-block text-truncate" style="max-width: 60px">{{ t.area?.name }}</small>
                       </div>
                     </div>
                   </td>
@@ -121,7 +114,10 @@
           </div>
 
           <!-- Detail Modal / Drawer nếu click vào 1 đơn -->
-          <div v-if="selectedReservation" class="alert alert-danger bg-danger bg-opacity-10 border border-danger border-opacity-25 rounded-4 p-3 mt-3">
+          <div
+            v-if="selectedReservation"
+            class="alert alert-danger bg-danger bg-opacity-10 border border-danger border-opacity-25 rounded-4 p-3 mt-3"
+          >
             <div class="d-flex justify-content-between align-items-start mb-2">
               <div>
                 <span class="badge bg-danger rounded-pill px-2.5 py-1 fs-8 fw-bold me-2">
@@ -152,7 +148,14 @@
               <div class="col-md-3 col-6">
                 <span class="text-muted">Tiền cọc:</span>
                 <strong class="text-dark d-block">
-                  {{ selectedReservation.depositAmount > 0 ? selectedReservation.depositAmount.toLocaleString('vi-VN') + 'đ (' + selectedReservation.depositStatus + ')' : 'Không cọc' }}
+                  {{
+                    selectedReservation.depositAmount > 0
+                      ? selectedReservation.depositAmount.toLocaleString("vi-VN") +
+                        "đ (" +
+                        selectedReservation.depositStatus +
+                        ")"
+                      : "Không cọc"
+                  }}
                 </strong>
               </div>
             </div>
@@ -205,12 +208,18 @@ const formatTime = (isoString) => {
 
 const chipClass = (status) => {
   switch (status) {
-    case "CONFIRMED": return "bg-success text-white";
-    case "ARRIVED": return "bg-primary text-white";
-    case "NO_SHOW": return "bg-dark text-white";
-    case "CANCELLED": return "bg-danger bg-opacity-25 text-danger";
-    case "COMPLETED": return "bg-secondary text-white";
-    default: return "bg-warning text-dark";
+    case "CONFIRMED":
+      return "bg-success text-white";
+    case "ARRIVED":
+      return "bg-primary text-white";
+    case "NO_SHOW":
+      return "bg-dark text-white";
+    case "CANCELLED":
+      return "bg-danger bg-opacity-25 text-danger";
+    case "COMPLETED":
+      return "bg-secondary text-white";
+    default:
+      return "bg-warning text-dark";
   }
 };
 

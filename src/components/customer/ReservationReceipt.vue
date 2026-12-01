@@ -11,7 +11,7 @@
         </div>
         <div>
           <div class="fw-bold text-dark fs-7 lh-sm text-uppercase">
-            {{ isEnglish ? 'Electronic Receipt' : 'Hóa Đơn Thanh Toán' }}
+            {{ isEnglish ? "Electronic Receipt" : "Hóa Đơn Thanh Toán" }}
           </div>
           <small class="text-muted fs-8" v-if="invoice?.invoiceCode">
             {{ invoice.invoiceCode }}
@@ -20,9 +20,11 @@
       </div>
 
       <!-- Status Pill -->
-      <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-1.5 fs-8 fw-bold border border-success border-opacity-25">
+      <span
+        class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-1.5 fs-8 fw-bold border border-success border-opacity-25"
+      >
         <i class="fa-solid fa-circle-check me-1"></i>
-        {{ isEnglish ? 'Paid & Completed' : 'Đã Thanh Toán Thành Công' }}
+        {{ isEnglish ? "Paid & Completed" : "Đã Thanh Toán Thành Công" }}
       </span>
     </div>
 
@@ -30,7 +32,13 @@
     <div class="p-2.5 bg-light rounded-3 d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 fs-8">
       <div class="d-flex align-items-center gap-1.5 text-muted">
         <i class="fa-regular fa-clock text-secondary"></i>
-        <span>{{ invoice?.paidAt ? new Date(invoice.paidAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : (isEnglish ? 'Just now' : 'Vừa xong') }}</span>
+        <span>{{
+          invoice?.paidAt
+            ? new Date(invoice.paidAt).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" })
+            : isEnglish
+              ? "Just now"
+              : "Vừa xong"
+        }}</span>
       </div>
 
       <div class="d-flex align-items-center gap-1.5 text-muted">
@@ -40,55 +48,69 @@
 
       <div v-if="invoice?.cashier?.name" class="d-flex align-items-center gap-1.5 text-muted">
         <i class="fa-regular fa-user text-secondary"></i>
-        <span>TN: <strong class="text-dark">{{ invoice.cashier.name }}</strong></span>
+        <span
+          >TN: <strong class="text-dark">{{ invoice.cashier.name }}</strong></span
+        >
       </div>
     </div>
 
     <!-- Breakdown Calculation Table -->
     <div v-if="invoice" class="receipt-body">
       <div class="receipt-row d-flex justify-content-between align-items-center py-1.5">
-        <span class="text-muted fs-8">{{ isEnglish ? 'Subtotal (Food & Drinks):' : 'Tổng tiền món ăn:' }}</span>
-        <span class="text-dark fw-semibold fs-7">{{ (invoice.subtotal || 0).toLocaleString('vi-VN') }}đ</span>
+        <span class="text-muted fs-8">{{ isEnglish ? "Subtotal (Food & Drinks):" : "Tổng tiền món ăn:" }}</span>
+        <span class="text-dark fw-semibold fs-7">{{ (invoice.subtotal || 0).toLocaleString("vi-VN") }}đ</span>
       </div>
 
-      <div v-if="invoice.discountAmount > 0" class="receipt-row d-flex justify-content-between align-items-center py-1.5 text-success">
+      <div
+        v-if="invoice.discountAmount > 0"
+        class="receipt-row d-flex justify-content-between align-items-center py-1.5 text-success"
+      >
         <span class="fs-8 d-flex align-items-center gap-1">
           <i class="fa-solid fa-tag fs-9"></i>
-          {{ isEnglish ? 'Voucher Discount:' : 'Giảm giá / Voucher:' }}
-          <small v-if="invoice.voucherCode" class="badge bg-success bg-opacity-10 text-success rounded px-1.5 py-0 fs-9">{{ invoice.voucherCode }}</small>
+          {{ isEnglish ? "Voucher Discount:" : "Giảm giá / Voucher:" }}
+          <small v-if="invoice.voucherCode" class="badge bg-success bg-opacity-10 text-success rounded px-1.5 py-0 fs-9">{{
+            invoice.voucherCode
+          }}</small>
         </span>
-        <span class="fw-semibold fs-7">-{{ (invoice.discountAmount || 0).toLocaleString('vi-VN') }}đ</span>
+        <span class="fw-semibold fs-7">-{{ (invoice.discountAmount || 0).toLocaleString("vi-VN") }}đ</span>
       </div>
 
-      <div v-if="invoice.depositDeducted > 0" class="receipt-row d-flex justify-content-between align-items-center py-1.5 text-primary">
+      <div
+        v-if="invoice.depositDeducted > 0"
+        class="receipt-row d-flex justify-content-between align-items-center py-1.5 text-primary"
+      >
         <span class="fs-8 d-flex align-items-center gap-1">
           <i class="fa-solid fa-shield-check fs-9"></i>
-          {{ isEnglish ? 'Deposit Deducted:' : 'Đã cấn trừ tiền cọc:' }}
+          {{ isEnglish ? "Deposit Deducted:" : "Đã cấn trừ tiền cọc:" }}
         </span>
-        <span class="fw-semibold fs-7">-{{ (invoice.depositDeducted || 0).toLocaleString('vi-VN') }}đ</span>
+        <span class="fw-semibold fs-7">-{{ (invoice.depositDeducted || 0).toLocaleString("vi-VN") }}đ</span>
       </div>
 
       <div v-if="invoice.taxAmount > 0" class="receipt-row d-flex justify-content-between align-items-center py-1.5">
-        <span class="text-muted fs-8">{{ isEnglish ? `VAT Tax (${invoice.taxPercent}%):` : `Thuế VAT (${invoice.taxPercent}%):` }}</span>
-        <span class="text-dark fw-semibold fs-7">+{{ (invoice.taxAmount || 0).toLocaleString('vi-VN') }}đ</span>
+        <span class="text-muted fs-8">{{
+          isEnglish ? `VAT Tax (${invoice.taxPercent}%):` : `Thuế VAT (${invoice.taxPercent}%):`
+        }}</span>
+        <span class="text-dark fw-semibold fs-7">+{{ (invoice.taxAmount || 0).toLocaleString("vi-VN") }}đ</span>
       </div>
 
       <!-- Dashed Separator -->
       <div class="receipt-divider my-2"></div>
 
       <!-- Total Paid Box -->
-      <div class="d-flex justify-content-between align-items-center p-3 rounded-3 bg-success bg-opacity-10 border border-success border-opacity-20 mt-2">
+      <div
+        class="d-flex justify-content-between align-items-center p-3 rounded-3 bg-success bg-opacity-10 border border-success border-opacity-20 mt-2"
+      >
         <div>
           <div class="fw-bold text-dark fs-7 lh-sm">
-            {{ isEnglish ? 'Total Amount Paid' : 'Tổng Thanh Toán Thực Tế' }}
+            {{ isEnglish ? "Total Amount Paid" : "Tổng Thanh Toán Thực Tế" }}
           </div>
-          <small class="text-muted fs-8" style="font-size: 0.68rem;">
-            {{ isEnglish ? 'Includes VAT & deposit deduction' : 'Đã bao gồm thuế & khấu trừ tiền cọc' }}
+          <small class="text-muted fs-8" style="font-size: 0.68rem">
+            {{ isEnglish ? "Includes VAT & deposit deduction" : "Đã bao gồm thuế & khấu trừ tiền cọc" }}
           </small>
         </div>
         <div class="text-end">
           <strong class="text-success fs-4 brand-font d-block lh-1">
-            {{ (invoice.finalAmount || 0).toLocaleString('vi-VN') }}đ
+            {{ (invoice.finalAmount || 0).toLocaleString("vi-VN") }}đ
           </strong>
         </div>
       </div>
@@ -97,13 +119,13 @@
     <!-- Fallback when completed without invoice object -->
     <div v-else class="text-center py-3 text-success fw-semibold fs-7">
       <i class="fa-solid fa-circle-check me-1"></i>
-      {{ isEnglish ? 'Booking completed and paid.' : 'Đơn đặt bàn đã dùng bữa và thanh toán hoàn tất.' }}
+      {{ isEnglish ? "Booking completed and paid." : "Đơn đặt bàn đã dùng bữa và thanh toán hoàn tất." }}
     </div>
 
     <!-- Receipt Footer Note -->
-    <div class="text-center text-muted fs-8 mt-3 pt-2 border-top" style="font-size: 0.7rem;">
+    <div class="text-center text-muted fs-8 mt-3 pt-2 border-top" style="font-size: 0.7rem">
       <i class="fa-solid fa-heart text-danger me-1 fs-9"></i>
-      {{ isEnglish ? 'Thank you for dining at 3 Miền Cua Restaurant!' : 'Cảm ơn quý khách đã dùng bữa tại Nhà Hàng 3 Miền Cua!' }}
+      {{ isEnglish ? "Thank you for dining at 3 Miền Cua Restaurant!" : "Cảm ơn quý khách đã dùng bữa tại Nhà Hàng 3 Miền Cua!" }}
     </div>
   </div>
 </template>

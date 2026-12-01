@@ -13,14 +13,24 @@
 
       <div class="d-flex align-items-center gap-2">
         <!-- Nút Thử Chuông Bếp -->
-        <button @click="testChime" class="btn btn-sm rounded-pill px-3 fw-semibold" :class="isDarkMode ? 'btn-outline-warning text-warning' : 'btn-outline-warning text-dark'" title="Phát thử chuông gọi bếp">
+        <button
+          @click="testChime"
+          class="btn btn-sm rounded-pill px-3 fw-semibold"
+          :class="isDarkMode ? 'btn-outline-warning text-warning' : 'btn-outline-warning text-dark'"
+          title="Phát thử chuông gọi bếp"
+        >
           <i class="fa-solid fa-bell me-1"></i> Chuông Báo
         </button>
 
         <!-- Nút Chuyển Dark Mode -->
-        <button @click="toggleDarkMode" class="btn btn-sm rounded-pill px-3 fw-semibold" :class="isDarkMode ? 'btn-light text-dark' : 'btn-dark text-white'" title="Chuyển chế độ tối/sáng">
+        <button
+          @click="toggleDarkMode"
+          class="btn btn-sm rounded-pill px-3 fw-semibold"
+          :class="isDarkMode ? 'btn-light text-dark' : 'btn-dark text-white'"
+          title="Chuyển chế độ tối/sáng"
+        >
           <i :class="isDarkMode ? 'fa-solid fa-sun text-warning me-1' : 'fa-solid fa-moon me-1'"></i>
-          {{ isDarkMode ? 'Giao Diện Sáng' : 'Giao Diện Tối (KDS)' }}
+          {{ isDarkMode ? "Giao Diện Sáng" : "Giao Diện Tối (KDS)" }}
         </button>
 
         <button @click="fetchOrders" class="btn btn-outline-danger btn-sm rounded-pill px-3">
@@ -33,29 +43,56 @@
     <div class="d-flex align-items-center gap-2 mb-3 overflow-x-auto pb-1 scrollbar-none">
       <button
         @click="activeStation = 'ALL'"
-        :class="['btn btn-sm rounded-pill px-3 fw-bold text-nowrap flex-shrink-0 transition-all', activeStation === 'ALL' ? 'btn-danger shadow-sm' : (isDarkMode ? 'btn-dark text-light border-secondary' : 'btn-light text-dark border')]"
+        :class="[
+          'btn btn-sm rounded-pill px-3 fw-bold text-nowrap flex-shrink-0 transition-all',
+          activeStation === 'ALL'
+            ? 'btn-danger shadow-sm'
+            : isDarkMode
+              ? 'btn-dark text-light border-secondary'
+              : 'btn-light text-dark border',
+        ]"
       >
         <i class="fa-solid fa-layer-group me-1.5"></i>
         Tất Cả Trạm
-        <span class="badge rounded-pill ms-1" :class="activeStation === 'ALL' ? 'bg-white text-danger' : 'bg-secondary'">{{ totalStationOrders('ALL') }}</span>
+        <span class="badge rounded-pill ms-1" :class="activeStation === 'ALL' ? 'bg-white text-danger' : 'bg-secondary'">{{
+          totalStationOrders("ALL")
+        }}</span>
       </button>
 
       <button
         @click="activeStation = 'KITCHEN'"
-        :class="['btn btn-sm rounded-pill px-3 fw-bold text-nowrap flex-shrink-0 transition-all', activeStation === 'KITCHEN' ? 'btn-danger shadow-sm' : (isDarkMode ? 'btn-dark text-light border-secondary' : 'btn-light text-dark border')]"
+        :class="[
+          'btn btn-sm rounded-pill px-3 fw-bold text-nowrap flex-shrink-0 transition-all',
+          activeStation === 'KITCHEN'
+            ? 'btn-danger shadow-sm'
+            : isDarkMode
+              ? 'btn-dark text-light border-secondary'
+              : 'btn-light text-dark border',
+        ]"
       >
         <i class="fa-solid fa-fire-burner me-1.5 text-warning"></i>
         🍳 Bếp Nấu & Hải Sản
-        <span class="badge rounded-pill ms-1" :class="activeStation === 'KITCHEN' ? 'bg-white text-danger' : 'bg-secondary'">{{ totalStationOrders('KITCHEN') }}</span>
+        <span class="badge rounded-pill ms-1" :class="activeStation === 'KITCHEN' ? 'bg-white text-danger' : 'bg-secondary'">{{
+          totalStationOrders("KITCHEN")
+        }}</span>
       </button>
 
       <button
         @click="activeStation = 'BAR'"
-        :class="['btn btn-sm rounded-pill px-3 fw-bold text-nowrap flex-shrink-0 transition-all', activeStation === 'BAR' ? 'btn-danger shadow-sm' : (isDarkMode ? 'btn-dark text-light border-secondary' : 'btn-light text-dark border')]"
+        :class="[
+          'btn btn-sm rounded-pill px-3 fw-bold text-nowrap flex-shrink-0 transition-all',
+          activeStation === 'BAR'
+            ? 'btn-danger shadow-sm'
+            : isDarkMode
+              ? 'btn-dark text-light border-secondary'
+              : 'btn-light text-dark border',
+        ]"
       >
         <i class="fa-solid fa-martini-glass-citrus me-1.5 text-info"></i>
         🍹 Quầy Pha Chế / Bar
-        <span class="badge rounded-pill ms-1" :class="activeStation === 'BAR' ? 'bg-white text-danger' : 'bg-secondary'">{{ totalStationOrders('BAR') }}</span>
+        <span class="badge rounded-pill ms-1" :class="activeStation === 'BAR' ? 'bg-white text-danger' : 'bg-secondary'">{{
+          totalStationOrders("BAR")
+        }}</span>
       </button>
     </div>
 
@@ -77,7 +114,11 @@
             <span class="badge rounded-pill" :class="colBadgeClass(col.key)">{{ filteredOrdersByStatus(col.key).length }}</span>
           </div>
 
-          <div v-if="filteredOrdersByStatus(col.key).length === 0" class="text-center small py-5" :class="isDarkMode ? 'text-secondary' : 'text-muted'">
+          <div
+            v-if="filteredOrdersByStatus(col.key).length === 0"
+            class="text-center small py-5"
+            :class="isDarkMode ? 'text-secondary' : 'text-muted'"
+          >
             <i class="fa-solid fa-inbox fs-3 d-block mb-2 opacity-40"></i>
             Không có món nào trong trạm này
           </div>
@@ -93,12 +134,14 @@
                 <span class="badge bg-danger px-2.5 py-1 rounded-pill fs-8 fw-bold">
                   <i class="fa-solid fa-chair me-1"></i>{{ tableNumbers(order) }}
                 </span>
-                <small class="ms-2 font-monospace" :class="isDarkMode ? 'text-secondary' : 'text-muted'">{{ order.orderCode }}</small>
+                <small class="ms-2 font-monospace" :class="isDarkMode ? 'text-secondary' : 'text-muted'">{{
+                  order.orderCode
+                }}</small>
               </div>
               <span
                 :class="[
                   'badge rounded-pill fs-9 fw-semibold px-2 py-0.5',
-                  elapsed(order.createdAt) > 15 ? 'bg-danger text-white' : 'bg-light text-dark border'
+                  elapsed(order.createdAt) > 15 ? 'bg-danger text-white' : 'bg-light text-dark border',
                 ]"
               >
                 <i class="fa-solid fa-clock me-1"></i>{{ elapsed(order.createdAt) }} phút
@@ -114,10 +157,19 @@
                 :class="isDarkMode ? 'border-secondary border-opacity-25' : 'border-light'"
               >
                 <div class="d-flex align-items-center gap-1.5 flex-grow-1 me-2">
-                  <span class="badge rounded-pill px-1.5 py-0.5 fs-10" :class="item.dish?.station === 'BAR' ? 'bg-info bg-opacity-20 text-info border border-info' : 'bg-warning bg-opacity-20 text-warning border border-warning'">
-                    {{ item.dish?.station === 'BAR' ? '🍹 Bar' : '🍳 Bếp' }}
+                  <span
+                    class="badge rounded-pill px-1.5 py-0.5 fs-10"
+                    :class="
+                      item.dish?.station === 'BAR'
+                        ? 'bg-info bg-opacity-20 text-info border border-info'
+                        : 'bg-warning bg-opacity-20 text-warning border border-warning'
+                    "
+                  >
+                    {{ item.dish?.station === "BAR" ? "🍹 Bar" : "🍳 Bếp" }}
                   </span>
-                  <span class="fw-semibold" :class="isDarkMode ? 'text-light' : 'text-dark'">{{ item.dish?.name || 'Món ăn' }}</span>
+                  <span class="fw-semibold" :class="isDarkMode ? 'text-light' : 'text-dark'">{{
+                    item.dish?.name || "Món ăn"
+                  }}</span>
                 </div>
                 <strong class="text-danger fs-7 text-nowrap">x{{ item.quantity }}</strong>
               </div>
@@ -130,7 +182,10 @@
 
             <!-- Hành động chuyển trạng thái -->
             <div v-if="col.key === 'PENDING'" class="d-grid mt-2">
-              <button @click="advance(order, 'PREPARING')" class="btn btn-warning btn-sm rounded-pill fw-bold text-dark shadow-2xs">
+              <button
+                @click="advance(order, 'PREPARING')"
+                class="btn btn-warning btn-sm rounded-pill fw-bold text-dark shadow-2xs"
+              >
                 <i class="fa-solid fa-fire-burner me-1.5"></i> Bắt Đầu Chế Biến
               </button>
             </div>
@@ -139,7 +194,10 @@
                 <i class="fa-solid fa-bell-concierge me-1.5"></i> Nấu Xong / Ra Món
               </button>
             </div>
-            <div v-else-if="col.key === 'SERVED'" class="d-flex justify-content-between align-items-center text-success small pt-1">
+            <div
+              v-else-if="col.key === 'SERVED'"
+              class="d-flex justify-content-between align-items-center text-success small pt-1"
+            >
               <span><i class="fa-solid fa-check-double me-1"></i> Đã chuyển phục vụ bàn</span>
               <span class="badge bg-success bg-opacity-15 text-success rounded-pill px-2 py-0.5">Hoàn tất</span>
             </div>
@@ -187,24 +245,24 @@ const filterOrderByStation = (order) => {
 };
 
 const filteredOrdersByStatus = (status) => {
-  return orders.value
-    .filter((o) => o.status === status)
-    .filter(filterOrderByStation);
+  return orders.value.filter((o) => o.status === status).filter(filterOrderByStation);
 };
 
 const totalStationOrders = (station) => {
   if (station === "ALL") return orders.value.length;
-  return orders.value.filter((o) =>
-    (o.items || []).some((item) => (item.dish?.station || "KITCHEN") === station)
-  ).length;
+  return orders.value.filter((o) => (o.items || []).some((item) => (item.dish?.station || "KITCHEN") === station)).length;
 };
 
 const colBadgeClass = (key) => {
   switch (key) {
-    case "PENDING": return "bg-warning text-dark";
-    case "PREPARING": return "bg-danger text-white";
-    case "SERVED": return "bg-success text-white";
-    default: return "bg-dark text-white";
+    case "PENDING":
+      return "bg-warning text-dark";
+    case "PREPARING":
+      return "bg-danger text-white";
+    case "SERVED":
+      return "bg-success text-white";
+    default:
+      return "bg-dark text-white";
   }
 };
 
@@ -249,7 +307,7 @@ const fetchOrders = async (isFromSocket = false) => {
 const advance = async (order, status) => {
   try {
     await ordersApi.updateStatus(order.id, status);
-    toast.success(`Đã chuyển ${order.orderCode} sang ${status === 'PREPARING' ? 'Đang chế biến' : 'Đã phục vụ'}`);
+    toast.success(`Đã chuyển ${order.orderCode} sang ${status === "PREPARING" ? "Đang chế biến" : "Đã phục vụ"}`);
     await fetchOrders();
   } catch (err) {
     toast.error(errorMessage(err) || "Lỗi chuyển trạng thái");

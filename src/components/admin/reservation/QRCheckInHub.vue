@@ -25,13 +25,7 @@
           @paste="handlePaste"
           tabindex="0"
         >
-          <input
-            ref="fileInputRef"
-            type="file"
-            accept="image/*"
-            class="d-none"
-            @change="handleFileSelect"
-          />
+          <input ref="fileInputRef" type="file" accept="image/*" class="d-none" @change="handleFileSelect" />
 
           <!-- Khi chưa có ảnh -->
           <div v-if="!uploadedImagePreview" class="py-3">
@@ -39,7 +33,7 @@
               <i class="fa-solid fa-cloud-arrow-up display-5 text-danger"></i>
             </div>
             <h6 class="fw-bold text-dark mb-1">Kéo & Thả ảnh mã QR vào đây</h6>
-            <p class="text-muted small mb-3" style="font-size: 0.8rem;">
+            <p class="text-muted small mb-3" style="font-size: 0.8rem">
               Hoặc bấm chọn file ảnh / Nhấn <strong>Ctrl + V</strong> để dán ảnh chụp
             </p>
             <button
@@ -59,13 +53,13 @@
                 :src="uploadedImagePreview"
                 alt="Ảnh QR vừa tải"
                 class="img-thumbnail rounded-3 shadow-sm"
-                style="max-height: 180px; max-width: 220px; object-fit: contain; background: #fff;"
+                style="max-height: 180px; max-width: 220px; object-fit: contain; background: #fff"
               />
               <div v-if="decoding" class="decode-scan-line"></div>
               <button
                 @click="clearImage"
                 class="btn btn-dark btn-sm rounded-circle position-absolute top-0 end-0 translate-middle shadow"
-                style="width: 26px; height: 26px; padding: 0;"
+                style="width: 26px; height: 26px; padding: 0"
                 title="Xóa ảnh"
               >
                 <i class="fa-solid fa-xmark fs-8"></i>
@@ -115,7 +109,7 @@
             <i class="fa-solid fa-id-card-clip fs-3"></i>
           </div>
           <h6 class="fw-bold text-dark mb-1">Chưa có thông tin nhận diện</h6>
-          <p class="text-muted small mb-0" style="max-width: 320px;">
+          <p class="text-muted small mb-0" style="max-width: 320px">
             Sau khi tải ảnh mã QR của khách lên, thông tin đơn đặt bàn và nút check-in sẽ tự động xuất hiện tại đây.
           </p>
         </div>
@@ -126,11 +120,11 @@
           class="h-100 p-4 rounded-4 border border-warning bg-warning bg-opacity-10 d-flex flex-column justify-content-center align-items-center text-center"
         >
           <i class="fa-solid fa-triangle-exclamation fs-1 text-warning mb-2"></i>
-          <h6 class="fw-bold text-dark mb-1">Đã đọc mã QR: <span class="text-danger">{{ decodedCode }}</span></h6>
+          <h6 class="fw-bold text-dark mb-1">
+            Đã đọc mã QR: <span class="text-danger">{{ decodedCode }}</span>
+          </h6>
           <p class="text-muted small mb-3">Không tìm thấy đơn đặt bàn khớp với mã này trên hệ thống.</p>
-          <button @click="clearImage" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
-            Thử lại với ảnh khác
-          </button>
+          <button @click="clearImage" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Thử lại với ảnh khác</button>
         </div>
 
         <!-- Trạng thái 3: Tìm thấy Đơn Khớp - Thẻ Đối Soát Check-in -->
@@ -152,14 +146,24 @@
               <span
                 :class="[
                   'badge px-3 py-1.5 rounded-pill fw-bold fs-8',
-                  matchedReservation.status === 'CONFIRMED' ? 'bg-success' :
-                  matchedReservation.status === 'ARRIVED' ? 'bg-primary' :
-                  matchedReservation.status === 'COMPLETED' ? 'bg-secondary' : 'bg-warning text-dark'
+                  matchedReservation.status === 'CONFIRMED'
+                    ? 'bg-success'
+                    : matchedReservation.status === 'ARRIVED'
+                      ? 'bg-primary'
+                      : matchedReservation.status === 'COMPLETED'
+                        ? 'bg-secondary'
+                        : 'bg-warning text-dark',
                 ]"
               >
-                {{ matchedReservation.status === 'CONFIRMED' ? 'Đang Chờ Check-in' :
-                   matchedReservation.status === 'ARRIVED' ? 'Đã Vào Bàn' :
-                   matchedReservation.status === 'COMPLETED' ? 'Đã Hoàn Tất' : matchedReservation.status }}
+                {{
+                  matchedReservation.status === "CONFIRMED"
+                    ? "Đang Chờ Check-in"
+                    : matchedReservation.status === "ARRIVED"
+                      ? "Đã Vào Bàn"
+                      : matchedReservation.status === "COMPLETED"
+                        ? "Đã Hoàn Tất"
+                        : matchedReservation.status
+                }}
               </span>
             </div>
 
@@ -176,7 +180,14 @@
               <div class="col-6">
                 <span class="d-block text-muted fs-8">Giờ hẹn đặt bàn:</span>
                 <strong class="text-danger">
-                  {{ new Date(matchedReservation.startAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) }}
+                  {{
+                    new Date(matchedReservation.startAt).toLocaleString("vi-VN", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                      day: "2-digit",
+                      month: "2-digit",
+                    })
+                  }}
                 </strong>
               </div>
               <div class="col-6">
@@ -195,9 +206,14 @@
               <div class="col-6">
                 <span class="d-block text-muted fs-8">Tiền cọc:</span>
                 <template v-if="matchedReservation.depositAmount > 0">
-                  <strong class="text-danger">{{ matchedReservation.depositAmount.toLocaleString('vi-VN') }}đ</strong>
-                  <span :class="['badge ms-1 rounded-pill fs-8', matchedReservation.depositStatus === 'PAID' ? 'bg-success' : 'bg-warning text-dark']">
-                    {{ matchedReservation.depositStatus === 'PAID' ? 'Đã cọc' : 'Chưa cọc' }}
+                  <strong class="text-danger">{{ matchedReservation.depositAmount.toLocaleString("vi-VN") }}đ</strong>
+                  <span
+                    :class="[
+                      'badge ms-1 rounded-pill fs-8',
+                      matchedReservation.depositStatus === 'PAID' ? 'bg-success' : 'bg-warning text-dark',
+                    ]"
+                  >
+                    {{ matchedReservation.depositStatus === "PAID" ? "Đã cọc" : "Chưa cọc" }}
                   </span>
                 </template>
                 <span v-else class="text-muted">Không yêu cầu cọc</span>
@@ -207,7 +223,10 @@
 
           <!-- Các nút bấm hành động -->
           <div class="pt-2 border-top">
-            <div v-if="matchedReservation.status === 'CONFIRMED' || matchedReservation.status === 'PENDING'" class="d-flex gap-2 flex-wrap">
+            <div
+              v-if="matchedReservation.status === 'CONFIRMED' || matchedReservation.status === 'PENDING'"
+              class="d-flex gap-2 flex-wrap"
+            >
               <button
                 v-if="matchedReservation.depositAmount > 0 && matchedReservation.depositStatus !== 'PAID'"
                 @click="$emit('confirm-deposit', matchedReservation)"
@@ -235,13 +254,14 @@
               </button>
             </div>
 
-            <div v-else-if="matchedReservation.status === 'ARRIVED'" class="alert alert-success py-2 px-3 rounded-pill mb-0 text-center small fw-bold">
+            <div
+              v-else-if="matchedReservation.status === 'ARRIVED'"
+              class="alert alert-success py-2 px-3 rounded-pill mb-0 text-center small fw-bold"
+            >
               <i class="fa-solid fa-circle-check me-1"></i> Khách đã được Check-in vào bàn thành công!
             </div>
 
-            <div v-else class="text-center text-muted small py-1">
-              Đơn đặt bàn này đã hoàn tất.
-            </div>
+            <div v-else class="text-center text-muted small py-1">Đơn đặt bàn này đã hoàn tất.</div>
           </div>
         </div>
       </div>
@@ -393,9 +413,15 @@ const clearImage = () => {
 }
 
 @keyframes scanAnim {
-  0% { top: 0; }
-  50% { top: 100%; }
-  100% { top: 0; }
+  0% {
+    top: 0;
+  }
+  50% {
+    top: 100%;
+  }
+  100% {
+    top: 0;
+  }
 }
 
 .shadow-2xs {

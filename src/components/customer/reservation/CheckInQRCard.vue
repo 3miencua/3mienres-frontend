@@ -1,8 +1,10 @@
 <template>
   <div class="check-in-qr-card p-3 p-md-4 bg-white rounded-4 border border-danger border-opacity-40 text-center shadow-2xs">
-    <div class="d-inline-flex align-items-center gap-1.5 px-3 py-1 bg-danger bg-opacity-10 text-danger rounded-pill fw-bold fs-8 mb-2">
+    <div
+      class="d-inline-flex align-items-center gap-1.5 px-3 py-1 bg-danger bg-opacity-10 text-danger rounded-pill fw-bold fs-8 mb-2"
+    >
       <i class="fa-solid fa-qrcode"></i>
-      {{ isEnglish ? 'Check-in QR Pass' : 'Mã QR Check-in Nhận Bàn' }}
+      {{ isEnglish ? "Check-in QR Pass" : "Mã QR Check-in Nhận Bàn" }}
     </div>
 
     <h5 class="fw-bold text-dark mb-1 brand-font">
@@ -10,9 +12,11 @@
     </h5>
 
     <p v-if="showDescription" class="small text-muted mb-3 fs-8">
-      {{ isEnglish
-        ? 'Show this QR code at reception desk for instant 3-second check-in'
-        : 'Xuất trình hoặc gửi ảnh mã QR này tại quầy để check-in nhận bàn trong 3 giây' }}
+      {{
+        isEnglish
+          ? "Show this QR code at reception desk for instant 3-second check-in"
+          : "Xuất trình hoặc gửi ảnh mã QR này tại quầy để check-in nhận bàn trong 3 giây"
+      }}
     </p>
 
     <!-- QR Image Box -->
@@ -36,7 +40,15 @@
         :disabled="downloading"
       >
         <i class="fa-solid fa-download me-1"></i>
-        {{ downloading ? (isEnglish ? 'Generating...' : 'Đang tạo...') : (isEnglish ? 'Download Card (PNG)' : 'Tải Thẻ Check-in (PNG)') }}
+        {{
+          downloading
+            ? isEnglish
+              ? "Generating..."
+              : "Đang tạo..."
+            : isEnglish
+              ? "Download Card (PNG)"
+              : "Tải Thẻ Check-in (PNG)"
+        }}
       </button>
 
       <button
@@ -45,7 +57,7 @@
         class="btn btn-outline-secondary rounded-pill px-3 py-1.5 fw-semibold fs-8"
       >
         <i class="fa-solid fa-file-image me-1"></i>
-        {{ isEnglish ? 'QR Only' : 'Tải Ảnh QR' }}
+        {{ isEnglish ? "QR Only" : "Tải Ảnh QR" }}
       </button>
     </div>
   </div>

@@ -9,7 +9,7 @@
           <i class="fa-solid fa-grip-vertical text-secondary opacity-50" title="Kéo thả để thêm món"></i>
           <strong class="d-block text-dark text-truncate fs-7">{{ dish.name }}</strong>
         </div>
-        <span class="text-danger fw-bold small">{{ dish.price.toLocaleString('vi-VN') }}đ</span>
+        <span class="text-danger fw-bold small">{{ dish.price.toLocaleString("vi-VN") }}đ</span>
       </div>
     </div>
 
@@ -19,17 +19,17 @@
         type="button"
         @click="$emit('decrement')"
         class="btn btn-outline-secondary btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center"
-        style="width: 30px; height: 30px;"
+        style="width: 30px; height: 30px"
         :disabled="quantity <= 0"
       >
         <i class="fa-solid fa-minus fs-8"></i>
       </button>
-      <span class="fw-bold px-1 fs-7" style="min-width: 18px; text-align: center;">{{ quantity || 0 }}</span>
+      <span class="fw-bold px-1 fs-7" style="min-width: 18px; text-align: center">{{ quantity || 0 }}</span>
       <button
         type="button"
         @click="$emit('increment')"
         class="btn btn-outline-danger btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center"
-        style="width: 30px; height: 30px;"
+        style="width: 30px; height: 30px"
       >
         <i class="fa-solid fa-plus fs-8"></i>
       </button>
@@ -70,7 +70,9 @@ defineEmits(["increment", "decrement"]);
 }
 .dish-card {
   cursor: grab;
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 }
 .dish-card:active {
   cursor: grabbing;

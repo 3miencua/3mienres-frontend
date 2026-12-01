@@ -3,7 +3,9 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
         <h2 class="fw-bold brand-font mb-1"><i class="fa-solid fa-gear text-danger me-2"></i>Cài Đặt Nhà Hàng</h2>
-        <p class="text-muted small mb-0">Cấu hình thông tin nhà hàng, tài khoản ngân hàng, quy định đặt bàn và chính sách hoàn cọc</p>
+        <p class="text-muted small mb-0">
+          Cấu hình thông tin nhà hàng, tài khoản ngân hàng, quy định đặt bàn và chính sách hoàn cọc
+        </p>
       </div>
     </div>
 
@@ -34,7 +36,9 @@
       <!-- Tài khoản ngân hàng -->
       <div class="col-lg-6">
         <div class="glass-card p-4 rounded-4 bg-white h-100">
-          <h5 class="fw-bold brand-font mb-3"><i class="fa-solid fa-building-columns me-2 text-danger"></i>Tài Khoản Ngân Hàng (VietQR)</h5>
+          <h5 class="fw-bold brand-font mb-3">
+            <i class="fa-solid fa-building-columns me-2 text-danger"></i>Tài Khoản Ngân Hàng (VietQR)
+          </h5>
           <div class="row g-3">
             <div class="col-md-4">
               <label class="form-label small fw-semibold">Mã ngân hàng</label>
@@ -80,7 +84,9 @@
       <!-- Chính sách hoàn cọc + bàn -->
       <div class="col-lg-6">
         <div class="glass-card p-4 rounded-4 bg-white h-100">
-          <h5 class="fw-bold brand-font mb-3"><i class="fa-solid fa-money-bill-transfer me-2 text-danger"></i>Chính Sách Hoàn Cọc</h5>
+          <h5 class="fw-bold brand-font mb-3">
+            <i class="fa-solid fa-money-bill-transfer me-2 text-danger"></i>Chính Sách Hoàn Cọc
+          </h5>
           <div class="row g-3">
             <div class="col-md-4">
               <label class="form-label small fw-semibold">Hoàn 100% trước (giờ)</label>
