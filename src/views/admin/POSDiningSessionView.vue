@@ -31,108 +31,57 @@
           <i class="fa-solid fa-user-plus me-2" aria-hidden="true"></i>Nhận khách
           <kbd>F2</kbd>
         </button>
-        <button
-          type="button"
-          class="btn btn-outline-dark btn-icon"
-          :disabled="refreshing"
-          aria-label="Làm mới"
-          title="Làm mới"
-          @click="refreshAll"
-        >
+        <button type="button" class="btn btn-outline-dark btn-icon" :disabled="refreshing" aria-label="Làm mới"
+          title="Làm mới" @click="refreshAll">
           <i class="fa-solid fa-rotate" :class="{ 'fa-spin': refreshing }" aria-hidden="true"></i>
         </button>
       </div>
     </header>
-
+    <section v-if="sessionStore.overrunAlerts.length > 0"
+      class="alert alert-warning d-flex flex-wrap align-items-center gap-2 mb-3">
+      <strong>Cảnh báo ngồi lố ({{ sessionStore.overrunAlerts.length }}):</strong>
+      <div v-for="a in sessionStore.overrunAlerts" :key="a.session._id || a.session.id"
+        class="d-flex align-items-center gap-2 bg-white px-2 py-1 rounded border">
+        <span>Bàn {{a.session.tables?.map((t) => t.tableNumber).join(", ")}}</span>
+        <button type="button" class="btn btn-sm btn-outline-danger"
+          @click="handleExtend(a.session._id || a.session.id, 30)">+30
+          phút</button>
+      </div>
+    </section> 
     <div class="pos-layout">
-      <PosTableBoard
-        v-model:area-filter="areaFilter"
-        :groups="boardGroups"
-        :orphan-sessions="orphanSessions"
-        :area-options="areaOptions"
-        :selected-id="selectedId"
-        :loading="initialLoading"
-        :now="now"
-        @tile-click="onTileClick"
-        @select="selectSession"
-        @refresh="refreshAll"
-      />
+      <PosTableBoard v-model:area-filter="areaFilter" :groups="boardGroups" :orphan-sessions="orphanSessions"
+        :area-options="areaOptions" :selected-id="selectedId" :loading="initialLoading" :now="now"
+        @tile-click="onTileClick" @select="selectSession" @refresh="refreshAll" />
 
-      <PosSessionPanel
-        ref="panelRef"
-        :session="selectedSession"
-        :sessions="sessionsByUrgency"
-        :now="now"
-        @close="selectedId = null"
-        @select="selectSession"
-        @action="onPanelAction"
-      />
+      <PosSessionPanel ref="panelRef" :session="selectedSession" :sessions="sessionsByUrgency" :now="now"
+        @close="selectedId = null" @select="selectSession" @action="onPanelAction" />
     </div>
 
     <!-- Modals -->
-    <WalkInModal
-      v-if="showWalkInModal"
-      :available-tables="availableTables"
-      :preselect-table-ids="walkInPreselect"
-      :error="modalError"
-      @close="showWalkInModal = false"
-      @submit="handleCreateWalkIn"
-    />
+    <WalkInModal v-if="showWalkInModal" :available-tables="availableTables" :preselect-table-ids="walkInPreselect"
+      :error="modalError" @close="showWalkInModal = false" @submit="handleCreateWalkIn" />
 
-    <SelfOrderQrModal
-      v-if="showQrModal"
-      :qr-url="selfOrderQrUrl"
-      :target-url="selfOrderUrl"
-      @close="showQrModal = false"
-    />
+    <SelfOrderQrModal v-if="showQrModal" :qr-url="selfOrderQrUrl" :target-url="selfOrderUrl"
+      @close="showQrModal = false" />
 
-    <ChangeTableModal
-      v-if="showChangeTableModal && selectedSession"
-      :session="selectedSession"
-      :available-tables="availableTables"
-      :error="modalError"
-      @close="showChangeTableModal = false"
-      @submit="submitChangeTables"
-    />
+    <ChangeTableModal v-if="showChangeTableModal && selectedSession" :session="selectedSession"
+      :available-tables="availableTables" :error="modalError" @close="showChangeTableModal = false"
+      @submit="submitChangeTables" />
 
-    <MergeSessionModal
-      v-if="showMergeModal && selectedSession"
-      :target-session="selectedSession"
-      :active-sessions="sessionStore.activeSessions"
-      :error="modalError"
-      :loading="merging"
-      @close="showMergeModal = false"
-      @submit="submitMergeSession"
-    />
+    <MergeSessionModal v-if="showMergeModal && selectedSession" :target-session="selectedSession"
+      :active-sessions="sessionStore.activeSessions" :error="modalError" :loading="merging"
+      @close="showMergeModal = false" @submit="submitMergeSession" />
 
-    <OrderDishModal
-      v-if="showOrderModal && selectedSession"
-      :session="selectedSession"
-      :dishes="menuStore.dishes"
-      @close="showOrderModal = false"
-      @submit="submitOrder"
-    />
+    <OrderDishModal v-if="showOrderModal && selectedSession" :session="selectedSession" :dishes="menuStore.dishes"
+      @close="showOrderModal = false" @submit="submitOrder" />
 
-    <CheckoutModal
-      v-if="showCheckoutModal && selectedSession"
-      :session="selectedSession"
-      :error="modalError"
-      @close="showCheckoutModal = false"
-      @submit="submitCheckout"
-    />
+    <CheckoutModal v-if="showCheckoutModal && selectedSession" :session="selectedSession" :error="modalError"
+      @close="showCheckoutModal = false" @submit="submitCheckout" />
 
-    <DishStatusModal
-      v-if="showDishStatusModal && selectedSession"
-      :session="selectedSession"
-      :orders="sessionOrders"
-      :loading="loadingOrders"
-      @close="showDishStatusModal = false"
-    />
+    <DishStatusModal v-if="showDishStatusModal && selectedSession" :session="selectedSession" :orders="sessionOrders"
+      :loading="loadingOrders" @close="showDishStatusModal = false" />
 
-    <TableTimelineModal
-      v-if="showTimelineModal"
-      @close="showTimelineModal = false"
-    />
+    <TableTimelineModal v-if="showTimelineModal" @close="showTimelineModal = false" />
   </div>
 </template>
 
@@ -174,9 +123,7 @@ const clockLabel = computed(() => {
 
 // ---------- Chọn bàn: lưu theo id để vẫn đúng sau khi làm mới dữ liệu ----------
 const selectedId = ref(null);
-const selectedSession = computed(
-  () => sessionStore.activeSessions.find((s) => s.id === selectedId.value) || null,
-);
+const selectedSession = computed(() => sessionStore.activeSessions.find((s) => s.id === selectedId.value) || null);
 
 const selectSession = async (session) => {
   selectedId.value = selectedId.value === session.id ? null : session.id;
@@ -187,16 +134,8 @@ const selectSession = async (session) => {
   }
 };
 
-const {
-  overtimeCount,
-  availableTables,
-  freeCount,
-  areaFilter,
-  areaOptions,
-  boardGroups,
-  orphanSessions,
-  sessionsByUrgency,
-} = usePosBoard(now);
+const { overtimeCount, availableTables, freeCount, areaFilter, areaOptions, boardGroups, orphanSessions, sessionsByUrgency } =
+  usePosBoard(now);
 
 // ---------- Tải dữ liệu ----------
 const initialLoading = ref(true);
@@ -205,7 +144,7 @@ const refreshing = ref(false);
 const refreshAll = async () => {
   refreshing.value = true;
   try {
-    await Promise.all([sessionStore.fetchActiveSessions(), tableStore.fetchTables()]);
+    await Promise.all([sessionStore.fetchActiveSessions(), tableStore.fetchTables(), sessionStore.fetchOverrunAlerts()]);
   } finally {
     refreshing.value = false;
   }
@@ -268,6 +207,14 @@ onBeforeUnmount(() => {
   clearInterval(clockTimer);
   clearInterval(refreshTimer);
 });
+
+async function handleExtend(sessionId, minutes = 30) {
+  try {
+    await sessionStore.extendSession(sessionId, minutes);
+  } catch (error) {
+    alert(error.message || "Không thể gia hạn thời gian ngồi.");
+  }
+}
 </script>
 
 <style scoped>
@@ -286,27 +233,32 @@ onBeforeUnmount(() => {
   margin-bottom: 1.25rem;
   border-bottom: 2px solid var(--cham);
 }
+
 .pos-title {
   font-size: clamp(2.25rem, 4vw, 3rem);
   line-height: 0.9;
   color: var(--cham);
   margin: 0;
 }
+
 .pos-clock {
   margin: 0.4rem 0 0;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+
 .pos-stats {
   display: flex;
   gap: 1.75rem;
   margin: 0;
 }
+
 .stat dt {
   font-weight: 400;
   font-size: 0.875rem;
   color: var(--muted);
 }
+
 .stat dd {
   margin: 0;
   font-size: 1.75rem;
@@ -315,20 +267,26 @@ onBeforeUnmount(() => {
   color: var(--cham);
   font-variant-numeric: tabular-nums;
 }
+
 .stat.is-alert dd,
-.stat.is-alert dt { color: var(--cua); }
+.stat.is-alert dt {
+  color: var(--cua);
+}
+
 .pos-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-left: auto;
 }
+
 .pos-actions .btn {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
   font-weight: 600;
 }
+
 .pos-actions kbd {
   margin-left: 0.6rem;
   padding: 0.1rem 0.35rem;
@@ -340,7 +298,11 @@ onBeforeUnmount(() => {
   border-radius: 4px;
   box-shadow: none;
 }
-.btn-danger kbd { background: rgba(255, 255, 255, 0.22); }
+
+.btn-danger kbd {
+  background: rgba(255, 255, 255, 0.22);
+}
+
 .btn-icon {
   width: 44px;
   justify-content: center;
@@ -356,15 +318,36 @@ onBeforeUnmount(() => {
 
 /* ---------- Màn nhỏ ---------- */
 @media (max-width: 1199.98px) {
-  .pos-layout { grid-template-columns: minmax(0, 1fr) 300px; }
+  .pos-layout {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
 }
+
 @media (max-width: 991.98px) {
-  .pos-layout { grid-template-columns: minmax(0, 1fr); }
-  .pos-actions { margin-left: 0; width: 100%; }
+  .pos-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pos-actions {
+    margin-left: 0;
+    width: 100%;
+  }
 }
+
 @media (max-width: 575.98px) {
-  .pos-stats { gap: 1.25rem; }
-  .pos-actions .btn:not(.btn-icon) { flex: 1; justify-content: center; white-space: nowrap; padding-inline: 0.5rem; }
-  .pos-actions kbd { display: none; }
+  .pos-stats {
+    gap: 1.25rem;
+  }
+
+  .pos-actions .btn:not(.btn-icon) {
+    flex: 1;
+    justify-content: center;
+    white-space: nowrap;
+    padding-inline: 0.5rem;
+  }
+
+  .pos-actions kbd {
+    display: none;
+  }
 }
 </style>

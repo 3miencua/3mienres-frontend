@@ -8,8 +8,22 @@ export const useSessionStore = defineStore("session", {
     orders: [],
     loading: false,
     error: null,
+    overrunAlerts: [],
   }),
   actions: {
+    async fetchOverrunAlerts() {
+      if (!localStorage.getItem("token")) return;
+      try {
+        this.overrunAlerts = await sessionsApi.overrunAlerts();
+      } catch (err) {
+        if (err.status !== 401) console.error("Loi lay canh bao ngoi lo: ", err);
+      }
+    },
+    async extendSession(sessionId, minutes = 30) {
+      const res = await this.withRefresh(sessionsApi.extend(sessionId, { minutes }));
+      await this.fetchOverrunAlerts();
+      return res;
+    },
     async fetchActiveSessions() {
       if (!localStorage.getItem("token")) return;
       this.loading = true;
