@@ -1,11 +1,21 @@
 import { post } from "./client";
 
-// Tải ảnh lên → { url, filename }. `name` dùng để đặt tên file (slug món).
-export const image = (file, name) => {
-  const fd = new FormData();
-  fd.append("image", file);
-  return post("/uploads", fd, {
-    params: name ? { name } : undefined,
-    headers: { "Content-Type": "multipart/form-data" },
-  }).then((r) => r.data);
+/**
+ * Tải ảnh trực tiếp lên Cloudflare R2 qua Presigned URL:
+ * Bước 1: Xin vé (uploadUrl + key) từ Backend
+ * Bước 2: Dùng fetch PUT đẩy thẳng file lên R2
+ * Bước 3: Trả về { url, key, filename } để lưu vào Dish.image
+ */
+export const image = async (file, name, { folder = "dishes", region = "nam" } = {}) => {
+
+  const { uploadUrl, key, publicUrl } = await post("/uploads/presign", {
+    folder, region, name: name || file.name, contentType: file.type, size: file.size,
+  });
+  const putRes = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file, });
+
+  if (!putRes.ok) {
+    throw new Error("Tai anh len that bai");
+
+  }
+  return { url: publicUrl || key, key, filename: key };
 };
