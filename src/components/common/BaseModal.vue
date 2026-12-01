@@ -19,7 +19,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted } from "vue";
 
-const props = defineProps({
+defineProps({
   modelValue: { type: Boolean, default: false },
   size: { type: String, default: "md" }, // sm | md | lg | xl
 });

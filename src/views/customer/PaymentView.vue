@@ -327,7 +327,7 @@ onMounted(async () => {
     if (authStore.isAuthenticated) {
       await Promise.all([reservationStore.fetchMyReservations(), loadCards()]);
       const mine = reservationStore.myReservations.find((r) => r.reservationCode === code);
-      if (mine) return show(mine, { reservationId: mine._id });
+      if (mine) return show(mine, { reservationId: mine.id });
     }
     const phone = sessionStorage.getItem(phoneKey);
     if (phone) return await loadByPhone(phone);

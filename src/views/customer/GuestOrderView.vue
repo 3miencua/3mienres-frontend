@@ -45,12 +45,12 @@
                 :prevent-on-filter="true"
                 class="row g-2"
               >
-                <div v-for="dish in dishList" :key="dish._id" class="col-12">
+                <div v-for="dish in dishList" :key="dish.id" class="col-12">
                   <DishCard
                     :dish="dish"
-                    :quantity="getQty(dish._id)"
+                    :quantity="getQty(dish.id)"
                     @increment="addDish(dish)"
-                    @decrement="removeDish(dish._id)"
+                    @decrement="removeDish(dish.id)"
                   />
                 </div>
               </VueDraggable>
@@ -88,7 +88,7 @@
                     <i class="fa-solid fa-minus fs-8"></i>
                   </button>
                   <span class="fw-bold fs-7">x{{ item.quantity }}</span>
-                  <button type="button" @click="addDish({ _id: item.dishId, name: item.name, price: item.price })" class="btn btn-outline-danger btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center" style="width: 26px; height: 26px;">
+                  <button type="button" @click="addDish({ id: item.dishId, name: item.name, price: item.price })" class="btn btn-outline-danger btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center" style="width: 26px; height: 26px;">
                     <i class="fa-solid fa-plus fs-8"></i>
                   </button>
                 </div>
@@ -121,7 +121,7 @@
 import { ref, computed, watch, onMounted } from "vue";
 import { VueDraggable } from "vue-draggable-plus";
 import { useRoute } from "vue-router";
-import api from "../../services/api";
+import { orders as ordersApi, errorMessage } from "@/api";
 import { useMenuStore } from "../../stores/menuStore";
 import { useLangStore } from "../../stores/langStore";
 import { toast } from "../../composables/useToast";
@@ -145,7 +145,7 @@ watch(
 );
 
 const cloneDish = (dish) => ({
-  dishId: dish._id,
+  dishId: dish.id,
   name: dish.name,
   price: dish.price,
   image: dish.image,
@@ -159,9 +159,9 @@ const getQty = (dishId) => {
 };
 
 const addDish = (dish) => {
-  const existing = guestBasket.value.find((i) => i.dishId === dish._id);
+  const existing = guestBasket.value.find((i) => i.dishId === dish.id);
   if (existing) existing.quantity += 1;
-  else guestBasket.value.push({ dishId: dish._id, name: dish.name, price: dish.price, image: dish.image, region: dish.region, quantity: 1 });
+  else guestBasket.value.push({ dishId: dish.id, name: dish.name, price: dish.price, image: dish.image, region: dish.region, quantity: 1 });
 };
 
 const removeDish = (dishId) => {
@@ -190,11 +190,11 @@ const submitOrder = async () => {
   submitting.value = true;
   try {
     const items = guestBasket.value.map((it) => ({ dish: it.dishId, quantity: it.quantity }));
-    await api.post("/orders/guest", { sessionCode: sessionCode.value, items });
+    await ordersApi.createGuest({ sessionCode: sessionCode.value, items });
     toast.success("Gửi món thành công! Nhà bếp sẽ chế biến ngay.");
     guestBasket.value = [];
   } catch (err) {
-    toast.error(err.response?.data?.message || "Gửi món thất bại!");
+    toast.error(errorMessage(err) || "Gửi món thất bại!");
   } finally {
     submitting.value = false;
   }

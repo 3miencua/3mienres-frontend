@@ -9,7 +9,8 @@
       <div v-else class="d-flex align-items-start">
         <div v-for="(step, idx) in FLOW" :key="step" class="d-flex flex-column align-items-center position-relative flex-grow-1">
           <div class="d-flex align-items-center w-100">
-            <div :class="[
+            <div
+:class="[
               'rounded-circle d-flex align-items-center justify-content-center flex-shrink-0',
               idx < currentFlowIndex(r.status) || r.status === 'COMPLETED' ? 'bg-success text-white' :
               idx === currentFlowIndex(r.status) ? 'bg-danger text-white' : 'bg-light border text-muted'
@@ -18,12 +19,14 @@
               <i v-else-if="idx === currentFlowIndex(r.status)" class="fa-solid fa-location-dot fs-8"></i>
               <span v-else class="fs-8">{{ idx + 1 }}</span>
             </div>
-            <div v-if="idx < FLOW.length - 1" :class="[
+            <div
+v-if="idx < FLOW.length - 1" :class="[
               'flex-grow-1 mx-1',
               idx < currentFlowIndex(r.status) || r.status === 'COMPLETED' ? 'bg-success' : 'bg-light'
             ]" style="height: 3px;"></div>
           </div>
-          <small :class="[
+          <small
+:class="[
             'mt-1 fs-8 text-center',
             idx < currentFlowIndex(r.status) || (r.status === 'COMPLETED' && idx === 3) ? 'text-success fw-bold' :
             idx === currentFlowIndex(r.status) ? 'text-danger fw-bold' : 'text-muted'
@@ -63,14 +66,15 @@
         <div class="mb-3">
           <CheckInQRCard
             :reservation="r"
-            :isEnglish="isEnglish"
-            :qrSize="130"
-            :showDescription="false"
+            :is-english="isEnglish"
+            :qr-size="130"
+            :show-description="false"
           />
         </div>
 
         <!-- Deposit Info -->
-        <div v-if="r.depositAmount > 0" class="p-3 rounded-4 border mb-3"
+        <div
+v-if="r.depositAmount > 0" class="p-3 rounded-4 border mb-3"
              :class="r.depositStatus === 'PAID' ? 'bg-success bg-opacity-10 border-success' : 'bg-warning bg-opacity-10 border-warning'">
           <div class="d-flex align-items-center justify-content-between mb-1">
             <span class="d-flex align-items-center gap-1.5 small text-dark fw-bold">
@@ -207,7 +211,8 @@
 
           <div v-if="r.preOrderDishes && r.preOrderDishes.length > 0" class="bg-white rounded-4 border p-3 shadow-2xs">
             <div class="d-flex flex-column gap-2">
-              <div v-for="(item, idx) in r.preOrderDishes" :key="idx"
+              <div
+v-for="(item, idx) in r.preOrderDishes" :key="idx"
                    class="d-flex align-items-center justify-content-between p-2 rounded-3 bg-light bg-opacity-50">
                 <div class="d-flex align-items-center gap-2.5">
                   <img
@@ -260,7 +265,7 @@
           </div>
 
           <div class="d-flex flex-column gap-2">
-            <div v-for="order in r.orders" :key="order._id" class="p-3 bg-white rounded-4 border shadow-2xs">
+            <div v-for="order in r.orders" :key="order.id" class="p-3 bg-white rounded-4 border shadow-2xs">
               <div class="d-flex justify-content-between align-items-center mb-2 pb-1.5 border-bottom">
                 <span class="badge bg-light text-dark border fs-8 fw-semibold">
                   <i class="fa-solid fa-receipt me-1 text-muted"></i>{{ order.orderCode }}
@@ -299,7 +304,7 @@
         <ReservationReceipt
           v-if="r.invoice || r.status === 'COMPLETED'"
           :invoice="r.invoice"
-          :isEnglish="isEnglish"
+          :is-english="isEnglish"
         />
       </div>
     </div>

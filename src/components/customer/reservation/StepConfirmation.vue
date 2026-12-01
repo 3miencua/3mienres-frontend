@@ -93,13 +93,12 @@
 
 <script setup>
 import { ref, computed } from "vue";
-import api from "../../../services/api";
+import { vouchers, errorMessage } from "@/api";
+
+// Form đặt bàn dùng chung giữa các bước: cha truyền bằng v-model:form
+const form = defineModel("form", { type: Object, required: true });
 
 const props = defineProps({
-  form: {
-    type: Object,
-    required: true,
-  },
   tables: {
     type: Array,
     default: () => [],
@@ -135,29 +134,29 @@ const voucherError = ref("");
 const checkingVoucher = ref(false);
 
 const selectedTables = computed(() => {
-  const ids = new Set(props.form.tableIds || []);
-  return props.tables.filter((t) => ids.has(t._id));
+  const ids = new Set(form.value.tableIds || []);
+  return props.tables.filter((t) => ids.has(t.id));
 });
 
 // Một câu tóm tắt để khách đọc lại trước khi bấm đặt
 const summarySentence = computed(() => {
   const en = props.isEnglish;
   const t = selectedTables.value[0];
-  const d = props.form.startAt ? new Date(props.form.startAt) : null;
+  const d = form.value.startAt ? new Date(form.value.startAt) : null;
   const when = d && !Number.isNaN(d.getTime())
     ? `${d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}, ${d.toLocaleDateString(en ? "en-GB" : "vi-VN", { weekday: "long", day: "numeric", month: "numeric" })}`
     : "";
   const table = t ? `${en ? "Table" : "Bàn"} ${t.tableNumber}` : (en ? "A table" : "Một bàn");
   return en
-    ? `${table} at ${when}, for ${props.form.guestsCount} guests, booked by ${props.form.customerName}.`
-    : `${table} lúc ${when}, cho ${props.form.guestsCount} người, đặt bởi ${props.form.customerName}.`;
+    ? `${table} at ${when}, for ${form.value.guestsCount} guests, booked by ${form.value.customerName}.`
+    : `${table} lúc ${when}, cho ${form.value.guestsCount} người, đặt bởi ${form.value.customerName}.`;
 });
 
 const preOrderTotal = computed(() => {
   let total = 0;
   for (const [dishId, qty] of Object.entries(props.preOrders)) {
     if (qty > 0) {
-      const dish = props.dishes.find((d) => d._id === dishId);
+      const dish = props.dishes.find((d) => d.id === dishId);
       if (dish) total += dish.price * qty;
     }
   }
@@ -165,7 +164,7 @@ const preOrderTotal = computed(() => {
 });
 
 const baseDeposit = computed(() => {
-  return props.form.guestsCount >= 4 || preOrderTotal.value > 0 ? 100000 : 0;
+  return form.value.guestsCount >= 4 || preOrderTotal.value > 0 ? 100000 : 0;
 });
 
 const totalDepositRaw = computed(() => {
@@ -184,18 +183,15 @@ const handleApplyVoucher = async () => {
   checkingVoucher.value = true;
   try {
     const orderValue = preOrderTotal.value > 0 ? preOrderTotal.value : totalDepositRaw.value;
-    const res = await api.post("/vouchers/validate", {
-      code,
-      orderValue,
-    });
-    appliedVoucher.value = res.data.data.voucher;
-    voucherDiscount.value = res.data.data.discount || 0;
+    const { data } = await vouchers.validate(code, orderValue);
+    appliedVoucher.value = data.voucher;
+    voucherDiscount.value = data.discount || 0;
     emit("apply-voucher", {
       voucherCode: appliedVoucher.value.code,
       voucherDiscount: voucherDiscount.value,
     });
   } catch (err) {
-    voucherError.value = err.response?.data?.message || (props.isEnglish ? "Invalid promo code" : "Mã giảm giá không hợp lệ hoặc đã hết hạn");
+    voucherError.value = errorMessage(err) || (props.isEnglish ? "Invalid promo code" : "Mã giảm giá không hợp lệ hoặc đã hết hạn");
   } finally {
     checkingVoucher.value = false;
   }

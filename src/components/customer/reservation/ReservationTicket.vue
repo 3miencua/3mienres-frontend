@@ -34,7 +34,7 @@
     <div class="ticket-dishes">
       <p class="ticket-label">{{ isEnglish ? 'Pre-ordered dishes' : 'Món đặt trước' }}</p>
       <ul v-if="items.length" class="dish-lines">
-        <li v-for="item in items" :key="item.dish._id">
+        <li v-for="item in items" :key="item.dish.id">
           <span class="qty">{{ item.quantity }}×</span>
           <span class="name">{{ item.dish.name }}</span>
           <span class="amt">{{ money(item.dish.price * item.quantity) }}</span>

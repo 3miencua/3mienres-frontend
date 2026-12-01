@@ -37,16 +37,15 @@
         <button
           class="navbar-toggler border-0 shadow-none px-1"
           type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#navbarMain"
           aria-controls="navbarMain"
-          aria-expanded="false"
+          :aria-expanded="menuOpen"
+          @click="menuOpen = !menuOpen"
           :aria-label="langStore.isEnglish ? 'Open menu' : 'Mở menu'"
         >
           <span class="navbar-toggler-icon"></span>
         </button>
 
-        <div class="collapse navbar-collapse" id="navbarMain">
+        <div class="collapse navbar-collapse" :class="{ show: menuOpen }" id="navbarMain">
           <ul class="navbar-nav me-auto mb-2 mb-xl-0 gap-xl-1">
             <li class="nav-item">
               <router-link to="/" class="nav-link" exact-active-class="active">
@@ -101,17 +100,17 @@
               {{ langStore.isEnglish ? 'VI' : 'EN' }}
             </button>
 
-            <div v-if="authStore.isAuthenticated" class="dropdown">
+            <div v-if="authStore.isAuthenticated" ref="accountRef" class="dropdown">
               <button
                 class="account-btn dropdown-toggle"
                 type="button"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
+                :aria-expanded="accountOpen"
+                @click="accountOpen = !accountOpen"
               >
                 <span class="avatar">{{ (authStore.user?.name || 'K').charAt(0).toUpperCase() }}</span>
                 <span class="text-truncate" style="max-width: 140px;">{{ authStore.user?.name }}</span>
               </button>
-              <ul class="dropdown-menu dropdown-menu-end p-2 mt-2" style="min-width: 240px;">
+              <ul class="dropdown-menu dropdown-menu-end p-2 mt-2" :class="{ show: accountOpen }" data-bs-popper="static" style="min-width: 240px;" @click="accountOpen = false">
                 <template v-if="authStore.isStaff">
                   <li>
                     <router-link :to="authStore.user?.role === 'staff' ? '/admin/pos' : '/admin'" class="dropdown-item rounded-2 py-2 fw-semibold text-danger">
@@ -243,7 +242,7 @@
 
               <div
                 v-for="dish in filteredResults"
-                :key="dish._id"
+                :key="dish.id"
                 class="search-dish-card p-2 rounded-3 border d-flex align-items-center justify-content-between gap-3 hover-bg-light transition-all cursor-pointer"
                 @click="goToDish(dish)"
               >
@@ -325,17 +324,33 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, nextTick } from "vue";
+import { ref, computed, watch, onMounted, onUnmounted, nextTick } from "vue";
 import { useAuthStore } from "../stores/authStore";
 import { useLangStore } from "../stores/langStore";
 import { useMenuStore } from "../stores/menuStore";
-import { useRouter } from "vue-router";
+import { useRouter, useRoute } from "vue-router";
 import { getImageUrl as resolveImage } from "../utils/imageHelper";
 
 const authStore = useAuthStore();
 const langStore = useLangStore();
 const menuStore = useMenuStore();
 const router = useRouter();
+const route = useRoute();
+
+// Menu thu gọn (mobile) và menu tài khoản: tự quản bằng Vue, không cần Bootstrap JS
+const menuOpen = ref(false);
+const accountOpen = ref(false);
+const accountRef = ref(null);
+watch(
+  () => route.fullPath,
+  () => {
+    menuOpen.value = false;
+    accountOpen.value = false;
+  },
+);
+const onDocClick = (e) => {
+  if (accountOpen.value && !accountRef.value?.contains(e.target)) accountOpen.value = false;
+};
 
 const isSearchOpen = ref(false);
 const searchQuery = ref("");
@@ -492,17 +507,20 @@ const handleKeyDown = (e) => {
       openSearchModal();
     }
   }
-  if (e.key === "Escape" && isSearchOpen.value) {
-    closeSearchModal();
+  if (e.key === "Escape") {
+    if (isSearchOpen.value) closeSearchModal();
+    accountOpen.value = false;
   }
 };
 
 onMounted(() => {
   window.addEventListener("keydown", handleKeyDown);
+  document.addEventListener("click", onDocClick);
 });
 
 onUnmounted(() => {
   window.removeEventListener("keydown", handleKeyDown);
+  document.removeEventListener("click", onDocClick);
 });
 </script>
 
@@ -642,6 +660,10 @@ onUnmounted(() => {
   font-size: 0.875rem;
 }
 .account-btn:hover { border-color: var(--muc); }
+/* Menu thu gọn: nút tài khoản nằm sát trái nên menu xổ mở về bên phải (thay cho Popper của Bootstrap JS) */
+@media (max-width: 1199.98px) {
+  .dropdown-menu[data-bs-popper] { left: 0; right: auto; }
+}
 .avatar {
   width: 32px;
   height: 32px;

@@ -32,7 +32,7 @@
     </div>
 
     <ul class="pick-list">
-      <li v-for="dish in filteredDishes" :key="dish._id" :class="['pick-row', { has: qtyOf(dish._id) > 0 }]">
+      <li v-for="dish in filteredDishes" :key="dish.id" :class="['pick-row', { has: qtyOf(dish.id) > 0 }]">
         <img
           :src="getImageUrl(dish.image)"
           alt=""
@@ -46,11 +46,11 @@
           <span class="pick-price">{{ dish.price.toLocaleString('vi-VN') }}đ</span>
         </div>
         <button
-          v-if="qtyOf(dish._id) === 0"
+          v-if="qtyOf(dish.id) === 0"
           type="button"
           class="btn btn-sm btn-outline-danger pick-add"
           :aria-label="(isEnglish ? 'Add ' : 'Thêm ') + dish.name"
-          @click="$emit('update-qty', dish._id, 1)"
+          @click="$emit('update-qty', dish.id, 1)"
         >
           {{ isEnglish ? 'Add' : 'Thêm' }}
         </button>
@@ -59,16 +59,16 @@
             type="button"
             class="qty-btn"
             :aria-label="(isEnglish ? 'One less ' : 'Bớt một ') + dish.name"
-            @click="$emit('update-qty', dish._id, -1)"
+            @click="$emit('update-qty', dish.id, -1)"
           >
             <i class="fa-solid fa-minus"></i>
           </button>
-          <span class="qty-val" aria-live="polite">{{ qtyOf(dish._id) }}</span>
+          <span class="qty-val" aria-live="polite">{{ qtyOf(dish.id) }}</span>
           <button
             type="button"
             class="qty-btn"
             :aria-label="(isEnglish ? 'One more ' : 'Thêm một ') + dish.name"
-            @click="$emit('update-qty', dish._id, 1)"
+            @click="$emit('update-qty', dish.id, 1)"
           >
             <i class="fa-solid fa-plus"></i>
           </button>
@@ -149,7 +149,7 @@ const selectedDishesList = computed(() => {
   const list = [];
   for (const [dishId, qty] of Object.entries(props.preOrders)) {
     if (qty > 0) {
-      const dish = props.dishes.find((d) => d._id === dishId);
+      const dish = props.dishes.find((d) => d.id === dishId);
       if (dish) list.push({ dish, quantity: qty });
     }
   }

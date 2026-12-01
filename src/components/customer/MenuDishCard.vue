@@ -17,7 +17,7 @@
           <s v-if="dish.discountPrice && dish.discountPrice < dish.price">{{ fmt(dish.price) }}</s>
         </span>
         <router-link
-          :to="{ path: '/dat-ban', query: { preDishId: dish._id, qty: 1 } }"
+          :to="{ path: '/dat-ban', query: { preDishId: dish.id, qty: 1 } }"
           class="add"
           :class="{ disabled: soldOut }"
           :aria-label="isEn ? `Pre-order ${dish.name} with a booking` : `Đặt trước ${dish.name} khi đặt bàn`"

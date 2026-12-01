@@ -233,7 +233,7 @@
     <div v-else class="d-flex flex-column gap-3">
       <div
         v-for="r in filteredReviews"
-        :key="r._id"
+        :key="r.id"
         class="review-item-card p-3.5 p-md-4 rounded-4 border bg-white shadow-2xs hover-shadow transition-all"
       >
         <!-- Header: Avatar + User Info + Stars -->
@@ -296,7 +296,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from "vue";
-import api from "../../services/api";
+import { reviews as reviewsApi, errorMessage } from "@/api";
 import { useAuthStore } from "../../stores/authStore";
 import { toast } from "../../composables/useToast";
 
@@ -404,8 +404,7 @@ const fetchReviews = async () => {
   if (!props.dishId) return;
   loading.value = true;
   try {
-    const res = await api.get(`/reviews/dish/${props.dishId}`);
-    reviews.value = res.data.data.reviews || [];
+    reviews.value = (await reviewsApi.byDish(props.dishId)) || [];
   } catch (err) {
     console.error("Lỗi lấy danh sách đánh giá:", err);
   } finally {
@@ -420,7 +419,7 @@ const submitReview = async () => {
   }
   submitting.value = true;
   try {
-    await api.post("/reviews", {
+    await reviewsApi.create({
       dishId: props.dishId,
       rating: reviewForm.rating,
       comment: reviewForm.comment.trim(),
@@ -431,7 +430,7 @@ const submitReview = async () => {
     await fetchReviews();
     emit("review-added");
   } catch (err) {
-    toast.error(err.response?.data?.message || (props.isEnglish ? "Failed to submit review" : "Gửi đánh giá thất bại"));
+    toast.error(errorMessage(err) || (props.isEnglish ? "Failed to submit review" : "Gửi đánh giá thất bại"));
   } finally {
     submitting.value = false;
   }

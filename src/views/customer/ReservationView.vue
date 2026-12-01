@@ -37,8 +37,8 @@
       <!-- Đặt thành công -->
       <ReservationSuccessBox
         v-else-if="successData"
-        :successData="successData"
-        :isEnglish="langStore.isEnglish"
+        :success-data="successData"
+        :is-english="langStore.isEnglish"
         @demo-deposit="handleDemoDepositSuccess"
         @reset="resetForm"
       />
@@ -70,21 +70,21 @@
           <div class="resv-panel">
             <StepContactInfo
               v-if="currentStep === 1"
-              :form="form"
+              v-model:form="form"
               :error="stepError"
-              :isEnglish="langStore.isEnglish"
+              :is-english="langStore.isEnglish"
               @next="validateAndNext(1)"
             />
 
             <StepTableSelect
               v-else-if="currentStep === 2"
-              :form="form"
+              v-model:form="form"
               :tables="tableStore.tables"
               :areas="tableStore.areas"
-              :occupiedTableIds="occupiedTableIds"
-              :loadingTables="loadingOccupied"
+              :occupied-table-ids="occupiedTableIds"
+              :loading-tables="loadingOccupied"
               :error="stepError"
-              :isEnglish="langStore.isEnglish"
+              :is-english="langStore.isEnglish"
               @time-change="fetchOccupiedTables"
               @select-table="handleTableSelect"
               @back="currentStep = 1"
@@ -94,9 +94,9 @@
             <StepPreOrder
               v-else-if="currentStep === 3"
               :dishes="menuStore.dishes"
-              :preOrders="form.preOrders"
-              :guestsCount="form.guestsCount"
-              :isEnglish="langStore.isEnglish"
+              :pre-orders="form.preOrders"
+              :guests-count="form.guestsCount"
+              :is-english="langStore.isEnglish"
               @update-qty="updatePreOrderQuantity"
               @remove-dish="removePreOrderDish"
               @back="currentStep = 2"
@@ -105,13 +105,13 @@
 
             <StepConfirmation
               v-else-if="currentStep === 4"
-              :form="form"
+              v-model:form="form"
               :tables="tableStore.tables"
-              :preOrders="form.preOrders"
+              :pre-orders="form.preOrders"
               :dishes="menuStore.dishes"
               :loading="reservationStore.loading"
               :error="stepError"
-              :isEnglish="langStore.isEnglish"
+              :is-english="langStore.isEnglish"
               @back="currentStep = 3"
               @submit="handleSubmitReservation"
             />
@@ -123,7 +123,7 @@
             :table="selectedTable"
             :items="preOrderItems"
             :deposit="estimatedDeposit"
-            :isEnglish="langStore.isEnglish"
+            :is-english="langStore.isEnglish"
           />
         </div>
       </div>
@@ -140,7 +140,7 @@ import { useMenuStore } from "../../stores/menuStore";
 import { useReservationStore } from "../../stores/reservationStore";
 import { useLangStore } from "../../stores/langStore";
 import { toast } from "../../composables/useToast";
-import api from "../../services/api";
+import { tables as tablesApi } from "@/api";
 import StepContactInfo from "../../components/customer/reservation/StepContactInfo.vue";
 import StepTableSelect from "../../components/customer/reservation/StepTableSelect.vue";
 import StepPreOrder from "../../components/customer/reservation/StepPreOrder.vue";
@@ -182,14 +182,14 @@ const steps = [
 const selectedTable = computed(() => {
   const id = (form.tableIds || [])[0];
   if (!id) return null;
-  return (tableStore.tables || []).find((t) => t._id === id) || null;
+  return (tableStore.tables || []).find((t) => t.id === id) || null;
 });
 
 const preOrderItems = computed(() => {
   const list = [];
   for (const [dishId, qty] of Object.entries(form.preOrders)) {
     if (qty > 0) {
-      const dish = (menuStore.dishes || []).find((d) => d._id === dishId);
+      const dish = (menuStore.dishes || []).find((d) => d.id === dishId);
       if (dish) list.push({ dish, quantity: qty });
     }
   }
@@ -222,8 +222,8 @@ const fetchOccupiedTables = async () => {
   if (!form.startAt) return;
   loadingOccupied.value = true;
   try {
-    const res = await api.get(`/tables/availability?startAt=${encodeURIComponent(form.startAt)}`);
-    const occupied = res.data?.data?.occupiedTableIds || [];
+    const data = await tablesApi.availability({ startAt: form.startAt });
+    const occupied = data?.occupiedTableIds || [];
     occupiedTableIds.value = new Set(occupied);
     form.tableIds = form.tableIds.filter((id) => !occupiedTableIds.value.has(id));
   } catch {
@@ -234,7 +234,7 @@ const fetchOccupiedTables = async () => {
 };
 
 const handleTableSelect = (table) => {
-  form.tableIds = [table._id];
+  form.tableIds = [table.id];
 };
 
 const updatePreOrderQuantity = (dishId, delta) => {
@@ -314,9 +314,9 @@ const handleSubmitReservation = async (voucherData) => {
 };
 
 const handleDemoDepositSuccess = async () => {
-  if (!successData.value?.data?.reservation?._id) return;
+  if (!successData.value?.reservation?.id) return;
   try {
-    await reservationStore.demoConfirmDeposit(successData.value.data.reservation._id);
+    await reservationStore.demoConfirmDeposit(successData.value.reservation.id);
     toast.success("Đã giả lập thanh toán nộp cọc thành công!");
     successData.value.deposit.status = "PAID";
   } catch (err) {

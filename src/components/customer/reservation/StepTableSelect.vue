@@ -60,10 +60,10 @@
       </button>
       <button
         v-for="area in areas"
-        :key="area._id"
+        :key="area.id"
         type="button"
-        :class="['chip', { on: selectedAreaId === area._id }]"
-        @click="selectedAreaId = area._id"
+        :class="['chip', { on: selectedAreaId === area.id }]"
+        @click="selectedAreaId = area.id"
       >
         {{ area.name }}
       </button>
@@ -80,12 +80,12 @@
       <div v-else class="table-grid" role="radiogroup" :aria-label="isEnglish ? 'Tables' : 'Danh sách bàn'">
         <button
           v-for="table in filteredTables"
-          :key="table._id"
+          :key="table.id"
           type="button"
           role="radio"
-          :aria-checked="isTableSelected(table._id)"
+          :aria-checked="isTableSelected(table.id)"
           :disabled="table.isOccupied"
-          :class="['seat', { picked: isTableSelected(table._id), busy: table.isOccupied }]"
+          :class="['seat', { picked: isTableSelected(table.id), busy: table.isOccupied }]"
           :aria-label="seatLabel(table)"
           @click="selectTable(table)"
         >
@@ -122,11 +122,10 @@
 <script setup>
 import { ref, computed } from "vue";
 
+// Form đặt bàn dùng chung giữa các bước: cha truyền bằng v-model:form
+const form = defineModel("form", { type: Object, required: true });
+
 const props = defineProps({
-  form: {
-    type: Object,
-    required: true,
-  },
   tables: {
     type: Array,
     default: () => [],
@@ -175,14 +174,14 @@ const minDateTime = computed(() => {
 
 // Kiểm tra tính hợp lệ của thời gian
 const isTimeValid = computed(() => {
-  if (!props.form.startAt) return false;
-  const time = new Date(props.form.startAt);
+  if (!form.value.startAt) return false;
+  const time = new Date(form.value.startAt);
   return !Number.isNaN(time.getTime()) && time > new Date();
 });
 
 const timeWarningMessage = computed(() => {
-  if (!props.form.startAt) return props.isEnglish ? "Pick a date and time." : "Chọn ngày và giờ đến.";
-  const time = new Date(props.form.startAt);
+  if (!form.value.startAt) return props.isEnglish ? "Pick a date and time." : "Chọn ngày và giờ đến.";
+  const time = new Date(form.value.startAt);
   if (Number.isNaN(time.getTime())) return props.isEnglish ? "That date is not valid." : "Ngày giờ chưa hợp lệ.";
   const diffMinutes = Math.floor((time.getTime() - Date.now()) / 60000);
   if (diffMinutes < 0) {
@@ -236,7 +235,7 @@ const quickSlots = computed(() => {
 });
 
 const applyQuickSlot = (timeStr) => {
-  props.form.startAt = timeStr;
+  form.value.startAt = timeStr;
   emit("time-change", timeStr);
 };
 
@@ -247,34 +246,34 @@ const resetToValidTime = () => {
 };
 
 const onTimeChange = (val) => {
-  props.form.startAt = val;
+  form.value.startAt = val;
   emit("time-change", val);
 };
 
 const processedTables = computed(() => {
   return props.tables.map((t) => ({
     ...t,
-    isOccupied: props.occupiedTableIds.has(t._id),
+    isOccupied: props.occupiedTableIds.has(t.id),
   }));
 });
 
 const filteredTables = computed(() => {
   if (selectedAreaId.value === "ALL") return processedTables.value;
   return processedTables.value.filter(
-    (t) => (t.area?._id || t.area) === selectedAreaId.value
+    (t) => (t.area?.id || t.area) === selectedAreaId.value
   );
 });
 
-const isTableSelected = (id) => (props.form.tableIds || [])[0] === id;
+const isTableSelected = (id) => (form.value.tableIds || [])[0] === id;
 
 const selectedTable = computed(() => {
-  const selectedId = (props.form.tableIds || [])[0];
+  const selectedId = (form.value.tableIds || [])[0];
   if (!selectedId) return null;
-  return props.tables.find((t) => t._id === selectedId) || null;
+  return props.tables.find((t) => t.id === selectedId) || null;
 });
 
 const getTableCardClass = (table) => {
-  if (isTableSelected(table._id)) {
+  if (isTableSelected(table.id)) {
     return "border-danger bg-danger bg-opacity-10 shadow-sm cursor-pointer";
   }
   if (table.isOccupied) {
@@ -285,7 +284,7 @@ const getTableCardClass = (table) => {
 
 const selectTable = (table) => {
   if (table.isOccupied) return;
-  props.form.tableIds = [table._id];
+  form.value.tableIds = [table.id];
   emit("select-table", table);
 };
 

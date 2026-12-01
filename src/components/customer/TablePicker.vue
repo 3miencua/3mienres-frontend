@@ -21,7 +21,7 @@
       </p>
       <div
         v-for="t in singleMatches"
-        :key="t._id"
+        :key="t.id"
         @click="selectSingle(t)"
         class="table-check border rounded-3 p-2 mb-1 d-flex align-items-center gap-2"
         :class="{ 'border-danger bg-danger bg-opacity-10': selectedKey === singleKey(t) }"
@@ -85,17 +85,17 @@ const selectedKey = ref("");
 
 const hasData = computed(() => singleMatches.value.length > 0 || combos.value.length > 0);
 
-const singleKey = (t) => `single_${t._id}`;
-const comboKey = (combo) => "combo_" + combo.tables.map((t) => t._id).sort().join("_");
+const singleKey = (t) => `single_${t.id}`;
+const comboKey = (combo) => "combo_" + combo.tables.map((t) => t.id).sort().join("_");
 
 const selectSingle = (t) => {
   selectedKey.value = singleKey(t);
-  selectedIds.value = [t._id];
+  selectedIds.value = [t.id];
 };
 
 const selectCombo = (combo) => {
   selectedKey.value = comboKey(combo);
-  selectedIds.value = combo.tables.map((t) => t._id);
+  selectedIds.value = combo.tables.map((t) => t.id);
 };
 
 const clearSelection = () => {
@@ -124,8 +124,8 @@ const fetchAvailability = async () => {
     // Nếu lựa chọn cũ không còn khả dụng thì bỏ chọn
     if (selectedIds.value.length) {
       const validIds = new Set([
-        ...singleMatches.value.map((t) => t._id),
-        ...combos.value.flatMap((c) => c.tables.map((t) => t._id)),
+        ...singleMatches.value.map((t) => t.id),
+        ...combos.value.flatMap((c) => c.tables.map((t) => t.id)),
       ]);
       if (!selectedIds.value.every((id) => validIds.has(id))) {
         clearSelection();

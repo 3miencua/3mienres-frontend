@@ -1,42 +1,42 @@
 import { createRouter, createWebHistory } from "vue-router";
-import { toast } from "../composables/useToast";
+import { toast } from "@/composables/useToast";
+import { useAuthStore } from "@/stores/authStore";
 
+// Layout khách + trang chủ nạp sẵn (trang vào đầu tiên); mọi trang khác chỉ tải khi mở tới.
 // Layouts
-import CustomerLayout from "../layouts/CustomerLayout.vue";
-import AdminLayout from "../layouts/AdminLayout.vue";
+import CustomerLayout from "@/layouts/CustomerLayout.vue";
+const AdminLayout = () => import("@/layouts/AdminLayout.vue");
 
 // Customer Views
-import HomeView from "../views/customer/HomeView.vue";
-import MenuView from "../views/customer/MenuView.vue";
-import DishDetailView from "../views/customer/DishDetailView.vue";
-import ReservationView from "../views/customer/ReservationView.vue";
-import TrackReservationView from "../views/customer/TrackReservationView.vue";
-import RankLoyaltyView from "../views/customer/RankLoyaltyView.vue";
-import LoginView from "../views/customer/LoginView.vue";
-import RegisterView from "../views/customer/RegisterView.vue";
-import GuestOrderView from "../views/customer/GuestOrderView.vue";
-import ProfileView from "../views/customer/ProfileView.vue";
-import PaymentView from "../views/customer/PaymentView.vue";
-import PaymentResultView from "../views/customer/PaymentResultView.vue";
-import NotFoundView from "../views/NotFoundView.vue";
+import HomeView from "@/views/customer/HomeView.vue";
+const MenuView = () => import("@/views/customer/MenuView.vue");
+const DishDetailView = () => import("@/views/customer/DishDetailView.vue");
+const ReservationView = () => import("@/views/customer/ReservationView.vue");
+const TrackReservationView = () => import("@/views/customer/TrackReservationView.vue");
+const RankLoyaltyView = () => import("@/views/customer/RankLoyaltyView.vue");
+const LoginView = () => import("@/views/customer/LoginView.vue");
+const RegisterView = () => import("@/views/customer/RegisterView.vue");
+const GuestOrderView = () => import("@/views/customer/GuestOrderView.vue");
+const ProfileView = () => import("@/views/customer/ProfileView.vue");
+const PaymentView = () => import("@/views/customer/PaymentView.vue");
+const PaymentResultView = () => import("@/views/customer/PaymentResultView.vue");
+const NotFoundView = () => import("@/views/NotFoundView.vue");
 
 // Admin / POS Views
-import DashboardView from "../views/admin/DashboardView.vue";
-import TableGridManagerView from "../views/admin/TableGridManagerView.vue";
-import ReservationManagerView from "../views/admin/ReservationManagerView.vue";
-import ReservationCalendarView from "../views/admin/ReservationCalendarView.vue";
-import POSDiningSessionView from "../views/admin/POSDiningSessionView.vue";
-import MenuManagerView from "../views/admin/MenuManagerView.vue";
-import InventoryManagerView from "../views/admin/InventoryManagerView.vue";
-import SupplierManagerView from "../views/admin/SupplierManagerView.vue";
-import KitchenView from "../views/admin/KitchenView.vue";
-import PrintInvoiceView from "../views/admin/PrintInvoiceView.vue";
-import VoucherManagerView from "../views/admin/VoucherManagerView.vue";
-import StaffManagerView from "../views/admin/StaffManagerView.vue";
-import AuditLogView from "../views/admin/AuditLogView.vue";
-import SettingsView from "../views/admin/SettingsView.vue";
-import ReviewManagerView from "../views/admin/ReviewManagerView.vue";
-import UserManagerView from "../views/admin/UserManagerView.vue";
+const DashboardView = () => import("@/views/admin/DashboardView.vue");
+const TableGridManagerView = () => import("@/views/admin/TableGridManagerView.vue");
+const ReservationManagerView = () => import("@/views/admin/ReservationManagerView.vue");
+const ReservationCalendarView = () => import("@/views/admin/ReservationCalendarView.vue");
+const POSDiningSessionView = () => import("@/views/admin/POSDiningSessionView.vue");
+const MenuManagerView = () => import("@/views/admin/MenuManagerView.vue");
+const KitchenView = () => import("@/views/admin/KitchenView.vue");
+const PrintInvoiceView = () => import("@/views/admin/PrintInvoiceView.vue");
+const VoucherManagerView = () => import("@/views/admin/VoucherManagerView.vue");
+const StaffManagerView = () => import("@/views/admin/StaffManagerView.vue");
+const AuditLogView = () => import("@/views/admin/AuditLogView.vue");
+const SettingsView = () => import("@/views/admin/SettingsView.vue");
+const ReviewManagerView = () => import("@/views/admin/ReviewManagerView.vue");
+const UserManagerView = () => import("@/views/admin/UserManagerView.vue");
 
 const routes = [
   {
@@ -76,8 +76,6 @@ const routes = [
       { path: "kitchen", name: "admin-kitchen", component: KitchenView, meta: { roles: ["staff", "manager", "admin"] } },
       { path: "menu", name: "admin-menu", component: MenuManagerView, meta: { roles: ["admin", "manager"] } },
       { path: "reviews", name: "admin-reviews", component: ReviewManagerView, meta: { roles: ["admin", "manager"] } },
-      { path: "inventory", name: "admin-inventory", component: InventoryManagerView, meta: { roles: ["admin", "manager"] } },
-      { path: "suppliers", name: "admin-suppliers", component: SupplierManagerView, meta: { roles: ["admin", "manager"] } },
       { path: "vouchers", name: "admin-vouchers", component: VoucherManagerView, meta: { roles: ["admin", "manager"] } },
       { path: "users", name: "admin-users", component: UserManagerView, meta: { roles: ["admin", "manager"] } },
       { path: "staff", name: "admin-staff", component: StaffManagerView, meta: { roles: ["admin"] } },
@@ -102,9 +100,9 @@ const router = createRouter({
 });
 
 // Guard kiểm tra đăng nhập & quyền truy cập theo từng vai trò (Role-based Access Control)
-router.beforeEach((to, from) => {
-  const token = localStorage.getItem("token");
-  const user = JSON.parse(localStorage.getItem("user") || "null");
+router.beforeEach((to) => {
+  const auth = useAuthStore();
+  const { token, user } = auth;
 
   const requiresAuth = to.matched.some((record) => record.meta.requiresAuth);
 

@@ -123,7 +123,7 @@
               <!-- Action buttons -->
               <div class="d-flex gap-2.5 flex-wrap">
                 <router-link
-                  :to="{ path: '/dat-ban', query: { preDishId: dish._id, qty: 1 } }"
+                  :to="{ path: '/dat-ban', query: { preDishId: dish.id, qty: 1 } }"
                   class="btn btn-primary-crab px-4 py-2.5 fw-bold flex-grow-1 shadow-sm"
                 >
                   <i class="fa-solid fa-calendar-check me-2"></i> {{ langStore.isEnglish ? 'Pre-order & Book Table' : 'Đặt Bàn & Gọi Món Này' }}
@@ -133,12 +133,12 @@
                   @click="handleToggleFav"
                   :class="[
                     'btn rounded-pill px-4 py-2.5 fw-bold border transition-all d-flex align-items-center justify-content-center',
-                    authStore.isFavorite(dish._id) ? 'btn-danger shadow-sm' : 'btn-outline-secondary bg-white'
+                    authStore.isFavorite(dish.id) ? 'btn-danger shadow-sm' : 'btn-outline-secondary bg-white'
                   ]"
-                  :title="authStore.isFavorite(dish._id) ? 'Bỏ thích món này' : 'Lưu món ăn yêu thích'"
+                  :title="authStore.isFavorite(dish.id) ? 'Bỏ thích món này' : 'Lưu món ăn yêu thích'"
                 >
-                  <i :class="[authStore.isFavorite(dish._id) ? 'fa-solid fa-heart text-white me-1.5' : 'fa-regular fa-heart text-danger me-1.5']"></i>
-                  <span>{{ authStore.isFavorite(dish._id) ? (langStore.isEnglish ? 'Saved' : 'Đã Thích') : (langStore.isEnglish ? 'Favorite' : 'Yêu Thích') }}</span>
+                  <i :class="[authStore.isFavorite(dish.id) ? 'fa-solid fa-heart text-white me-1.5' : 'fa-regular fa-heart text-danger me-1.5']"></i>
+                  <span>{{ authStore.isFavorite(dish.id) ? (langStore.isEnglish ? 'Saved' : 'Đã Thích') : (langStore.isEnglish ? 'Favorite' : 'Yêu Thích') }}</span>
                 </button>
               </div>
             </div>
@@ -147,7 +147,7 @@
 
         <!-- ═══ KHU VỰC ĐÁNH GIÁ & NHẬN XÉT CỦA THỰC KHÁCH ═══ -->
         <DishReviewSection
-          :dish-id="dish._id"
+          :dish-id="dish.id"
           :is-authenticated="authStore.isAuthenticated"
           :is-english="langStore.isEnglish"
           @review-added="fetchDish"
@@ -166,7 +166,7 @@
           </div>
 
           <div class="row g-3">
-            <div v-for="rel in relatedDishes" :key="rel._id" class="col-md-4 col-sm-6">
+            <div v-for="rel in relatedDishes" :key="rel.id" class="col-md-4 col-sm-6">
               <router-link :to="`/mon-an/${rel.slug}`" class="text-decoration-none">
                 <div class="glass-card p-3 rounded-4 bg-white border hover-lift h-100 d-flex flex-column justify-content-between">
                   <div class="d-flex gap-3 align-items-center mb-2">
@@ -199,7 +199,7 @@
 <script setup>
 import { ref, watch, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import api from "../../services/api";
+import { menu as menuApi } from "@/api";
 import { useAuthStore } from "../../stores/authStore";
 import { useLangStore } from "../../stores/langStore";
 import { toast } from "../../composables/useToast";
@@ -223,7 +223,7 @@ const handleToggleFav = async () => {
     return;
   }
   try {
-    const res = await authStore.toggleFavorite(dish.value._id);
+    const res = await authStore.toggleFavorite(dish.value.id);
     toast.success(res.message);
   } catch (err) {
     toast.error(err.message);
@@ -233,11 +233,10 @@ const handleToggleFav = async () => {
 const fetchDish = async () => {
   loading.value = true;
   try {
-    const res = await api.get(`/dishes/slug/${route.params.slug}`);
-    dish.value = res.data.data.dish;
+    dish.value = await menuApi.dishBySlug(route.params.slug);
 
     if (dish.value && dish.value.region) {
-      fetchRelatedDishes(dish.value.region, dish.value._id);
+      fetchRelatedDishes(dish.value.region, dish.value.id);
     }
   } catch (err) {
     console.error("Lỗi lấy chi tiết món ăn:", err);
@@ -248,9 +247,8 @@ const fetchDish = async () => {
 
 const fetchRelatedDishes = async (region, currentDishId) => {
   try {
-    const res = await api.get(`/dishes?region=${encodeURIComponent(region)}&limit=4`);
-    const list = res.data.data.dishes || [];
-    relatedDishes.value = list.filter((d) => d._id !== currentDishId).slice(0, 3);
+    const { items: list } = await menuApi.dishes({ region, limit: 4 });
+    relatedDishes.value = list.filter((d) => d.id !== currentDishId).slice(0, 3);
   } catch (err) {
     console.error("Lỗi lấy món liên quan:", err);
   }

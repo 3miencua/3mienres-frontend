@@ -167,235 +167,13 @@
           </div>
 
           <!-- ── TAB 2: LỊCH SỬ HÓA ĐƠN DÙNG BỮA (E-RECEIPT HISTORY) ── -->
-          <div v-else-if="activeTab === 'invoices'" class="glass-card p-4 rounded-4 bg-white border shadow-2xs">
-            <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
-              <div>
-                <h5 class="fw-bold brand-font text-dark mb-0">
-                  <i class="fa-solid fa-file-invoice-dollar text-danger me-2"></i>{{ langStore.isEnglish ? 'Dining & Invoice History' : 'Lịch Sử Hóa Đơn Dùng Bữa' }}
-                </h5>
-                <small class="text-muted fs-8">{{ langStore.isEnglish ? 'Track all completed dining bills and view/print e-receipts.' : 'Theo dõi toàn bộ các bữa ăn đã hoàn tất thanh toán và tải/in hóa đơn điện tử.' }}</small>
-              </div>
-              <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-1 fs-8 fw-bold">
-                {{ invoices.length }} {{ langStore.isEnglish ? 'invoices' : 'hóa đơn' }}
-              </span>
-            </div>
-
-            <div v-if="invoicesLoading" class="text-center py-5">
-              <div class="spinner-border text-danger spinner-border-sm me-2" role="status"></div>
-              <span class="text-muted small">Đang tải lịch sử hóa đơn...</span>
-            </div>
-
-            <div v-else-if="invoices.length === 0" class="text-center py-5 text-muted">
-              <i class="fa-solid fa-receipt display-6 text-secondary opacity-40 mb-2 d-block"></i>
-              <p class="small mb-3">{{ langStore.isEnglish ? 'No paid invoices found yet.' : 'Bạn chưa có hóa đơn dùng bữa nào.' }}</p>
-              <router-link to="/dat-ban" class="btn btn-danger btn-sm rounded-pill px-4 fw-bold">
-                <i class="fa-solid fa-utensils me-1"></i> {{ langStore.isEnglish ? 'Book Table Now' : 'Đặt Bàn Trải Nghiệm Ngay' }}
-              </router-link>
-            </div>
-
-            <div v-else class="d-flex flex-column gap-3">
-              <div
-                v-for="inv in invoices"
-                :key="inv._id"
-                class="p-3.5 rounded-4 border bg-white shadow-2xs hover-border-danger transition-all"
-              >
-                <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mb-2 pb-2 border-bottom">
-                  <div>
-                    <div class="d-flex align-items-center gap-2 mb-1">
-                      <strong class="brand-font text-danger fs-6">{{ inv.invoiceCode }}</strong>
-                      <span class="badge bg-success bg-opacity-15 text-success rounded-pill px-2.5 py-0.5 fs-9 fw-bold">
-                        <i class="fa-solid fa-circle-check me-1"></i>Đã thanh toán
-                      </span>
-                    </div>
-                    <small class="text-muted fs-8 d-block">
-                      <i class="fa-solid fa-calendar-check me-1 text-secondary"></i>
-                      {{ inv.paidAt ? new Date(inv.paidAt).toLocaleString('vi-VN') : new Date(inv.createdAt).toLocaleString('vi-VN') }}
-                      <span v-if="inv.diningSession?.tables?.length">
-                        · {{ inv.diningSession.tables.map(t => 'Bàn ' + (t.tableNumber || t)).join(', ') }}
-                      </span>
-                    </small>
-                  </div>
-
-                  <div class="text-end">
-                    <span class="text-muted fs-9 d-block">Thực trả</span>
-                    <strong class="text-dark brand-font fs-6">{{ (inv.finalAmount || 0).toLocaleString('vi-VN') }}đ</strong>
-                  </div>
-                </div>
-
-                <!-- Invoice Summary Row -->
-                <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
-                  <div class="d-flex align-items-center gap-2 small text-muted">
-                    <span class="badge bg-light text-secondary border rounded-pill px-2.5 py-1 fs-9">
-                      {{ paymentMethodLabel(inv.paymentMethod) }}
-                    </span>
-                    <span v-if="inv.discountAmount > 0" class="text-success fs-9 fw-semibold">
-                      <i class="fa-solid fa-tag me-0.5"></i>-{{ inv.discountAmount.toLocaleString('vi-VN') }}đ
-                    </span>
-                    <span v-if="inv.depositDeducted > 0" class="text-primary fs-9 fw-semibold">
-                      <i class="fa-solid fa-money-bill-transfer me-0.5"></i>Đã trừ cọc {{ inv.depositDeducted.toLocaleString('vi-VN') }}đ
-                    </span>
-                  </div>
-
-                  <div class="d-flex align-items-center gap-2">
-                    <button
-                      @click="viewInvoice(inv)"
-                      class="btn btn-outline-danger btn-sm rounded-pill px-3 fs-8 fw-bold"
-                    >
-                      <i class="fa-solid fa-receipt me-1"></i> Xem & In Hóa Đơn
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <ProfileInvoicesTab v-else-if="activeTab === 'invoices'" :invoices="invoices" :loading="invoicesLoading" @view="viewInvoice" />
 
           <!-- ── TAB 3: MÓN ĂN YÊU THÍCH (FAVORITE DISHES) ── -->
-          <div v-else-if="activeTab === 'favorites'" class="glass-card p-4 rounded-4 bg-white border shadow-2xs">
-            <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
-              <div>
-                <h5 class="fw-bold brand-font text-dark mb-0">
-                  <i class="fa-solid fa-heart text-danger me-2"></i>{{ langStore.isEnglish ? 'My Favorite Dishes' : 'Danh Sách Món Ăn Yêu Thích' }}
-                </h5>
-                <small class="text-muted fs-8">{{ langStore.isEnglish ? 'Your saved seafood specialties for quick re-ordering.' : 'Các món đặc sản bạn đã bấm yêu thích để đặt bàn thưởng thức nhanh.' }}</small>
-              </div>
-              <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-1 fs-8 fw-bold">
-                {{ favoriteDishes.length }} {{ langStore.isEnglish ? 'dishes' : 'món' }}
-              </span>
-            </div>
-
-            <div v-if="favoritesLoading" class="text-center py-5">
-              <div class="spinner-border text-danger spinner-border-sm me-2" role="status"></div>
-              <span class="text-muted small">Đang tải danh sách món yêu thích...</span>
-            </div>
-
-            <div v-else-if="favoriteDishes.length === 0" class="text-center py-5 text-muted">
-              <i class="fa-solid fa-heart-crack display-6 text-secondary opacity-40 mb-2 d-block"></i>
-              <p class="small mb-3">{{ langStore.isEnglish ? 'You have no favorite dishes yet.' : 'Bạn chưa lưu món ăn yêu thích nào.' }}</p>
-              <router-link to="/thuc-don" class="btn btn-danger btn-sm rounded-pill px-4 fw-bold">
-                <i class="fa-solid fa-utensils me-1"></i> {{ langStore.isEnglish ? 'Explore Menu' : 'Khám Phá Thực Đơn Ngay' }}
-              </router-link>
-            </div>
-
-            <div v-else class="row g-3">
-              <div v-for="dish in favoriteDishes" :key="dish._id" class="col-md-6">
-                <div class="card border rounded-4 overflow-hidden h-100 shadow-2xs hover-lift transition-all bg-white">
-                  <div class="position-relative" style="height: 140px;">
-                    <img
-                      :src="getImageUrl(dish.image)"
-                      :alt="dish.name"
-                      class="w-100 h-100 object-fit-cover"
-                      onerror="this.src='/placeholders/dish.svg'"
-                    />
-                    <span
-                      :class="[
-                        'badge position-absolute top-0 end-0 m-2.5 px-2 py-1 rounded-pill fs-9 shadow-sm fw-bold',
-                        dish.region === 'Bắc' ? 'bg-primary' : dish.region === 'Trung' ? 'bg-warning text-dark' : 'bg-success'
-                      ]"
-                    >
-                      Miền {{ dish.region }}
-                    </span>
-                    <button
-                      type="button"
-                      @click="removeFavorite(dish._id)"
-                      class="btn btn-danger btn-sm rounded-circle position-absolute top-0 start-0 m-2.5 shadow-sm p-0 d-flex align-items-center justify-content-center"
-                      style="width: 28px; height: 28px;"
-                      title="Bỏ thích món này"
-                    >
-                      <i class="fa-solid fa-heart text-white fs-9"></i>
-                    </button>
-                  </div>
-
-                  <div class="p-3 d-flex flex-column justify-content-between flex-grow-1">
-                    <div>
-                      <h6 class="fw-bold text-dark mb-1 brand-font fs-7 text-truncate">{{ dish.name }}</h6>
-                      <span class="text-danger fw-bold fs-7">{{ (dish.price || 0).toLocaleString('vi-VN') }}đ</span>
-                    </div>
-
-                    <div class="d-flex justify-content-between align-items-center gap-2 pt-2.5 mt-2 border-top">
-                      <router-link
-                        :to="`/mon-an/${dish.slug || dish._id}`"
-                        class="btn btn-light btn-sm rounded-pill px-3 fs-9 fw-bold text-secondary border flex-grow-1"
-                      >
-                        <i class="fa-solid fa-eye me-1"></i> Chi Tiết
-                      </router-link>
-                      <router-link
-                        to="/dat-ban"
-                        class="btn btn-danger btn-sm rounded-pill px-3 fs-9 fw-bold flex-grow-1 shadow-2xs"
-                      >
-                        <i class="fa-solid fa-calendar-plus me-1"></i> Đặt Bàn
-                      </router-link>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <ProfileFavoritesTab v-else-if="activeTab === 'favorites'" :dishes="favoriteDishes" :loading="favoritesLoading" @remove="removeFavorite" />
 
           <!-- ── TAB 4: LỊCH SỬ ĐẶT BÀN ── -->
-          <div v-else-if="activeTab === 'history'" class="glass-card p-4 rounded-4 bg-white border shadow-2xs">
-            <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
-              <div>
-                <h5 class="fw-bold brand-font text-dark mb-0">
-                  <i class="fa-solid fa-clock-rotate-left text-danger me-2"></i>{{ langStore.isEnglish ? 'Reservation History' : 'Lịch Sử Đặt Bàn Gần Đây' }}
-                </h5>
-                <small class="text-muted fs-8">{{ langStore.isEnglish ? 'All your table bookings and pre-orders at 3 Miền Cua.' : 'Toàn bộ các đơn đặt bàn, món ăn đặt trước của bạn.' }}</small>
-              </div>
-              <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-1 fs-8 fw-bold">
-                {{ reservations.length }} {{ langStore.isEnglish ? 'bookings' : 'lượt đặt' }}
-              </span>
-            </div>
-
-            <div v-if="reservations.length === 0" class="text-center py-5 text-muted">
-              <i class="fa-solid fa-calendar-xmark display-6 text-secondary opacity-40 mb-2 d-block"></i>
-              <p class="small mb-3">{{ langStore.isEnglish ? 'No reservations found.' : 'Bạn chưa có lượt đặt bàn nào.' }}</p>
-              <router-link to="/dat-ban" class="btn btn-danger rounded-pill px-4 fw-bold">
-                <i class="fa-solid fa-calendar-check me-1"></i> {{ langStore.isEnglish ? 'Book Table Now' : 'Đặt Bàn Ngay' }}
-              </router-link>
-            </div>
-
-            <div v-else class="d-flex flex-column gap-2.5">
-              <div
-                v-for="r in reservations"
-                :key="r._id"
-                class="p-3 rounded-4 border bg-white shadow-2xs d-flex align-items-center justify-content-between gap-3 flex-wrap hover-border-danger transition-all"
-              >
-                <div class="d-flex align-items-center gap-3">
-                  <div class="p-2.5 bg-danger bg-opacity-10 text-danger rounded-3 text-center" style="min-width: 48px;">
-                    <i class="fa-solid fa-calendar-day fs-5"></i>
-                  </div>
-                  <div>
-                    <div class="d-flex align-items-center gap-2 mb-0.5">
-                      <strong class="text-dark brand-font fs-7">{{ r.reservationCode }}</strong>
-                      <span :class="['badge rounded-pill px-2 py-0.5 fs-9 fw-semibold', statusClass(r.status)]">
-                        {{ statusLabel(r.status) }}
-                      </span>
-                    </div>
-                    <small class="text-muted fs-8 d-block">
-                      <i class="fa-solid fa-clock me-1 text-danger"></i>
-                      {{ new Date(r.startAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) }}
-                      · {{ r.guestsCount }} {{ langStore.isEnglish ? 'pax' : 'khách' }}
-                      <span v-if="r.tables?.length">· {{ r.tables.map(t => 'Bàn ' + (t.tableNumber || t)).join(', ') }}</span>
-                    </small>
-                  </div>
-                </div>
-
-                <div class="d-flex align-items-center gap-2 flex-wrap">
-                  <router-link
-                    v-if="r.status === 'ARRIVED'"
-                    :to="`/goi-mon?session=${r.session?.sessionCode || r.sessionCode || r.reservationCode}`"
-                    class="btn btn-danger btn-sm rounded-pill px-3 fs-8 fw-bold shadow-2xs"
-                  >
-                    <i class="fa-solid fa-utensils me-1"></i>
-                    {{ langStore.isEnglish ? 'Order Dishes' : 'Gọi Món Tại Bàn' }}
-                  </router-link>
-                  <router-link :to="`/tra-cuu?code=${r.reservationCode}`" class="btn btn-outline-danger btn-sm rounded-pill px-3 fs-8 fw-semibold">
-                    <i class="fa-solid fa-receipt me-1"></i>
-                    {{ langStore.isEnglish ? 'View Receipt' : 'Chi Tiết & Hóa Đơn' }}
-                  </router-link>
-                </div>
-              </div>
-            </div>
-          </div>
+          <ProfileReservationsTab v-else-if="activeTab === 'history'" :reservations="reservations" />
 
           <!-- ── TAB 5: SỔ ĐỊA CHỈ ── -->
           <div v-else-if="activeTab === 'address'" class="glass-card p-4 rounded-4 bg-white border shadow-2xs">
@@ -471,62 +249,7 @@
           </div>
 
           <!-- ── TAB 6: ĐỔI MẬT KHẨU ── -->
-          <div v-else-if="activeTab === 'password'" class="glass-card p-4 rounded-4 bg-white border shadow-2xs">
-            <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
-              <div>
-                <h5 class="fw-bold brand-font text-dark mb-0">
-                  <i class="fa-solid fa-shield-halved text-danger me-2"></i>{{ langStore.isEnglish ? 'Security & Password' : 'Bảo Mật & Đổi Mật Khẩu' }}
-                </h5>
-                <small class="text-muted fs-8">{{ langStore.isEnglish ? 'Ensure your account stays secure with a strong password.' : 'Đảm bảo tài khoản được an toàn bằng mật khẩu độ dài tối thiểu 6 ký tự.' }}</small>
-              </div>
-            </div>
-
-            <div class="max-w-md space-y-3 mb-4">
-              <div>
-                <label class="form-label fw-semibold fs-7 text-dark">
-                  {{ langStore.isEnglish ? 'Current Password' : 'Mật khẩu hiện tại' }} <span class="text-danger">*</span>
-                </label>
-                <div class="input-group">
-                  <span class="input-group-text bg-light text-muted border-end-0"><i class="fa-solid fa-lock"></i></span>
-                  <input
-                    v-model="passwordForm.currentPassword"
-                    :type="showPass ? 'text' : 'password'"
-                    class="form-control border-start-0 border-end-0 fs-7 py-2.5"
-                    placeholder="••••••••"
-                  />
-                  <button @click="showPass = !showPass" class="input-group-text bg-light text-muted border-start-0" type="button">
-                    <i :class="showPass ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'"></i>
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label class="form-label fw-semibold fs-7 text-dark">
-                  {{ langStore.isEnglish ? 'New Password' : 'Mật khẩu mới (tối thiểu 6 ký tự)' }} <span class="text-danger">*</span>
-                </label>
-                <div class="input-group">
-                  <span class="input-group-text bg-light text-muted border-end-0"><i class="fa-solid fa-key"></i></span>
-                  <input
-                    v-model="passwordForm.newPassword"
-                    :type="showPass ? 'text' : 'password'"
-                    class="form-control border-start-0 border-end-0 fs-7 py-2.5"
-                    placeholder="••••••••"
-                  />
-                  <button @click="showPass = !showPass" class="input-group-text bg-light text-muted border-start-0" type="button">
-                    <i :class="showPass ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'"></i>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="d-flex justify-content-end pt-2 border-top">
-              <button @click="changePassword" :disabled="saving" class="btn btn-danger rounded-pill px-4 py-2.5 fw-bold shadow-sm">
-                <span v-if="saving" class="spinner-border spinner-border-sm me-2"></span>
-                <i v-else class="fa-solid fa-key me-1.5"></i>
-                {{ langStore.isEnglish ? 'Update Password' : 'Đổi Mật Khẩu Ngay' }}
-              </button>
-            </div>
-          </div>
+          <ProfilePasswordTab v-else-if="activeTab === 'password'" />
         </div>
       </div>
     </div>
@@ -543,14 +266,17 @@
 <script setup>
 import { ref, reactive, computed, watch, onMounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
-import api from "../../services/api";
+import { ranks, invoices as invoicesApi, users as usersApi, errorMessage } from "@/api";
 import { useAuthStore } from "../../stores/authStore";
 import { useReservationStore } from "../../stores/reservationStore";
 import { useLangStore } from "../../stores/langStore";
 import { toast } from "../../composables/useToast";
-import { getImageUrl } from "../../utils/imageHelper";
 import EInvoiceModal from "../../components/customer/EInvoiceModal.vue";
 import SavedCardsPanel from "../../components/customer/payment/SavedCardsPanel.vue";
+import ProfileInvoicesTab from "@/components/customer/profile/ProfileInvoicesTab.vue";
+import ProfileFavoritesTab from "@/components/customer/profile/ProfileFavoritesTab.vue";
+import ProfileReservationsTab from "@/components/customer/profile/ProfileReservationsTab.vue";
+import ProfilePasswordTab from "@/components/customer/profile/ProfilePasswordTab.vue";
 
 const router = useRouter();
 const route = useRoute();
@@ -560,7 +286,6 @@ const reservationStore = useReservationStore();
 
 const activeTab = ref(route.query.tab || "info");
 const saving = ref(false);
-const showPass = ref(false);
 
 watch(
   () => route.query.tab,
@@ -586,8 +311,6 @@ const profile = reactive({
   totalSpent: 0,
   addresses: [],
 });
-
-const passwordForm = reactive({ currentPassword: "", newPassword: "" });
 
 const tabs = computed(() => [
   {
@@ -634,48 +357,15 @@ const tabs = computed(() => [
   },
 ]);
 
-const statusClass = (s) => ({
-  CONFIRMED: "bg-success text-white",
-  ARRIVED: "bg-primary text-white",
-  CANCELLED: "bg-danger text-white",
-  COMPLETED: "bg-secondary text-white",
-  PENDING: "bg-warning text-dark",
-})[s] || "bg-secondary text-white";
-
-const statusLabel = (s) => ({
-  CONFIRMED: langStore.isEnglish ? "Confirmed" : "Đã Xác Nhận",
-  PENDING: langStore.isEnglish ? "Pending" : "Chờ Xác Nhận",
-  ARRIVED: langStore.isEnglish ? "Seated" : "Đã Vào Bàn",
-  CANCELLED: langStore.isEnglish ? "Cancelled" : "Đã Hủy",
-  COMPLETED: langStore.isEnglish ? "Completed" : "Hoàn Tất",
-})[s] || s;
-
-const paymentMethodLabel = (method) => {
-  switch (method) {
-    case "CASH": return "Tiền mặt";
-    case "BANK_TRANSFER": return "Chuyển khoản VietQR";
-    case "CARD": return "Quẹt thẻ POS";
-    case "MOMO": return "Ví MoMo";
-    case "VNPAY": return "VNPay QR";
-    default: return method || "Tiền mặt";
-  }
-};
-
 const loadProfile = async () => {
   try {
-    const [resUser, resRank] = await Promise.all([
-      api.get("/auth/me"),
-      api.get("/ranks/me").catch(() => ({ data: { data: null } })),
-    ]);
-    const u = resUser.data.data.user;
+    const [u, myRank] = await Promise.all([authStore.fetchMe(), ranks.mine().catch(() => null)]);
     profile.name = u.name || "";
     profile.email = u.email || "";
     profile.phone = u.phone || "";
     profile.totalSpent = u.totalSpent || 0;
     profile.addresses = u.addresses || [];
-    authStore.user = u;
-    localStorage.setItem("user", JSON.stringify(u));
-    rankInfo.value = resRank.data.data;
+    rankInfo.value = myRank;
   } catch (err) {
     toast.error("Không tải được hồ sơ: " + err.message);
   }
@@ -684,8 +374,7 @@ const loadProfile = async () => {
 const loadInvoices = async () => {
   invoicesLoading.value = true;
   try {
-    const res = await api.get("/invoices/my-invoices?limit=50");
-    invoices.value = res.data.data?.invoices || [];
+    invoices.value = (await invoicesApi.mine({ limit: 50 })).items;
   } catch (err) {
     console.error("Lỗi tải hóa đơn:", err);
   } finally {
@@ -708,7 +397,7 @@ const loadFavorites = async () => {
 const removeFavorite = async (dishId) => {
   try {
     await authStore.toggleFavorite(dishId);
-    favoriteDishes.value = favoriteDishes.value.filter((d) => (d._id || d) !== dishId);
+    favoriteDishes.value = favoriteDishes.value.filter((d) => (d.id || d) !== dishId);
     toast.success("Đã bỏ món khỏi danh sách yêu thích");
   } catch (err) {
     toast.error(err.message);
@@ -722,19 +411,16 @@ const viewInvoice = (inv) => {
 const saveInfo = async () => {
   saving.value = true;
   try {
-    const res = await api.patch("/users/me", {
+    const res = await usersApi.updateMe({
       name: profile.name.trim(),
       phone: profile.phone ? profile.phone.trim() : undefined,
       addresses: profile.addresses,
     });
     toast.success(langStore.isEnglish ? "Profile updated successfully!" : "Cập nhật thông tin thành công!");
-    if (res.data?.data?.user) {
-      authStore.user = res.data.data.user;
-      localStorage.setItem("user", JSON.stringify(res.data.data.user));
-    }
+    if (res.data) authStore.setUser(res.data);
     await loadProfile();
   } catch (err) {
-    toast.error(err.response?.data?.message || (langStore.isEnglish ? "Update failed!" : "Cập nhật thất bại!"));
+    toast.error(errorMessage(err) || (langStore.isEnglish ? "Update failed!" : "Cập nhật thất bại!"));
   } finally {
     saving.value = false;
   }
@@ -747,28 +433,6 @@ const addAddress = () => {
 
 const removeAddress = (idx) => {
   profile.addresses.splice(idx, 1);
-};
-
-const changePassword = async () => {
-  if (!passwordForm.currentPassword || !passwordForm.newPassword) {
-    toast.error(langStore.isEnglish ? "Please enter current and new password" : "Vui lòng nhập mật khẩu hiện tại và mật khẩu mới");
-    return;
-  }
-  if (passwordForm.newPassword.length < 6) {
-    toast.error(langStore.isEnglish ? "New password must be at least 6 characters" : "Mật khẩu mới phải có tối thiểu 6 ký tự");
-    return;
-  }
-  saving.value = true;
-  try {
-    await api.patch("/users/me/password", passwordForm);
-    toast.success(langStore.isEnglish ? "Password changed successfully!" : "Đổi mật khẩu thành công!");
-    passwordForm.currentPassword = "";
-    passwordForm.newPassword = "";
-  } catch (err) {
-    toast.error(err.response?.data?.message || (langStore.isEnglish ? "Password change failed!" : "Đổi mật khẩu thất bại!"));
-  } finally {
-    saving.value = false;
-  }
 };
 
 const handleLogout = () => {

@@ -34,7 +34,8 @@
         </div>
 
         <!-- Empty State -->
-        <div v-else-if="reservationStore.myReservations.length === 0"
+        <div
+v-else-if="reservationStore.myReservations.length === 0"
              class="max-w-xl mx-auto glass-card p-5 rounded-5 text-center bg-white shadow-sm">
           <i class="fa-solid fa-calendar-xmark display-3 text-secondary mb-3 d-block opacity-50"></i>
           <h4 class="fw-bold text-dark mb-2">{{ langStore.isEnglish ? 'No Reservations Yet' : 'Chưa Có Đơn Đặt Bàn Nào' }}</h4>
@@ -47,12 +48,14 @@
 
         <!-- Reservation List -->
         <div v-else class="max-w-4xl mx-auto">
-          <div v-for="r in reservationStore.myReservations" :key="r._id"
+          <div
+v-for="r in reservationStore.myReservations" :key="r.id"
                class="glass-card bg-white rounded-5 mb-4 overflow-hidden shadow-sm"
-               :style="selectedId === r._id ? 'border: 2px solid #dc3545;' : 'border: 1px solid #e2e8f0;'">
+               :style="selectedId === r.id ? 'border: 2px solid #dc3545;' : 'border: 1px solid #e2e8f0;'">
 
             <!-- Reservation Header Row (always visible, clickable) -->
-            <div class="p-4 d-flex align-items-center justify-content-between gap-3 flex-wrap cursor-pointer"
+            <div
+class="p-4 d-flex align-items-center justify-content-between gap-3 flex-wrap cursor-pointer"
                  @click="toggleDetail(r)">
               <div class="d-flex align-items-center gap-3 flex-wrap flex-grow-1">
                 <!-- Status Badge -->
@@ -113,16 +116,17 @@
               </div>
 
               <!-- Expand Toggle Arrow -->
-              <i :class="['fa-solid fa-chevron-down text-muted transition-all', selectedId === r._id ? 'fa-rotate-180 text-danger' : '']"
+              <i
+:class="['fa-solid fa-chevron-down text-muted transition-all', selectedId === r.id ? 'fa-rotate-180 text-danger' : '']"
                  style="transition: transform 0.25s ease;"></i>
             </div>
 
             <!-- Expanded Detail Panel -->
             <transition name="slide-down">
               <ReservationDetailPanel
-                v-if="selectedId === r._id"
+                v-if="selectedId === r.id"
                 :r="r"
-                :isEnglish="langStore.isEnglish"
+                :is-english="langStore.isEnglish"
                 @demo-deposit="handleDemoConfirmDeposit"
                 @reschedule="openReschedule"
                 @cancel="handleCancel"
@@ -175,7 +179,7 @@ const newStartAt = ref("");
 const actionError = ref("");
 
 const toggleDetail = (r) => {
-  selectedId.value = selectedId.value === r._id ? null : r._id;
+  selectedId.value = selectedId.value === r.id ? null : r.id;
 };
 
 const statusClass = (s) => ({
@@ -207,7 +211,7 @@ const statusLabel = (s) => {
 
 const handleDemoConfirmDeposit = async (r) => {
   try {
-    const res = await reservationStore.demoConfirmDeposit(r._id);
+    const res = await reservationStore.demoConfirmDeposit(r.id);
     toast.success(res.message || "Đã giả lập thanh toán nộp cọc thành công!");
     await reservationStore.fetchMyReservations();
   } catch (err) {
@@ -251,7 +255,7 @@ const executeCancelReservation = async () => {
   if (!cancelTarget.value) return;
   cancelLoading.value = true;
   try {
-    await reservationStore.cancelReservation(cancelTarget.value._id, "Khách tự hủy online");
+    await reservationStore.cancelReservation(cancelTarget.value.id, "Khách tự hủy online");
     toast.success(langStore.isEnglish ? "Reservation cancelled." : "Đã hủy đơn đặt bàn.");
     showCancelConfirm.value = false;
     cancelTarget.value = null;
@@ -277,7 +281,7 @@ const submitReschedule = async () => {
     return;
   }
   try {
-    const res = await reservationStore.rescheduleReservation(rescheduleTarget.value._id, new Date(newStartAt.value).toISOString());
+    const res = await reservationStore.rescheduleReservation(rescheduleTarget.value.id, new Date(newStartAt.value).toISOString());
     toast.success(res.message || (langStore.isEnglish ? "Reschedule request sent to manager!" : "Yêu cầu dời lịch đã gửi tới Quản lý nhà hàng!"));
     showRescheduleModal.value = false;
     await reservationStore.fetchMyReservations();
@@ -293,9 +297,9 @@ onMounted(async () => {
       const match = reservationStore.myReservations.find(
         (r) => r.reservationCode === route.query.code.trim().toUpperCase()
       );
-      if (match) selectedId.value = match._id;
+      if (match) selectedId.value = match.id;
     } else if (reservationStore.myReservations.length > 0) {
-      selectedId.value = reservationStore.myReservations[0]._id;
+      selectedId.value = reservationStore.myReservations[0].id;
     }
   }
 

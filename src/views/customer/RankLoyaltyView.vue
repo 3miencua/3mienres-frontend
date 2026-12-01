@@ -96,7 +96,7 @@
 
       <!-- 4 Rank Cards -->
       <div class="row g-4">
-        <div v-for="rank in ranks" :key="rank._id" class="col-md-6 col-lg-3">
+        <div v-for="rank in ranks" :key="rank.id" class="col-md-6 col-lg-3">
           <div class="glass-card h-100 p-4 rounded-4 hover-lift text-center bg-white border-0 shadow-sm">
             <!-- Rank Icon -->
             <div class="fs-1 mb-3">
@@ -129,7 +129,7 @@ import { ref, computed, onMounted } from "vue";
 import { useAuthStore } from "../../stores/authStore";
 import { useLangStore } from "../../stores/langStore";
 import { useReservationStore } from "../../stores/reservationStore";
-import api from "../../services/api";
+import { ranks as ranksApi } from "@/api";
 
 const authStore = useAuthStore();
 const langStore = useLangStore();
@@ -179,8 +179,7 @@ const statusLabel = (s) => ({
 
 onMounted(async () => {
   try {
-    const resRanks = await api.get("/ranks");
-    ranks.value = resRanks.data.data.ranks;
+    ranks.value = await ranksApi.list();
 
     if (authStore.isAuthenticated) {
       const [, resMy] = await Promise.all([
@@ -189,9 +188,9 @@ onMounted(async () => {
           await reservationStore.fetchMyReservations();
           loadingReservations.value = false;
         })(),
-        api.get("/ranks/me"),
+        ranksApi.mine(),
       ]);
-      myRankData.value = resMy.data.data;
+      myRankData.value = resMy;
     }
   } catch (err) {
     console.error("Lỗi lấy thông tin hạng thành viên:", err);

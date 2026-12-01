@@ -96,11 +96,10 @@
 </template>
 
 <script setup>
-const props = defineProps({
-  form: {
-    type: Object,
-    required: true,
-  },
+// Form đặt bàn dùng chung giữa các bước: cha truyền bằng v-model:form
+const form = defineModel("form", { type: Object, required: true });
+
+defineProps({
   error: {
     type: String,
     default: "",
@@ -121,11 +120,11 @@ const durationOptions = [
 ];
 
 const selectBookingType = (type) => {
-  props.form.type = type;
-  if (type === "EVENT" && (!props.form.durationMinutes || props.form.durationMinutes === 120)) {
-    props.form.durationMinutes = 240; // Default 4 hours for events
+  form.value.type = type;
+  if (type === "EVENT" && (!form.value.durationMinutes || form.value.durationMinutes === 120)) {
+    form.value.durationMinutes = 240; // Default 4 hours for events
   } else if (type === "NORMAL") {
-    props.form.durationMinutes = 120; // Default 2 hours for normal dining
+    form.value.durationMinutes = 120; // Default 2 hours for normal dining
   }
 };
 </script>
