@@ -1,133 +1,131 @@
 <template>
-  <div class="resv-page">
-    <div class="container">
-      <header class="resv-head">
-        <h1 class="sign resv-title">{{ langStore.isEnglish ? "Book a table" : "Đặt bàn" }}</h1>
-        <p class="resv-lede">
-          {{
-            langStore.isEnglish
-              ? "Pick a time and a table, pre-order if you like. We hold the table for 15 minutes after your arrival time."
-              : "Chọn giờ, chọn bàn, đặt món trước nếu muốn. Quán giữ bàn 15 phút sau giờ hẹn."
-          }}
-          <a href="tel:19001234" class="resv-phone">{{ langStore.isEnglish ? "Or call 1900 1234" : "Hoặc gọi 1900 1234" }}</a>
-        </p>
-      </header>
+  <div class="qn wrap-n">
+    <nav class="crumb">
+      <router-link to="/">{{ isEn ? "Home" : "Trang chủ" }}</router-link>
+      <span>/</span>
+      <b>{{ isEn ? "Book a table" : "Đặt bàn" }}</b>
+    </nav>
 
-      <!-- Chưa đăng nhập -->
-      <section v-if="!authStore.isAuthenticated" class="resv-gate">
-        <h2 class="gate-title">{{ langStore.isEnglish ? "Sign in to book online" : "Đăng nhập để đặt bàn online" }}</h2>
-        <p class="gate-text">
+    <div class="page-h">
+      <div>
+        <span class="kick">{{ isEn ? "Hold a table in 60 seconds" : "Giữ chỗ trong 60 giây" }}</span>
+        <h1>{{ isEn ? "Book a table" : "Đặt bàn" }}</h1>
+      </div>
+      <router-link class="lnk" to="/tra-cuu">
+        {{ isEn ? "Already booked? Look it up" : "Đã đặt? Tra cứu" }} <i class="fa-solid fa-arrow-right"></i>
+      </router-link>
+    </div>
+
+    <!-- Chưa đăng nhập -->
+    <div v-if="!authStore.isAuthenticated" class="box tint gate">
+      <i class="fa-solid fa-calendar-check"></i>
+      <div class="gate-t">
+        <b>{{ isEn ? "Sign in to book online" : "Đăng nhập để đặt bàn online" }}</b>
+        <p class="small muted">
           {{
-            langStore.isEnglish
+            isEn
               ? "Your booking, deposit and check-in code are kept in your account so you can find them later."
               : "Đơn đặt bàn, tiền cọc và mã check-in được lưu trong tài khoản để bạn tra lại khi cần."
           }}
         </p>
-        <div class="gate-actions">
-          <router-link to="/login?redirect=/dat-ban" class="btn btn-danger btn-lg px-4">
-            {{ langStore.isEnglish ? "Sign in" : "Đăng nhập" }}
-          </router-link>
-          <router-link to="/register" class="btn btn-outline-dark btn-lg px-4">
-            {{ langStore.isEnglish ? "Create an account" : "Tạo tài khoản" }}
-          </router-link>
-        </div>
-        <p class="gate-alt">
-          {{ langStore.isEnglish ? "Prefer not to sign up? Call" : "Không muốn tạo tài khoản? Gọi" }}
-          <a href="tel:19001234">1900 1234</a>
-          {{ langStore.isEnglish ? "and we will book for you." : "để quán đặt giúp." }}
+        <p class="small muted">
+          {{ isEn ? "Prefer not to sign up? Call" : "Không muốn tạo tài khoản? Gọi" }}
+          <a href="tel:19001234"><b>1900 1234</b></a>
+          {{ isEn ? "and we will book for you." : "để quán đặt giúp." }}
         </p>
-      </section>
-
-      <!-- Đặt thành công -->
-      <ReservationSuccessBox
-        v-else-if="successData"
-        :success-data="successData"
-        :is-english="langStore.isEnglish"
-        @demo-deposit="handleDemoDepositSuccess"
-        @reset="resetForm"
-      />
-
-      <!-- Các bước đặt bàn -->
-      <div v-else>
-        <ol class="steps" :aria-label="langStore.isEnglish ? 'Booking steps' : 'Các bước đặt bàn'">
-          <li v-for="s in steps" :key="s.n" :class="['step', { current: currentStep === s.n, done: currentStep > s.n }]">
-            <button
-              type="button"
-              class="step-btn"
-              :aria-current="currentStep === s.n ? 'step' : undefined"
-              @click="goToStep(s.n)"
-            >
-              <span class="step-num">
-                <i v-if="currentStep > s.n" class="fa-solid fa-check" aria-hidden="true"></i>
-                <template v-else>{{ s.n }}</template>
-              </span>
-              <span class="step-label">{{ langStore.isEnglish ? s.en : s.vi }}</span>
-            </button>
-          </li>
-        </ol>
-
-        <div class="resv-layout">
-          <div class="resv-panel">
-            <StepContactInfo
-              v-if="currentStep === 1"
-              v-model:form="form"
-              :error="stepError"
-              :is-english="langStore.isEnglish"
-              @next="validateAndNext(1)"
-            />
-
-            <StepTableSelect
-              v-else-if="currentStep === 2"
-              v-model:form="form"
-              :tables="tableStore.tables"
-              :areas="tableStore.areas"
-              :occupied-table-ids="occupiedTableIds"
-              :loading-tables="loadingOccupied"
-              :error="stepError"
-              :is-english="langStore.isEnglish"
-              @time-change="fetchOccupiedTables"
-              @select-table="handleTableSelect"
-              @back="currentStep = 1"
-              @next="validateAndNext(2)"
-            />
-
-            <StepPreOrder
-              v-else-if="currentStep === 3"
-              :dishes="menuStore.dishes"
-              :pre-orders="form.preOrders"
-              :guests-count="form.guestsCount"
-              :is-english="langStore.isEnglish"
-              @update-qty="updatePreOrderQuantity"
-              @remove-dish="removePreOrderDish"
-              @back="currentStep = 2"
-              @next="currentStep = 4"
-            />
-
-            <StepConfirmation
-              v-else-if="currentStep === 4"
-              v-model:form="form"
-              :tables="tableStore.tables"
-              :pre-orders="form.preOrders"
-              :dishes="menuStore.dishes"
-              :loading="reservationStore.loading"
-              :error="stepError"
-              :is-english="langStore.isEnglish"
-              @back="currentStep = 3"
-              @submit="handleSubmitReservation"
-            />
-          </div>
-
-          <ReservationTicket
-            class="resv-ticket"
-            :form="form"
-            :table="selectedTable"
-            :items="preOrderItems"
-            :deposit="estimatedDeposit"
-            :is-english="langStore.isEnglish"
-          />
-        </div>
+      </div>
+      <div class="gate-a">
+        <router-link :to="{ path: '/login', query: { redirect: '/dat-ban' } }" class="btn pri">
+          {{ isEn ? "Sign in" : "Đăng nhập" }}
+        </router-link>
+        <router-link to="/register" class="btn ghost">{{ isEn ? "Create an account" : "Tạo tài khoản" }}</router-link>
       </div>
     </div>
+
+    <!-- Đặt thành công -->
+    <ReservationSuccessBox
+      v-else-if="successData"
+      :success-data="successData"
+      :is-english="isEn"
+      @demo-deposit="handleDemoDepositSuccess"
+      @reset="resetForm"
+    />
+
+    <!-- Các bước đặt bàn -->
+    <template v-else>
+      <ol class="steps" :aria-label="isEn ? 'Booking steps' : 'Các bước đặt bàn'">
+        <li v-for="s in steps" :key="s.n" :class="{ on: currentStep === s.n, done: currentStep > s.n }">
+          <button type="button" :aria-current="currentStep === s.n ? 'step' : undefined" @click="goToStep(s.n)">
+            <b>
+              <i v-if="currentStep > s.n" class="fa-solid fa-check" aria-hidden="true"></i>
+              <template v-else>{{ s.n }}</template>
+            </b>
+            <span>{{ isEn ? s.en : s.vi }}</span>
+          </button>
+        </li>
+      </ol>
+
+      <div class="bk">
+        <div>
+          <StepContactInfo
+            v-if="currentStep === 1"
+            v-model:form="form"
+            :error="stepError"
+            :is-english="isEn"
+            @next="validateAndNext(1)"
+          />
+
+          <StepTableSelect
+            v-else-if="currentStep === 2"
+            v-model:form="form"
+            :tables="tableStore.tables"
+            :areas="tableStore.areas"
+            :occupied-table-ids="occupiedTableIds"
+            :loading-tables="loadingOccupied"
+            :error="stepError"
+            :is-english="isEn"
+            @time-change="fetchOccupiedTables"
+            @select-table="handleTableSelect"
+            @back="currentStep = 1"
+            @next="validateAndNext(2)"
+          />
+
+          <StepPreOrder
+            v-else-if="currentStep === 3"
+            :dishes="menuStore.dishes"
+            :pre-orders="form.preOrders"
+            :guests-count="form.guestsCount"
+            :is-english="isEn"
+            @update-qty="updatePreOrderQuantity"
+            @remove-dish="removePreOrderDish"
+            @back="currentStep = 2"
+            @next="currentStep = 4"
+          />
+
+          <StepConfirmation
+            v-else-if="currentStep === 4"
+            v-model:form="form"
+            :tables="tableStore.tables"
+            :pre-orders="form.preOrders"
+            :dishes="menuStore.dishes"
+            :loading="reservationStore.loading"
+            :error="stepError"
+            :is-english="isEn"
+            @back="currentStep = 3"
+            @submit="handleSubmitReservation"
+          />
+        </div>
+
+        <ReservationTicket
+          class="sticky"
+          :form="form"
+          :table="selectedTable"
+          :items="preOrderItems"
+          :deposit="estimatedDeposit"
+          :is-english="isEn"
+        />
+      </div>
+    </template>
   </div>
 </template>
 
@@ -153,6 +151,7 @@ const tableStore = useTableStore();
 const menuStore = useMenuStore();
 const reservationStore = useReservationStore();
 const langStore = useLangStore();
+const isEn = computed(() => langStore.isEnglish);
 
 const currentStep = ref(1);
 const stepError = ref("");
@@ -390,178 +389,35 @@ watch(
 </script>
 
 <style scoped>
-.resv-page {
-  padding: 2.5rem 0 4rem;
-  min-height: 70vh;
-}
-.resv-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.5rem 2rem;
-  padding-bottom: 1.25rem;
-  margin-bottom: 1.75rem;
-  border-bottom: 2px solid var(--cham);
-}
-.resv-title {
-  font-size: clamp(2.5rem, 5vw, 4rem);
-  color: var(--cua);
-  line-height: 0.95;
-  margin: 0;
-}
-.resv-lede {
-  margin: 0;
-  color: var(--muted);
-  max-width: 52ch;
-}
-.resv-phone {
-  display: inline-block;
-  font-weight: 600;
-  color: var(--cham);
-  margin-left: 0.25rem;
-}
-
-/* Cổng đăng nhập */
-.resv-gate {
-  max-width: 560px;
-  background: var(--vo-so);
-  border-radius: var(--r-lg);
-  border-left: 6px solid var(--cua);
-  box-shadow: var(--shadow-1);
-  padding: 2rem 2rem 1.75rem;
-}
-.gate-title {
-  font-size: 1.5rem;
+.lnk {
+  color: var(--son);
   font-weight: 700;
-  color: var(--cham);
-  margin-bottom: 0.5rem;
+  text-decoration: none;
 }
-.gate-text {
-  color: var(--muted);
-  margin-bottom: 1.5rem;
+.lnk:hover {
+  text-decoration: underline;
 }
-.gate-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-.gate-alt {
-  margin: 1.25rem 0 0;
-  font-size: 0.875rem;
-  color: var(--muted);
-}
-.gate-alt a {
-  font-weight: 600;
-  color: var(--cham);
-}
-
-/* Thanh bước */
-.steps {
-  list-style: none;
-  margin: 0 0 1.5rem;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  border-bottom: 1px solid var(--line);
-}
-.step-btn {
+.gate {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  width: 100%;
-  border: 0;
-  background: transparent;
-  padding: 0.75rem 0.25rem;
-  margin-bottom: -1px;
-  border-bottom: 3px solid transparent;
-  color: var(--muted);
-  text-align: left;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 60px;
 }
-.step-num {
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  border: 1.5px solid currentColor;
+.gate > i {
+  font-size: 30px;
+  color: var(--son);
 }
-.step-label {
-  font-weight: 600;
-  font-size: 0.9375rem;
+.gate-t {
+  flex: 1;
+  min-width: 240px;
 }
-.step.done .step-btn {
-  color: var(--cham);
+.gate-t p {
+  margin: 4px 0 0;
 }
-.step.done .step-num {
-  background: var(--cham);
-  border-color: var(--cham);
-  color: #fff;
-}
-.step.current .step-btn {
-  color: var(--cua);
-  border-bottom-color: var(--cua);
-}
-.step.current .step-num {
-  background: var(--cua);
-  border-color: var(--cua);
-  color: #fff;
-}
-
-/* Bố cục 2 cột: bước hiện tại + phiếu */
-.resv-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 2rem;
-  align-items: start;
-}
-.resv-panel {
-  background: var(--vo-so);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-1);
-  padding: 2rem;
-  min-height: 420px;
-}
-.resv-ticket {
-  position: sticky;
-  top: 96px;
-}
-
-@media (max-width: 1199.98px) {
-  .resv-layout {
-    grid-template-columns: minmax(0, 1fr) 280px;
-    gap: 1.5rem;
-  }
-}
-@media (max-width: 991.98px) {
-  .resv-layout {
-    grid-template-columns: 1fr;
-  }
-  .resv-ticket {
-    position: static;
-  }
-}
-@media (max-width: 575.98px) {
-  .resv-page {
-    padding-top: 1.5rem;
-  }
-  .resv-panel {
-    padding: 1.25rem;
-    min-height: 0;
-  }
-  .resv-gate {
-    padding: 1.5rem 1.25rem;
-  }
-  .step-btn {
-    flex-direction: column;
-    gap: 0.3rem;
-    text-align: center;
-  }
-  .step-label {
-    font-size: 0.75rem;
-  }
+.gate-a {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 </style>

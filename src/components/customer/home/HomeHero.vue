@@ -57,7 +57,7 @@
 
       <aside class="vnm" :aria-label="isEn ? 'Map of the three regions' : 'Bản đồ ba miền, chọn miền để xem'">
         <div class="vnm-map" @keydown.left.prevent="go(idx - 1, -1, true)" @keydown.right.prevent="go(idx + 1, 1, true)">
-          <img :src="asset('map/vietnam-3-mien.svg')" alt="" class="vnm-img" />
+          <HeroVnMap :active="idx" :fill="progress" :en="isEn" @select="(n) => go(n, n >= idx ? 1 : -1)" />
           <button
             v-for="(s, n) in slides"
             :key="s.k"
@@ -95,9 +95,6 @@
             >{{ isEn ? "Next stop:" : "Ga kế tiếp:" }} <b>{{ slides[(idx + 1) % slides.length].st }}</b></span
           >
           <span class="vnm-n">{{ idx + 1 }}/{{ slides.length }}</span>
-          <span class="vnm-bar" aria-hidden="true"
-            ><span :key="`${idx}-${playing}`" :class="{ run: playing && !hover }"></span
-          ></span>
         </div>
       </aside>
     </div>
@@ -105,40 +102,43 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useLangStore } from "@/stores/langStore";
 import { asset } from "@/utils/imageHelper";
 import { SLIDES as slides } from "./homeData";
+import HeroVnMap from "./HeroVnMap.vue";
 
 const langStore = useLangStore();
 const isEn = computed(() => langStore.isEnglish);
 
 const DUR = 7000;
+const STEP = 100;
 const idx = ref(0);
+const elapsed = ref(0);
 const dir = ref(1);
 const hover = ref(false);
 const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const playing = ref(!reduced);
 const stations = ref([]);
 const current = computed(() => slides[idx.value]);
+// Miền đang chọn được tô dần trên bản đồ = tiến trình của slide; tạm dừng thì đứng yên.
+// Khi không tự chuyển (reduced motion) thì tô đầy luôn.
+const progress = computed(() => (playing.value || elapsed.value ? Math.min(elapsed.value / DUR, 1) : 1));
 let timer = null;
 
 const go = (n, d = 1, focus = false) => {
   idx.value = (n + slides.length) % slides.length;
   dir.value = d;
-  restart();
+  elapsed.value = 0;
   if (focus) stations.value[idx.value]?.focus();
 };
 const tick = () => {
-  if (!hover.value) go(idx.value + 1, 1);
-};
-const restart = () => {
-  clearInterval(timer);
-  if (playing.value) timer = setInterval(tick, DUR);
+  if (!playing.value || hover.value || document.hidden) return;
+  elapsed.value += STEP;
+  if (elapsed.value >= DUR) go(idx.value + 1, 1);
 };
 const togglePlay = () => {
   playing.value = !playing.value;
-  restart();
 };
 
 let x0 = null;
@@ -152,11 +152,10 @@ const onTouchEnd = (e) => {
   x0 = null;
 };
 
-onMounted(restart);
-onBeforeUnmount(() => clearInterval(timer));
-watch(hover, (h) => {
-  if (!h) restart();
+onMounted(() => {
+  timer = setInterval(tick, STEP);
 });
+onBeforeUnmount(() => clearInterval(timer));
 </script>
 
 <style scoped>
@@ -352,11 +351,6 @@ watch(hover, (h) => {
 .vnm-map {
   position: relative;
 }
-.vnm-img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
 .vst {
   --rc: var(--bac);
   position: absolute;
@@ -522,29 +516,6 @@ watch(hover, (h) => {
 .hero2.paused .vnm-nx {
   opacity: 0.6;
 }
-/* tiến trình slide: vạch đường ray chạy dọc mép trên chân thẻ */
-.vnm-bar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -1px;
-  height: 2px;
-  overflow: hidden;
-}
-.vnm-bar span {
-  display: block;
-  height: 100%;
-  width: 0;
-  background: var(--hc, var(--son));
-}
-.vnm-bar span.run {
-  animation: prog 7s linear forwards;
-}
-@keyframes prog {
-  to {
-    width: 100%;
-  }
-}
 
 @media (max-width: 1100px) {
   .h2-in {
@@ -691,8 +662,7 @@ watch(hover, (h) => {
 @media (prefers-reduced-motion: reduce) {
   .h2-panel.on .h2-tx,
   .h2-panel.on .plate,
-  .vnm,
-  .vnm-bar span.run {
+  .vnm {
     animation: none;
   }
   .h2-scene,

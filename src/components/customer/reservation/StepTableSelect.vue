@@ -1,83 +1,95 @@
 <template>
-  <div class="step-panel">
-    <h2 class="panel-title">{{ isEnglish ? "When are you coming?" : "Bạn đến lúc nào?" }}</h2>
+  <div>
+    <div class="box">
+      <h4><i class="fa-regular fa-calendar"></i> {{ isEnglish ? "Date" : "Ngày" }}</h4>
+      <div class="days" role="radiogroup" :aria-label="isEnglish ? 'Date' : 'Ngày'">
+        <button
+          v-for="d in days"
+          :key="d.key"
+          type="button"
+          role="radio"
+          :aria-checked="pickedDay === d.key"
+          :class="['day', { on: pickedDay === d.key }]"
+          @click="pickDay(d.key)"
+        >
+          <small>{{ d.dow }}</small>
+          <b>{{ d.d }}</b>
+          <small>{{ isEnglish ? "M" : "Th" }}{{ d.m }}</small>
+        </button>
+      </div>
+    </div>
 
-    <div class="time-row">
-      <div class="time-field">
-        <label class="field-label" for="rv-time">{{ isEnglish ? "Date and time" : "Ngày và giờ đến" }}</label>
+    <div class="box">
+      <h4>
+        <i class="fa-regular fa-clock"></i> {{ isEnglish ? "Arrival time" : "Giờ đến" }}
+        <span class="muted small sub">
+          · {{ form.guestsCount }} {{ isEnglish ? "guests" : "khách" }}
+          <button type="button" class="lnk" @click="$emit('back')">{{ isEnglish ? "change" : "đổi" }}</button>
+        </span>
+      </h4>
+      <div v-for="g in slotGroups" :key="g.name" class="slot-sec">
+        <h6>{{ g.name }}</h6>
+        <div class="slots">
+          <button
+            v-for="t in g.times"
+            :key="t"
+            type="button"
+            :class="['slot', { on: pickedTime === t }]"
+            :disabled="slotPast(t)"
+            :aria-pressed="pickedTime === t"
+            @click="pickTime(t)"
+          >
+            {{ t }}
+          </button>
+        </div>
+      </div>
+      <div class="fld other">
+        <label for="rv-time">{{ isEnglish ? "Or pick another time" : "Hoặc chọn giờ khác" }}</label>
         <input
           id="rv-time"
           :value="form.startAt"
           :min="minDateTime"
-          @input="onTimeChange($event.target.value)"
           type="datetime-local"
-          class="form-control"
-          :class="{ 'is-invalid': timeWarningMessage }"
+          :aria-invalid="!!timeWarningMessage"
           :aria-describedby="timeWarningMessage ? 'rv-time-err' : undefined"
           required
+          @input="onTimeChange($event.target.value)"
         />
       </div>
-      <div class="party">
-        <span class="field-label">{{ isEnglish ? "Party" : "Số khách" }}</span>
-        <span class="party-val">
-          {{ form.guestsCount }} {{ isEnglish ? "guests" : "người" }}
-          <button type="button" class="link-inline" @click="$emit('back')">{{ isEnglish ? "Change" : "Đổi" }}</button>
-        </span>
+      <div v-if="timeWarningMessage" id="rv-time-err" class="alert warn tw" role="alert">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span class="grow">{{ timeWarningMessage }}</span>
+        <button type="button" class="btn ghost sm" @click="resetToValidTime">
+          {{ isEnglish ? "Use 30 minutes from now" : "Đặt 30 phút nữa" }}
+        </button>
       </div>
     </div>
 
-    <div v-if="timeWarningMessage" id="rv-time-err" class="time-warn" role="alert">
-      <span>{{ timeWarningMessage }}</span>
-      <button type="button" class="btn btn-sm btn-outline-danger" @click="resetToValidTime">
-        {{ isEnglish ? "Use 30 minutes from now" : "Đặt 30 phút nữa" }}
-      </button>
-    </div>
-
-    <div class="chip-row mt-2 mb-4" role="group" :aria-label="isEnglish ? 'Quick times' : 'Giờ chọn nhanh'">
-      <button
-        v-for="slot in quickSlots"
-        :key="slot.label"
-        type="button"
-        :class="['chip', { on: form.startAt === slot.time }]"
-        @click="applyQuickSlot(slot.time)"
-      >
-        {{ slot.label }}
-      </button>
-    </div>
-
-    <div class="table-head">
-      <h2 class="panel-title mb-0">{{ isEnglish ? "Pick a table" : "Chọn bàn" }}</h2>
-      <div class="legend" aria-hidden="true">
-        <span><i class="sw sw-free"></i>{{ isEnglish ? "Free" : "Trống" }}</span>
-        <span><i class="sw sw-busy"></i>{{ isEnglish ? "Booked" : "Đã có khách đặt" }}</span>
-        <span><i class="sw sw-pick"></i>{{ isEnglish ? "Yours" : "Bàn bạn chọn" }}</span>
+    <div class="box">
+      <h4><i class="fa-solid fa-chair"></i> {{ isEnglish ? "Table" : "Chọn bàn" }}</h4>
+      <div v-if="areas.length" class="chips area-c" role="group" :aria-label="isEnglish ? 'Area' : 'Khu vực'">
+        <button type="button" :class="['chip', { on: selectedAreaId === 'ALL' }]" @click="selectedAreaId = 'ALL'">
+          {{ isEnglish ? "All areas" : "Mọi khu" }}
+        </button>
+        <button
+          v-for="area in areas"
+          :key="area.id"
+          type="button"
+          :class="['chip', { on: selectedAreaId === area.id }]"
+          @click="selectedAreaId = area.id"
+        >
+          {{ area.name }}
+        </button>
       </div>
-    </div>
 
-    <div v-if="areas.length" class="chip-row mb-3" role="group" :aria-label="isEnglish ? 'Area' : 'Khu vực'">
-      <button type="button" :class="['chip', { on: selectedAreaId === 'ALL' }]" @click="selectedAreaId = 'ALL'">
-        {{ isEnglish ? "All areas" : "Mọi khu" }}
-      </button>
-      <button
-        v-for="area in areas"
-        :key="area.id"
-        type="button"
-        :class="['chip', { on: selectedAreaId === area.id }]"
-        @click="selectedAreaId = area.id"
-      >
-        {{ area.name }}
-      </button>
-    </div>
-
-    <div class="mb-4">
-      <p v-if="loadingTables" class="tables-msg">
-        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+      <p v-if="loadingTables" class="muted t-msg">
+        <i class="fa-solid fa-spinner fa-spin"></i>
         {{ isEnglish ? "Checking which tables are free…" : "Đang xem bàn nào còn trống…" }}
       </p>
-      <p v-else-if="filteredTables.length === 0" class="tables-msg">
+      <p v-else-if="filteredTables.length === 0" class="muted t-msg">
         {{ isEnglish ? "No tables in this area. Pick another area." : "Khu này chưa có bàn. Chọn khu khác nhé." }}
       </p>
-      <div v-else class="table-grid" role="radiogroup" :aria-label="isEnglish ? 'Tables' : 'Danh sách bàn'">
+      <div v-else class="seats" role="radiogroup" :aria-label="isEnglish ? 'Tables' : 'Danh sách bàn'">
         <button
           v-for="table in filteredTables"
           :key="table.id"
@@ -85,37 +97,46 @@
           role="radio"
           :aria-checked="isTableSelected(table.id)"
           :disabled="table.isOccupied"
-          :class="['seat', { picked: isTableSelected(table.id), busy: table.isOccupied }]"
+          :class="['seat', { on: isTableSelected(table.id) }]"
           :aria-label="seatLabel(table)"
           @click="selectTable(table)"
         >
-          <span class="seat-num">{{ table.tableNumber }}</span>
-          <span class="seat-cap">{{ table.capacity }} {{ isEnglish ? "seats" : "chỗ" }}</span>
+          <b>{{ table.tableNumber }}</b>
+          <small>{{ table.capacity }} {{ isEnglish ? "seats" : "chỗ" }}</small>
         </button>
+      </div>
+
+      <div class="legend" aria-hidden="true">
+        <span><i></i>{{ isEnglish ? "Free" : "Còn trống" }}</span>
+        <span><i class="busy"></i>{{ isEnglish ? "Booked" : "Đã có khách đặt" }}</span>
+        <span><i class="pick"></i>{{ isEnglish ? "Your pick" : "Đang chọn" }}</span>
+      </div>
+
+      <div v-if="selectedTable && form.guestsCount > selectedTable.capacity" class="alert info merge">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>{{
+          isEnglish
+            ? `Table ${selectedTable.tableNumber} seats ${selectedTable.capacity}. For ${form.guestsCount} guests we will join the next table to it before you arrive.`
+            : `Bàn ${selectedTable.tableNumber} có ${selectedTable.capacity} chỗ. Với ${form.guestsCount} khách, quán sẽ ghép thêm bàn bên cạnh trước khi bạn đến.`
+        }}</span>
       </div>
     </div>
 
-    <p v-if="selectedTable && form.guestsCount > selectedTable.capacity" class="merge-note">
-      {{
-        isEnglish
-          ? `Table ${selectedTable.tableNumber} seats ${selectedTable.capacity}. For ${form.guestsCount} guests we will join the next table to it before you arrive.`
-          : `Bàn ${selectedTable.tableNumber} có ${selectedTable.capacity} chỗ. Với ${form.guestsCount} khách, quán sẽ ghép thêm bàn bên cạnh trước khi bạn đến.`
-      }}
-    </p>
+    <div v-if="error" class="alert err" role="alert">
+      <i class="fa-solid fa-circle-exclamation"></i><span>{{ error }}</span>
+    </div>
 
-    <div v-if="error" class="alert alert-danger py-2 px-3 small mb-4" role="alert">{{ error }}</div>
-
-    <div class="panel-actions">
-      <button type="button" @click="$emit('back')" class="btn btn-outline-dark">
-        {{ isEnglish ? "Back" : "Quay lại" }}
+    <div class="bk-act">
+      <button type="button" class="btn ghost" @click="$emit('back')">
+        <i class="fa-solid fa-arrow-left"></i> {{ isEnglish ? "Back" : "Quay lại" }}
       </button>
       <button
         type="button"
-        @click="handleNext"
-        class="btn btn-danger btn-lg px-4"
+        class="btn pri lg"
         :disabled="!form.tableIds || form.tableIds.length === 0 || !!timeWarningMessage"
+        @click="handleNext"
       >
-        {{ isEnglish ? "Continue to pre-order" : "Tiếp tục: đặt món trước" }}
+        {{ isEnglish ? "Continue to pre-order" : "Tiếp tục: đặt món trước" }} <i class="fa-solid fa-arrow-right"></i>
       </button>
     </div>
   </div>
@@ -174,13 +195,6 @@ const minDateTime = computed(() => {
   return formatToInputDate(minDate);
 });
 
-// Kiểm tra tính hợp lệ của thời gian
-const isTimeValid = computed(() => {
-  if (!form.value.startAt) return false;
-  const time = new Date(form.value.startAt);
-  return !Number.isNaN(time.getTime()) && time > new Date();
-});
-
 const timeWarningMessage = computed(() => {
   if (!form.value.startAt) return props.isEnglish ? "Pick a date and time." : "Chọn ngày và giờ đến.";
   const time = new Date(form.value.startAt);
@@ -199,46 +213,47 @@ const timeWarningMessage = computed(() => {
   return "";
 });
 
-// Gợi ý các khung giờ vàng
-const quickSlots = computed(() => {
-  const now = new Date();
-  const slots = [];
+// ═══ Chọn ngày + khung giờ (kiểu prototype) ═══
+const pad = (n) => String(n).padStart(2, "0");
+const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const pickedDay = computed(() => (form.value.startAt || "").slice(0, 10));
+const pickedTime = computed(() => (form.value.startAt || "").slice(11, 16));
 
-  // Slot 1: +45 phút nữa
-  const plus45 = new Date(now.getTime() + 45 * 60000);
-  slots.push({
-    label: `${props.isEnglish ? "In 45 min" : "45 phút nữa"} (${String(plus45.getHours()).padStart(2, "0")}:${String(plus45.getMinutes()).padStart(2, "0")})`,
-    time: formatToInputDate(plus45),
-  });
+const DOW_VI = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+const DOW_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const days = computed(() =>
+  Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() + i);
+    const en = props.isEnglish;
+    const dow = i === 0 ? (en ? "Today" : "Hôm nay") : i === 1 ? (en ? "Tmrw" : "Ngày mai") : (en ? DOW_EN : DOW_VI)[d.getDay()];
+    return { key: ymd(d), dow, d: d.getDate(), m: d.getMonth() + 1 };
+  }),
+);
 
-  // Slot 2: Tối nay 18:30 (nếu chưa qua)
-  const today1830 = new Date(now);
-  today1830.setHours(18, 30, 0, 0);
-  if (today1830 > new Date(now.getTime() + 15 * 60000)) {
-    slots.push({ label: props.isEnglish ? "Tonight 18:30" : "Tối nay 18:30", time: formatToInputDate(today1830) });
+const range = (from, to) => {
+  const out = [];
+  for (let t = from; t <= to; t += 30) out.push(`${pad(Math.floor(t / 60))}:${pad(t % 60)}`);
+  return out;
+};
+const slotGroups = computed(() => [
+  { name: props.isEnglish ? "Lunch" : "Buổi trưa", times: range(10 * 60, 14 * 60) },
+  { name: props.isEnglish ? "Dinner" : "Buổi tối", times: range(17 * 60, 21 * 60 + 30) },
+]);
+// Khung giờ đã qua (hoặc chưa đủ 15 phút chuẩn bị) thì khóa
+const slotPast = (time) => new Date(`${pickedDay.value}T${time}`).getTime() < Date.now() + 15 * 60000;
+
+const pickDay = (day) => {
+  let time = pickedTime.value || "18:00";
+  if (new Date(`${day}T${time}`).getTime() < Date.now() + 15 * 60000) {
+    const firstFree = [...slotGroups.value[0].times, ...slotGroups.value[1].times].find(
+      (t) => new Date(`${day}T${t}`).getTime() >= Date.now() + 15 * 60000,
+    );
+    if (firstFree) time = firstFree;
   }
-
-  // Slot 3: Tối nay 19:30 (nếu chưa qua)
-  const today1930 = new Date(now);
-  today1930.setHours(19, 30, 0, 0);
-  if (today1930 > new Date(now.getTime() + 15 * 60000)) {
-    slots.push({ label: props.isEnglish ? "Tonight 19:30" : "Tối nay 19:30", time: formatToInputDate(today1930) });
-  }
-
-  // Slot 4: Trưa mai 11:30
-  const tmrNoon = new Date(now);
-  tmrNoon.setDate(tmrNoon.getDate() + 1);
-  tmrNoon.setHours(11, 30, 0, 0);
-  slots.push({ label: props.isEnglish ? "Tomorrow 11:30" : "Trưa mai 11:30", time: formatToInputDate(tmrNoon) });
-
-  // Slot 5: Tối mai 18:30
-  const tmrEve = new Date(now);
-  tmrEve.setDate(tmrEve.getDate() + 1);
-  tmrEve.setHours(18, 30, 0, 0);
-  slots.push({ label: props.isEnglish ? "Tomorrow 18:30" : "Tối mai 18:30", time: formatToInputDate(tmrEve) });
-
-  return slots;
-});
+  applyQuickSlot(`${day}T${time}`);
+};
+const pickTime = (time) => applyQuickSlot(`${pickedDay.value}T${time}`);
 
 const applyQuickSlot = (timeStr) => {
   form.value.startAt = timeStr;
@@ -276,16 +291,6 @@ const selectedTable = computed(() => {
   return props.tables.find((t) => t.id === selectedId) || null;
 });
 
-const getTableCardClass = (table) => {
-  if (isTableSelected(table.id)) {
-    return "border-danger bg-danger bg-opacity-10 shadow-sm cursor-pointer";
-  }
-  if (table.isOccupied) {
-    return "border-secondary bg-light opacity-60 cursor-not-allowed";
-  }
-  return "border-success bg-white hover-shadow cursor-pointer";
-};
-
 const selectTable = (table) => {
   if (table.isOccupied) return;
   form.value.tableIds = [table.id];
@@ -306,150 +311,83 @@ const handleNext = () => {
 </script>
 
 <style scoped>
-.time-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 1rem;
-  align-items: end;
+.sub {
+  font-weight: 500;
 }
-.party {
-  padding: 0 0.25rem 0.6rem;
-}
-.party-val {
-  font-weight: 700;
-  color: var(--cham);
-  font-size: 1.0625rem;
-}
-.link-inline {
+.lnk {
   border: 0;
   background: none;
-  padding: 0 0 0 0.5rem;
-  color: var(--cua);
-  font-weight: 600;
-  font-size: 0.875rem;
+  padding: 0;
+  color: var(--son);
+  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.time-warn {
-  display: flex;
+.other {
+  margin: 4px 0 0;
+  max-width: 280px;
+}
+.tw {
+  margin: 12px 0 0;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-  padding: 0.6rem 0.8rem;
-  border-radius: var(--r-sm);
-  background: var(--cua-soft);
-  color: var(--cua-dark);
-  font-size: 0.875rem;
-  font-weight: 600;
 }
-
-.table-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  margin-bottom: 0.75rem;
+.tw .grow {
+  flex: 1;
 }
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1rem;
-  font-size: 0.8125rem;
-  color: var(--muted);
+.area-c {
+  margin-bottom: 14px;
 }
-.legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
+.t-msg {
+  padding: 24px 0;
+  text-align: center;
+  margin: 0;
 }
-.sw {
-  width: 14px;
-  height: 14px;
-  border-radius: 3px;
-  display: inline-block;
-}
-.sw-free {
-  background: var(--vo-so);
-  border: 1.5px solid var(--mien-nam);
-}
-.sw-busy {
-  background: repeating-linear-gradient(45deg, #dfe4e1 0 3px, #f1f3f1 3px 6px);
-  border: 1px solid var(--line);
-}
-.sw-pick {
-  background: var(--cua);
-}
-
-.table-grid {
+.seats {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
-  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
 }
 .seat {
+  aspect-ratio: 1 / 0.85;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.1rem;
-  aspect-ratio: 1 / 0.85;
-  border: 1.5px solid var(--mien-nam);
+  gap: 2px;
+  border: 1.5px solid var(--line);
   border-radius: var(--r-md);
-  background: var(--vo-so);
-  color: var(--cham);
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease;
+  background: #fff;
+  color: var(--muc);
 }
-.seat:hover:not(:disabled):not(.picked) {
-  background: #eef6f1;
+.seat:hover:not(:disabled) {
+  border-color: var(--muc);
 }
-.seat-num {
-  font-weight: 700;
-  font-size: 1.25rem;
+.seat b {
+  font-family: var(--fd);
+  font-size: 22px;
   line-height: 1.1;
 }
-.seat-cap {
-  font-size: 0.8125rem;
-  color: var(--muted);
+.seat small {
+  font-size: 12px;
+  color: var(--mut);
 }
-.seat.picked {
-  background: var(--cua);
-  border-color: var(--cua);
+.seat.on {
+  background: var(--son);
+  border-color: var(--son);
   color: #fff;
+  box-shadow: 0 0 0 3px var(--son-l);
 }
-.seat.picked .seat-cap {
+.seat.on small {
   color: rgba(255, 255, 255, 0.85);
 }
-.seat.busy {
-  border-color: var(--line);
-  background: repeating-linear-gradient(45deg, #e6eae7 0 6px, #f3f5f3 6px 12px);
-  color: #8a93a3;
+.seat:disabled {
+  background: repeating-linear-gradient(135deg, #f3ece0, #f3ece0 5px, #ebe1d1 5px, #ebe1d1 10px);
+  border-color: transparent;
+  color: #b5a592;
   cursor: not-allowed;
 }
-.tables-msg {
-  color: var(--muted);
-  padding: 2rem 0;
-  text-align: center;
-  margin: 0;
-}
-.merge-note {
-  font-size: 0.875rem;
-  color: var(--cham);
-  background: #eaf0fa;
-  border-left: 4px solid var(--mien-bac);
-  padding: 0.6rem 0.8rem;
-  border-radius: var(--r-sm);
-  margin-bottom: 1.25rem;
-}
-@media (max-width: 575.98px) {
-  .time-row {
-    grid-template-columns: 1fr;
-  }
-  .party {
-    padding: 0;
-  }
+.merge {
+  margin: 14px 0 0;
 }
 </style>

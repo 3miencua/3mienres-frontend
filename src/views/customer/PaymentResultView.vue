@@ -1,71 +1,82 @@
 <template>
-  <section class="res-page">
-    <div class="res-card" :class="`is-${view}`" aria-live="polite">
-      <!-- Con dấu: đóng xuống khi tiền cọc đã về -->
-      <div class="seal-zone">
-        <div v-if="view === 'paid'" class="seal">
-          <span class="seal-top">{{ t("Đã nhận", "Received") }}</span>
-          <span class="seal-main">{{ t("Cọc", "Paid") }}</span>
-        </div>
-        <div v-else-if="view === 'pending'" class="ring" aria-hidden="true"></div>
-        <div v-else class="mark-fail" aria-hidden="true"><i class="fa-solid fa-xmark"></i></div>
+  <div class="qn wrap-n res-w">
+    <div class="ticket" :class="`is-${view}`" aria-live="polite">
+      <div class="th">
+        <span class="kick">
+          <i v-if="view === 'paid'" class="fa-solid fa-circle-check"></i>
+          <span v-else-if="view === 'pending'" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+          <i v-else class="fa-solid fa-circle-exclamation"></i>
+          {{ kickText }}
+        </span>
+        <h1>{{ title }}</h1>
       </div>
 
-      <h1 class="res-h1">{{ title }}</h1>
-      <p class="res-lead">{{ lead }}</p>
+      <div class="tb">
+        <p class="lead-t">{{ lead }}</p>
 
-      <dl v-if="payment" class="res-rows">
-        <div v-if="payment.reservation">
-          <dt>{{ t("Mã đặt bàn", "Booking code") }}</dt>
-          <dd>{{ payment.reservation.code }}</dd>
-        </div>
-        <div v-if="payment.reservation?.startAt">
-          <dt>{{ t("Giờ đến", "Arrival") }}</dt>
-          <dd>{{ when(payment.reservation.startAt) }}</dd>
-        </div>
-        <div>
+        <dl v-if="payment" class="kv">
+          <template v-if="payment.reservation">
+            <dt>{{ t("Mã đặt bàn", "Booking code") }}</dt>
+            <dd class="code-t">{{ payment.reservation.code }}</dd>
+          </template>
+          <template v-if="payment.reservation?.startAt">
+            <dt>{{ t("Giờ đến", "Arrival") }}</dt>
+            <dd>{{ when(payment.reservation.startAt) }}</dd>
+          </template>
           <dt>{{ t("Số tiền", "Amount") }}</dt>
           <dd>{{ money(payment.amount) }}</dd>
-        </div>
-        <div>
           <dt>{{ t("Cổng", "Gateway") }}</dt>
           <dd>{{ payment.provider === "MOMO" ? "MoMo" : "VNPay" }}</dd>
-        </div>
-        <div v-if="payment.paidAt">
-          <dt>{{ t("Lúc", "At") }}</dt>
-          <dd>{{ when(payment.paidAt) }}</dd>
-        </div>
-      </dl>
+          <template v-if="payment.paidAt">
+            <dt>{{ t("Lúc", "At") }}</dt>
+            <dd>{{ when(payment.paidAt) }}</dd>
+          </template>
+        </dl>
 
-      <p v-if="payment?.refundRequired" class="res-refund">
-        <i class="fa-solid fa-rotate-left me-1"></i>
-        {{
-          t(
-            "Đơn này đã được cọc bằng một giao dịch khác trước đó. Khoản vừa trả sẽ được nhà hàng hoàn lại về tài khoản của bạn trong 3 đến 5 ngày làm việc.",
-            "This booking was already paid by another transaction. This payment will be refunded within 3 to 5 working days.",
-          )
-        }}
-      </p>
+        <div v-if="payment?.refundRequired" class="alert warn">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>{{
+            t(
+              "Đơn này đã được cọc bằng một giao dịch khác trước đó. Khoản vừa trả sẽ được nhà hàng hoàn lại về tài khoản của bạn trong 3 đến 5 ngày làm việc.",
+              "This booking was already paid by another transaction. This payment will be refunded within 3 to 5 working days.",
+            )
+          }}</span>
+        </div>
 
-      <div class="res-actions">
-        <template v-if="view === 'paid'">
-          <router-link :to="trackLink" class="btn-main">{{ t("Xem đơn đặt bàn", "View booking") }}</router-link>
-          <router-link to="/thuc-don" class="btn-ghost">{{ t("Xem thực đơn", "Browse menu") }}</router-link>
-        </template>
-        <template v-else-if="view === 'pending'">
-          <button class="btn-main" type="button" :disabled="checking" @click="check(true)">
-            <span v-if="checking" class="spinner-border spinner-border-sm me-2"></span>
-            {{ t("Kiểm tra lại", "Check again") }}
-          </button>
-          <router-link :to="trackLink" class="btn-ghost">{{ t("Xem đơn đặt bàn", "View booking") }}</router-link>
-        </template>
-        <template v-else>
-          <router-link v-if="retryLink" :to="retryLink" class="btn-main">{{ t("Trả cọc lại", "Try again") }}</router-link>
-          <router-link :to="trackLink" class="btn-ghost">{{ t("Xem đơn đặt bàn", "View booking") }}</router-link>
-        </template>
+        <ul v-if="view === 'paid'" class="timeline">
+          <li class="d">
+            <b>{{ t("Đã đặt bàn", "Booked") }}</b>
+          </li>
+          <li class="d">
+            <b>{{ t("Đã nhận cọc", "Deposit received") }}</b>
+            <small v-if="payment?.paidAt">{{ when(payment.paidAt) }}</small>
+          </li>
+          <li>
+            <b>{{ t("Đến nhà hàng và check-in", "Arrive and check in") }}</b>
+            <small>{{ t("Đưa mã QR cho nhân viên đón", "Show your QR at the door") }}</small>
+          </li>
+        </ul>
+
+        <div class="acts">
+          <template v-if="view === 'paid'">
+            <router-link :to="trackLink" class="btn pri">{{ t("Xem đơn đặt bàn", "View booking") }}</router-link>
+            <router-link to="/thuc-don" class="btn ghost">{{ t("Xem thực đơn", "Browse menu") }}</router-link>
+          </template>
+          <template v-else-if="view === 'pending'">
+            <button class="btn pri" type="button" :disabled="checking" @click="check(true)">
+              <span v-if="checking" class="spinner-border spinner-border-sm"></span>
+              {{ t("Kiểm tra lại", "Check again") }}
+            </button>
+            <router-link :to="trackLink" class="btn ghost">{{ t("Xem đơn đặt bàn", "View booking") }}</router-link>
+          </template>
+          <template v-else>
+            <router-link v-if="retryLink" :to="retryLink" class="btn pri">{{ t("Trả cọc lại", "Try again") }}</router-link>
+            <router-link :to="trackLink" class="btn ghost">{{ t("Xem đơn đặt bàn", "View booking") }}</router-link>
+          </template>
+        </div>
       </div>
     </div>
-  </section>
+  </div>
 </template>
 
 <script setup>
@@ -102,6 +113,13 @@ const view = computed(() => {
   return "pending";
 });
 
+const kickText = computed(() =>
+  view.value === "paid"
+    ? t("Cảm ơn bạn!", "Thank you!")
+    : view.value === "pending"
+      ? t("Chờ chút nhé", "One moment")
+      : t("Ôi, có lỗi", "Something went wrong"),
+);
 const title = computed(
   () =>
     ({
@@ -188,185 +206,42 @@ onBeforeUnmount(() => clearTimeout(timer));
 </script>
 
 <style scoped>
-.res-page {
-  background: var(--gao);
-  min-height: calc(100vh - 160px);
-  padding: 48px 16px 80px;
-  font-family: var(--f);
-  color: var(--muc);
+.res-w {
+  max-width: 640px;
+  padding-top: 40px;
+  padding-bottom: 70px;
 }
-.res-card {
-  max-width: 520px;
-  margin: 0 auto;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  padding: 36px 32px 32px;
-  text-align: center;
-}
-.seal-zone {
-  height: 128px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 14px;
-}
-
-/* Con dấu son: vuông, viền đôi, nghiêng, đóng xuống một lần */
-.seal {
-  width: 112px;
-  height: 112px;
-  border: 4px double var(--son);
-  border-radius: 14px;
-  color: var(--son);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  transform: rotate(-8deg);
-  background: rgba(179, 38, 30, 0.04);
-  animation: stamp 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
-}
-.seal-top {
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-.seal-main {
-  font-family: var(--fd);
-  font-weight: 800;
-  font-size: 2.4rem;
-  line-height: 1;
-}
-@keyframes stamp {
-  0% {
-    transform: rotate(-8deg) scale(1.8);
-    opacity: 0;
-  }
-  70% {
-    transform: rotate(-8deg) scale(0.94);
-    opacity: 1;
-  }
-  100% {
-    transform: rotate(-8deg) scale(1);
-  }
-}
-
-.ring {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  border: 4px solid var(--do);
-  border-top-color: var(--nghe);
-  animation: spin 0.9s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.mark-fail {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  background: var(--do);
-  display: grid;
-  place-items: center;
-  color: var(--gom);
-  font-size: 1.9rem;
-}
-
-.res-h1 {
-  font-family: var(--fd);
-  font-weight: 700;
-  font-size: clamp(1.6rem, 4vw, 2rem);
-  margin: 0 0 8px;
-}
-.res-lead {
-  color: var(--mut);
-  line-height: 1.6;
-  margin: 0 auto 22px;
-  max-width: 42ch;
-}
-
-.res-rows {
-  text-align: left;
-  border-top: 1px dashed var(--line);
-  border-bottom: 1px dashed var(--line);
-  padding: 10px 0;
-  margin: 0 0 22px;
-}
-.res-rows > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 6px 0;
-}
-.res-rows dt {
-  color: var(--mut);
-  font-weight: 400;
-}
-.res-rows dd {
-  margin: 0;
-  font-weight: 600;
-}
-
-.res-refund {
-  text-align: left;
-  background: var(--nghe-l);
-  border-radius: var(--r-sm);
-  padding: 12px 14px;
-  font-size: 0.92rem;
-  line-height: 1.5;
-  margin-bottom: 22px;
-}
-
-.res-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.btn-main,
-.btn-ghost {
+.th .kick {
+  color: var(--nghe);
   display: inline-flex;
-  justify-content: center;
   align-items: center;
-  border-radius: 999px;
-  padding: 13px 20px;
-  font-weight: 700;
-  text-decoration: none;
+  gap: 6px;
 }
-.btn-main {
-  background: var(--son);
-  color: #fff;
-  border: 0;
+.is-paid .th {
+  background: var(--la);
 }
-.btn-main:hover {
-  background: var(--son-d);
-  color: #fff;
+.is-pending .th {
+  background: var(--muc);
 }
-.btn-main:disabled {
-  opacity: 0.7;
+.lead-t {
+  margin: 0 0 16px;
 }
-.btn-ghost {
-  color: var(--muc);
-  border: 1.5px solid var(--line);
-  background: transparent;
+.kv {
+  margin-bottom: 16px;
 }
-.btn-ghost:hover {
-  border-color: var(--muc);
-  color: var(--muc);
+.code-t {
+  font-family: var(--fd);
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  color: var(--son);
 }
-.btn-main:focus-visible,
-.btn-ghost:focus-visible {
-  outline: 3px solid var(--nghe);
-  outline-offset: 3px;
+.timeline {
+  margin: 18px 0 4px;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .seal {
-    animation: none;
-  }
-  .ring {
-    animation-duration: 2.4s;
-  }
+.acts {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
 }
 </style>

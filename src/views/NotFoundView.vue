@@ -1,112 +1,117 @@
 <template>
-  <div class="not-found-page min-vh-100 d-flex align-items-center justify-content-center py-5 bg-light">
-    <div class="container">
-      <div class="row justify-content-center">
-        <div class="col-lg-7 col-md-9 text-center">
-          <div class="glass-card p-4 p-md-5 rounded-5 shadow-lg bg-white border-0 position-relative overflow-hidden">
-            <!-- Animated Crab Graphic -->
-            <div class="mb-4 position-relative z-2">
-              <div
-                class="crab-badge d-inline-flex align-items-center justify-content-center rounded-circle bg-danger bg-opacity-10 text-danger p-4 shadow-sm mb-3"
-              >
-                <i class="fa-solid fa-shrimp display-4 animated-bounce"></i>
-              </div>
+  <main class="qn nf">
+    <router-link to="/" class="brand" :aria-label="isEn ? '3 Mien Cua home' : 'Trang chủ 3 Miền Cua'">
+      <img :src="asset('brand/trong-dong/trong-dong-son.svg')" alt="" width="34" height="34" />
+      <span>3 Miền Cua</span>
+    </router-link>
 
-              <div class="d-flex align-items-center justify-content-center gap-3 mb-2">
-                <span class="display-3 fw-extrabold brand-font text-danger lh-1">4</span>
-                <span
-                  class="p-2 bg-warning bg-opacity-20 text-warning rounded-circle d-inline-flex align-items-center justify-content-center"
-                  style="width: 58px; height: 58px"
-                >
-                  <i class="fa-solid fa-compass fs-2 fa-spin" style="--fa-animation-duration: 10s"></i>
-                </span>
-                <span class="display-3 fw-extrabold brand-font text-danger lh-1">4</span>
-              </div>
-            </div>
-
-            <!-- Text Content -->
-            <div class="position-relative z-2">
-              <h3 class="fw-bold brand-font text-dark mb-2">
-                {{ isEnglish ? "Oops! Page Not Found" : "Ối! Không Tìm Thấy Trang Này" }}
-              </h3>
-              <p class="text-muted small max-w-500 mx-auto mb-4">
-                {{
-                  isEnglish
-                    ? "The page you are looking for might have been removed, had its name changed, or is temporarily unavailable. Let us guide you back to delicious crab dishes!"
-                    : "Trang bạn đang tìm kiếm có thể đã bị xóa, thay đổi đường dẫn hoặc tạm thời không khả dụng. Hãy để chúng tôi đưa bạn trở về với thực đơn hải sản 3 Miền thơm ngon nhé!"
-                }}
-              </p>
-
-              <!-- Quick Links / Actions -->
-              <div class="d-flex justify-content-center gap-2.5 flex-wrap mb-4">
-                <router-link to="/" class="btn btn-primary-crab px-4 py-2.5 fw-bold shadow-sm">
-                  <i class="fa-solid fa-house me-1.5"></i>
-                  {{ isEnglish ? "Back to Home" : "Về Trang Chủ" }}
-                </router-link>
-
-                <router-link to="/thuc-don" class="btn btn-outline-danger rounded-pill px-4 py-2.5 fw-bold">
-                  <i class="fa-solid fa-utensils me-1.5"></i>
-                  {{ isEnglish ? "Explore Menu" : "Khám Phá Thực Đơn" }}
-                </router-link>
-
-                <router-link to="/dat-ban" class="btn btn-warning rounded-pill px-4 py-2.5 fw-bold text-dark shadow-2xs">
-                  <i class="fa-solid fa-calendar-check me-1.5"></i>
-                  {{ isEnglish ? "Book a Table" : "Đặt Bàn Ngay" }}
-                </router-link>
-              </div>
-
-              <!-- Helpful Shortcuts -->
-              <div class="pt-3 border-top d-flex justify-content-center align-items-center gap-3 fs-8 text-secondary flex-wrap">
-                <span>{{ isEnglish ? "Need help?" : "Cần hỗ trợ?" }}</span>
-                <a href="tel:19003388" class="text-decoration-none text-danger fw-bold">
-                  <i class="fa-solid fa-phone me-1"></i>Hotline: 1900 3388
-                </a>
-                <span>•</span>
-                <router-link to="/tra-cuu" class="text-decoration-none text-secondary hover-danger">
-                  <i class="fa-solid fa-receipt me-1"></i>{{ isEnglish ? "Track Order" : "Tra cứu đơn" }}
-                </router-link>
-              </div>
-            </div>
-          </div>
-        </div>
+    <div class="empty">
+      <div class="drum" aria-hidden="true">
+        <img :src="asset('brand/trong-dong/trong-dong-son.svg')" alt="" />
+        <b>404</b>
       </div>
+      <span class="kick">{{ isEn ? "Page not found" : "Không tìm thấy trang" }}</span>
+      <h1>{{ isEn ? "You took a wrong turn!" : "Lạc đường rồi!" }}</h1>
+      <p>
+        {{
+          isEn
+            ? "This page is not on our menu. It may have moved or the link is mistyped."
+            : "Trang bạn tìm không có trong thực đơn. Có thể đường dẫn đã đổi hoặc gõ nhầm."
+        }}
+      </p>
+      <div class="acts">
+        <router-link to="/" class="btn pri"><i class="fa-solid fa-house"></i> {{ isEn ? "Home" : "Về trang chủ" }}</router-link>
+        <router-link to="/thuc-don" class="btn ghost">{{ isEn ? "See the menu" : "Xem thực đơn" }}</router-link>
+        <router-link to="/dat-ban" class="btn ghost">{{ isEn ? "Book a table" : "Đặt bàn" }}</router-link>
+      </div>
+      <p class="small help">
+        {{ isEn ? "Need help? Call" : "Cần hỗ trợ? Gọi" }} <a href="tel:19001234">1900 1234</a> ·
+        <router-link to="/tra-cuu">{{ isEn ? "Track a booking" : "Tra cứu đặt bàn" }}</router-link>
+      </p>
     </div>
-  </div>
+  </main>
 </template>
 
 <script setup>
 import { computed } from "vue";
 import { useLangStore } from "../stores/langStore";
+import { asset } from "../utils/imageHelper";
 
 const langStore = useLangStore();
-const isEnglish = computed(() => langStore.isEnglish);
+const isEn = computed(() => langStore.isEnglish);
 </script>
 
 <style scoped>
-.crab-badge {
-  width: 90px;
-  height: 90px;
+.nf {
+  min-height: 100vh;
+  background: var(--gao);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 20px 48px;
 }
-
-.animated-bounce {
-  animation: bounce 2s infinite ease-in-out;
+.brand {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--fd);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--muc);
+  text-decoration: none;
 }
-
-@keyframes bounce {
-  0%,
-  100% {
-    transform: translateY(0);
+.empty {
+  margin: auto 0;
+  max-width: 520px;
+}
+.drum {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  margin: 0 auto 18px;
+}
+.drum img {
+  width: 100%;
+  height: 100%;
+  opacity: 0.25;
+  animation: spin 40s linear infinite;
+}
+.drum b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--fd);
+  font-size: 48px;
+  color: var(--son);
+}
+.empty h1 {
+  font-family: var(--fd);
+  font-size: 34px;
+  margin: 4px 0 8px;
+}
+.acts {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.help {
+  margin: 22px 0 0;
+}
+.help a {
+  color: var(--son);
+  font-weight: 700;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
-  50% {
-    transform: translateY(-8px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .drum img {
+    animation: none;
   }
-}
-
-.hover-danger:hover {
-  color: #dc3545 !important;
-}
-
-.max-w-500 {
-  max-width: 500px;
 }
 </style>

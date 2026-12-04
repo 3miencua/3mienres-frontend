@@ -51,7 +51,7 @@ const routes = [
       { path: "thanh-toan/coc/:code", name: "deposit-payment", component: PaymentView },
       { path: "thanh-toan/ket-qua", name: "payment-result", component: PaymentResultView },
       { path: "hang-thanh-vien", name: "loyalty", component: RankLoyaltyView },
-      { path: "thuc-don-tai-ban", name: "guest-order", component: GuestOrderView },
+      { path: "thuc-don-tai-ban", name: "guest-order", component: GuestOrderView, alias: ["goi-mon"] },
       {
         path: "ho-so",
         name: "profile",

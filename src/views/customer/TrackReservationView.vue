@@ -1,178 +1,126 @@
 <template>
-  <div class="py-5 bg-light min-vh-100">
-    <div class="container">
-      <!-- Page Header -->
-      <div class="text-center max-w-2xl mx-auto mb-5">
-        <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 rounded-pill fw-bold mb-2 fs-8">
-          <i class="fa-solid fa-clock-rotate-left me-1"></i>
-          {{ langStore.isEnglish ? "My Bookings" : "Đơn Đặt Bàn Của Tôi" }}
-        </span>
-        <h1 class="display-5 fw-bold brand-font text-dark">
-          {{ langStore.isEnglish ? "Reservation History" : "Lịch Sử Đặt Bàn & Món" }}
-        </h1>
-        <p class="text-muted small">
-          {{
-            langStore.isEnglish
-              ? "All your past and upcoming table bookings with pre-order dishes, dining orders, and payment receipts."
-              : "Tất cả các lượt đặt bàn, món đặt trước, món dùng tại bàn và hóa đơn thanh toán."
-          }}
-        </p>
+  <div class="qn wrap-n" style="max-width: 860px; padding-bottom: 60px">
+    <nav class="crumb" aria-label="breadcrumb">
+      <router-link to="/">{{ isEn ? "Home" : "Trang chủ" }}</router-link>
+      <i class="fa-solid fa-chevron-right"></i>
+      <b>{{ isEn ? "Look up" : "Tra cứu" }}</b>
+    </nav>
+    <div class="page-h">
+      <div>
+        <span class="kick">{{ isEn ? "No sign-in needed" : "Không cần đăng nhập" }}</span>
+        <h1>{{ isEn ? "Look up a booking" : "Tra cứu đặt bàn" }}</h1>
       </div>
+    </div>
 
-      <!-- Not Logged In -->
-      <div
-        v-if="!authStore.isAuthenticated"
-        class="max-w-xl mx-auto glass-card p-5 rounded-5 text-center shadow-lg bg-white mb-5"
-      >
-        <i class="fa-solid fa-user-shield display-4 text-danger mb-3 d-block"></i>
-        <h3 class="fw-bold text-dark mb-2">{{ langStore.isEnglish ? "Login Required" : "Vui Lòng Đăng Nhập" }}</h3>
-        <p class="text-muted small mb-4">
-          {{ langStore.isEnglish ? "Login to view your reservation history." : "Đăng nhập để xem lịch sử đặt bàn của bạn." }}
-        </p>
-        <router-link to="/login?redirect=/tra-cuu" class="btn btn-primary-crab px-4 py-2 fw-bold">
-          <i class="fa-solid fa-right-to-bracket me-2"></i>
-          {{ langStore.isEnglish ? "Login Now" : "Đăng Nhập Ngay" }}
+    <!-- Tra cứu bằng mã + SĐT -->
+    <form class="box lk-form" @submit.prevent="lookup">
+      <div class="fld">
+        <label for="lk-code">{{ isEn ? "Booking code" : "Mã đặt bàn" }}</label>
+        <input id="lk-code" v-model="lk.code" placeholder="RES-123456" autocomplete="off" required />
+      </div>
+      <div class="fld">
+        <label for="lk-phone">{{ isEn ? "Phone used to book" : "Số điện thoại đặt" }}</label>
+        <input id="lk-phone" v-model="lk.phone" type="tel" placeholder="09xx" autocomplete="tel" required />
+      </div>
+      <button class="btn pri" type="submit" :disabled="lk.loading">
+        <span v-if="lk.loading" class="spinner-border spinner-border-sm"></span>
+        <i v-else class="fa-solid fa-magnifying-glass"></i>
+        {{ isEn ? "Look up" : "Tra cứu" }}
+      </button>
+    </form>
+
+    <div v-if="lk.error" class="alert err" style="margin-top: 14px">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      <span>{{ lk.error }}</span>
+    </div>
+    <div v-if="lk.result" class="res-card on" style="margin-top: 14px">
+      <ReservationRow :r="lk.result" :open="lk.open" :is-en="isEn" @toggle="lk.open = !lk.open" />
+      <ReservationDetailPanel
+        v-if="lk.open"
+        :r="lk.result"
+        :is-english="isEn"
+        @demo-deposit="handleDemoConfirmDeposit"
+        @reschedule="openReschedule"
+        @cancel="handleCancel"
+      />
+    </div>
+
+    <!-- Đơn của tài khoản đang đăng nhập -->
+    <section class="mine">
+      <div class="page-h" style="margin-bottom: 14px">
+        <h3>{{ isEn ? "My bookings" : "Đặt bàn của tôi" }}</h3>
+        <router-link v-if="authStore.isAuthenticated" to="/dat-ban" class="btn ghost sm">
+          <i class="fa-solid fa-plus"></i> {{ isEn ? "New booking" : "Đặt bàn mới" }}
         </router-link>
       </div>
 
-      <template v-else>
-        <!-- Loading State -->
-        <div v-if="reservationStore.loading && reservationStore.myReservations.length === 0" class="text-center py-5">
-          <div class="spinner-border text-danger" role="status"></div>
-          <p class="text-muted small mt-3">
-            {{ langStore.isEnglish ? "Loading your bookings..." : "Đang tải lịch sử đặt bàn..." }}
-          </p>
+      <div v-if="!authStore.isAuthenticated" class="box tint signin">
+        <i class="fa-solid fa-user-lock"></i>
+        <span>
+          {{ isEn ? "Sign in to see every booking on your account." : "Đăng nhập để xem mọi lượt đặt bàn của bạn." }}
+        </span>
+        <router-link :to="{ path: '/login', query: { redirect: '/tra-cuu' } }" class="btn dark sm">
+          {{ isEn ? "Sign in" : "Đăng nhập" }}
+        </router-link>
+      </div>
+
+      <div v-else-if="reservationStore.loading && !myList.length" class="empty">
+        <div class="spinner-border text-danger" role="status"></div>
+      </div>
+
+      <div v-else-if="!myList.length" class="box empty">
+        <div class="ei"><i class="fa-solid fa-calendar-xmark"></i></div>
+        <h3>{{ isEn ? "No bookings yet" : "Chưa có lượt đặt bàn nào" }}</h3>
+        <p>{{ isEn ? "Book your first table and enjoy three regions." : "Đặt bàn ngay để thưởng thức món ba miền." }}</p>
+        <router-link to="/dat-ban" class="btn pri">{{ isEn ? "Book a table" : "Đặt bàn" }}</router-link>
+      </div>
+
+      <div v-else class="res-list">
+        <div v-for="r in myList" :key="r.id" :class="['res-card', { on: selectedId === r.id }]">
+          <ReservationRow :r="r" :open="selectedId === r.id" :is-en="isEn" @toggle="toggleDetail(r)" />
+          <ReservationDetailPanel
+            v-if="selectedId === r.id"
+            :r="r"
+            :is-english="isEn"
+            @demo-deposit="handleDemoConfirmDeposit"
+            @reschedule="openReschedule"
+            @cancel="handleCancel"
+          />
         </div>
+      </div>
+    </section>
 
-        <!-- Empty State -->
-        <div
-          v-else-if="reservationStore.myReservations.length === 0"
-          class="max-w-xl mx-auto glass-card p-5 rounded-5 text-center bg-white shadow-sm"
-        >
-          <i class="fa-solid fa-calendar-xmark display-3 text-secondary mb-3 d-block opacity-50"></i>
-          <h4 class="fw-bold text-dark mb-2">{{ langStore.isEnglish ? "No Reservations Yet" : "Chưa Có Đơn Đặt Bàn Nào" }}</h4>
-          <p class="text-muted small mb-4">
-            {{
-              langStore.isEnglish
-                ? "Book your first table and enjoy our 3-region specialty cuisine!"
-                : "Đặt bàn ngay để trải nghiệm ẩm thực đặc sản 3 miền!"
-            }}
-          </p>
-          <router-link to="/dat-ban" class="btn btn-primary-crab px-4 fw-bold">
-            <i class="fa-solid fa-calendar-check me-2"></i>
-            {{ langStore.isEnglish ? "Book a Table" : "Đặt Bàn Ngay" }}
-          </router-link>
+    <!-- Dời lịch -->
+    <div v-if="showRescheduleModal" class="rs-back" @click.self="showRescheduleModal = false">
+      <form class="box rs" @submit.prevent="submitReschedule">
+        <h4>{{ isEn ? "Request a new time" : "Xin dời giờ đến" }} · {{ rescheduleTarget?.reservationCode }}</h4>
+        <p class="small muted">
+          {{
+            isEn
+              ? "The manager will confirm the new time; your table stays held until then."
+              : "Quản lý sẽ duyệt giờ mới; bàn cũ vẫn được giữ cho tới khi duyệt."
+          }}
+        </p>
+        <div class="fld">
+          <label for="rs-at">{{ isEn ? "New date & time" : "Ngày giờ mới" }}</label>
+          <input id="rs-at" v-model="newStartAt" type="datetime-local" required />
         </div>
-
-        <!-- Reservation List -->
-        <div v-else class="max-w-4xl mx-auto">
-          <div
-            v-for="r in reservationStore.myReservations"
-            :key="r.id"
-            class="glass-card bg-white rounded-5 mb-4 overflow-hidden shadow-sm"
-            :style="selectedId === r.id ? 'border: 2px solid #dc3545;' : 'border: 1px solid #e2e8f0;'"
-          >
-            <!-- Reservation Header Row (always visible, clickable) -->
-            <div
-              class="p-4 d-flex align-items-center justify-content-between gap-3 flex-wrap cursor-pointer"
-              @click="toggleDetail(r)"
-            >
-              <div class="d-flex align-items-center gap-3 flex-wrap flex-grow-1">
-                <!-- Status Badge -->
-                <span :class="['badge rounded-pill px-3 py-2 fw-bold fs-8 flex-shrink-0', statusClass(r.status)]">
-                  <i :class="statusIcon(r.status)" class="me-1"></i>
-                  {{ statusLabel(r.status) }}
-                </span>
-
-                <!-- Code + Time -->
-                <div>
-                  <strong class="d-block text-dark brand-font fs-6">{{ r.reservationCode }}</strong>
-                  <small class="text-muted">
-                    <i class="fa-solid fa-clock me-1"></i>
-                    {{
-                      new Date(r.startAt).toLocaleString(langStore.isEnglish ? "en-US" : "vi-VN", {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                      })
-                    }}
-                  </small>
-                </div>
-
-                <!-- Guest + Table Info -->
-                <div class="d-none d-md-block">
-                  <small class="text-muted d-block">
-                    <i class="fa-solid fa-users me-1 text-danger"></i>
-                    {{ r.guestsCount }} {{ langStore.isEnglish ? "guests" : "khách" }}
-                  </small>
-                  <small class="text-muted" v-if="r.tables && r.tables.length">
-                    <i class="fa-solid fa-chair me-1 text-danger"></i>
-                    {{ r.tables.map((t) => (langStore.isEnglish ? "T" : "Bàn ") + t.tableNumber).join(", ") }}
-                  </small>
-                </div>
-
-                <!-- Pre-order Dish Count -->
-                <div v-if="r.preOrderDishes && r.preOrderDishes.length" class="d-none d-md-block">
-                  <small class="text-muted d-block">
-                    <i class="fa-solid fa-utensils me-1 text-warning"></i>
-                    {{ r.preOrderDishes.length }} {{ langStore.isEnglish ? "pre-order dish(es)" : "món đặt trước" }}
-                  </small>
-                </div>
-
-                <!-- Invoice Paid indicator -->
-                <div v-if="r.status === 'COMPLETED' || r.invoice" class="d-none d-lg-block">
-                  <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2.5 py-1 small fw-bold">
-                    <i class="fa-solid fa-receipt me-1"></i>
-                    {{ langStore.isEnglish ? "Invoice Paid" : "Đã thanh toán" }}
-                  </span>
-                </div>
-
-                <!-- Arrived: Quick Order button right on header -->
-                <div v-if="r.status === 'ARRIVED'" class="ms-auto me-2">
-                  <router-link
-                    :to="`/goi-mon?session=${r.session?.sessionCode || r.sessionCode || r.reservationCode}`"
-                    @click.stop
-                    class="btn btn-danger btn-sm rounded-pill px-3 py-1.5 fw-bold shadow-sm d-inline-flex align-items-center gap-1.5"
-                    style="font-size: 0.82rem"
-                  >
-                    <i class="fa-solid fa-utensils"></i>
-                    {{ langStore.isEnglish ? "Order Dishes" : "Gọi Thêm Món Tại Bàn" }}
-                  </router-link>
-                </div>
-              </div>
-
-              <!-- Expand Toggle Arrow -->
-              <i
-                :class="[
-                  'fa-solid fa-chevron-down text-muted transition-all',
-                  selectedId === r.id ? 'fa-rotate-180 text-danger' : '',
-                ]"
-                style="transition: transform 0.25s ease"
-              ></i>
-            </div>
-
-            <!-- Expanded Detail Panel -->
-            <transition name="slide-down">
-              <ReservationDetailPanel
-                v-if="selectedId === r.id"
-                :r="r"
-                :is-english="langStore.isEnglish"
-                @demo-deposit="handleDemoConfirmDeposit"
-                @reschedule="openReschedule"
-                @cancel="handleCancel"
-              />
-            </transition>
-          </div>
+        <div v-if="actionError" class="alert err">
+          <i class="fa-solid fa-circle-exclamation"></i><span>{{ actionError }}</span>
         </div>
-      </template>
+        <div style="display: flex; gap: 8px; justify-content: flex-end">
+          <button type="button" class="btn ghost" @click="showRescheduleModal = false">{{ isEn ? "Close" : "Đóng" }}</button>
+          <button type="submit" class="btn pri">{{ isEn ? "Send request" : "Gửi yêu cầu" }}</button>
+        </div>
+      </form>
     </div>
 
-    <!-- Confirm Cancel Modal -->
     <ConfirmModal
       :show="showCancelConfirm"
-      :title="langStore.isEnglish ? 'Cancel Reservation' : 'Hủy Đơn Đặt Bàn'"
+      :title="isEn ? 'Cancel Reservation' : 'Hủy Đơn Đặt Bàn'"
       :message="cancelConfirmMessage"
-      :confirm-text="langStore.isEnglish ? 'Confirm Cancel' : 'Xác Nhận Hủy'"
-      :cancel-text="langStore.isEnglish ? 'Keep Reservation' : 'Giữ Lại Đơn'"
+      :confirm-text="isEn ? 'Confirm Cancel' : 'Xác Nhận Hủy'"
+      :cancel-text="isEn ? 'Keep Reservation' : 'Giữ Lại Đơn'"
       confirm-variant="danger"
       icon="fa-solid fa-calendar-xmark"
       :loading="cancelLoading"
@@ -183,73 +131,76 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue";
-import { useRoute } from "vue-router";
-import { useReservationStore } from "../../stores/reservationStore";
-import { useAuthStore } from "../../stores/authStore";
-import { useLangStore } from "../../stores/langStore";
-import { useRealtime } from "../../composables/useRealtime";
-import { toast } from "../../composables/useToast";
-import ReservationDetailPanel from "../../components/customer/ReservationDetailPanel.vue";
-import ConfirmModal from "../../components/common/ConfirmModal.vue";
+import { computed, onMounted, reactive, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { reservations as reservationApi } from "@/api";
+import ConfirmModal from "@/components/common/ConfirmModal.vue";
+import ReservationDetailPanel from "@/components/customer/ReservationDetailPanel.vue";
+import ReservationRow from "@/components/customer/reservation/ReservationRow.vue";
+import { useRealtime } from "@/composables/useRealtime";
+import { toast } from "@/composables/useToast";
+import { useAuthStore } from "@/stores/authStore";
+import { useLangStore } from "@/stores/langStore";
+import { useReservationStore } from "@/stores/reservationStore";
 
 const route = useRoute();
+const router = useRouter();
 const reservationStore = useReservationStore();
 const authStore = useAuthStore();
 const langStore = useLangStore();
+const isEn = computed(() => langStore.isEnglish);
 
 // Lắng nghe realtime từ Socket.io
 useRealtime();
 
+const myList = computed(() => reservationStore.myReservations);
 const selectedId = ref(null);
-const showRescheduleModal = ref(false);
-const rescheduleTarget = ref(null);
-const newStartAt = ref("");
-const actionError = ref("");
-
 const toggleDetail = (r) => {
   selectedId.value = selectedId.value === r.id ? null : r.id;
 };
 
-const statusClass = (s) =>
-  ({
-    CONFIRMED: "bg-success text-white",
-    PENDING: "bg-warning text-dark",
-    ARRIVED: "bg-primary text-white",
-    CANCELLED: "bg-danger text-white",
-    COMPLETED: "bg-success text-white",
-  })[s] || "bg-secondary text-white";
+/* ---------- Tra cứu không cần đăng nhập ---------- */
+const lk = reactive({ code: "", phone: "", loading: false, error: "", result: null, open: true });
 
-const statusIcon = (s) =>
-  ({
-    CONFIRMED: "fa-solid fa-circle-check",
-    PENDING: "fa-solid fa-hourglass-half",
-    ARRIVED: "fa-solid fa-door-open",
-    CANCELLED: "fa-solid fa-ban",
-    COMPLETED: "fa-solid fa-circle-check",
-  })[s] || "fa-solid fa-question";
+const lookup = async () => {
+  lk.error = "";
+  lk.result = null;
+  lk.loading = true;
+  try {
+    const data = await reservationApi.track(lk.code.trim().toUpperCase(), lk.phone.trim());
+    lk.result = { ...data.reservation, session: data.session, orders: data.orders || [], invoice: data.invoice };
+    lk.open = true;
+  } catch (err) {
+    lk.error = err.message;
+  } finally {
+    lk.loading = false;
+  }
+};
 
-const statusLabel = (s) => {
-  const labels = {
-    CONFIRMED: langStore.isEnglish ? "Confirmed" : "Đã Xác Nhận",
-    PENDING: langStore.isEnglish ? "Pending" : "Chờ Xác Nhận",
-    ARRIVED: langStore.isEnglish ? "Seated / Dining" : "Đã Vào Bàn",
-    CANCELLED: langStore.isEnglish ? "Cancelled" : "Đã Hủy",
-    COMPLETED: langStore.isEnglish ? "Paid & Completed" : "Đã Thanh Toán",
-  };
-  return labels[s] || s;
+const refresh = async () => {
+  if (lk.result) await lookup();
+  if (authStore.isAuthenticated) await reservationStore.fetchMyReservations();
+};
+
+/** Hủy / dời lịch cần tài khoản: khách tra cứu chưa đăng nhập thì chuyển qua đăng nhập. */
+const needLogin = () => {
+  if (authStore.isAuthenticated) return false;
+  toast.info(isEn.value ? "Please sign in to change this booking." : "Vui lòng đăng nhập để thay đổi đơn đặt bàn.");
+  router.push({ path: "/login", query: { redirect: "/tra-cuu" } });
+  return true;
 };
 
 const handleDemoConfirmDeposit = async (r) => {
   try {
     const res = await reservationStore.demoConfirmDeposit(r.id);
     toast.success(res.message || "Đã giả lập thanh toán nộp cọc thành công!");
-    await reservationStore.fetchMyReservations();
+    await refresh();
   } catch (err) {
     toast.error(err.message || "Lỗi giả lập nộp cọc!");
   }
 };
 
+/* ---------- Hủy ---------- */
 const showCancelConfirm = ref(false);
 const cancelTarget = ref(null);
 const cancelLoading = ref(false);
@@ -259,25 +210,26 @@ const cancelConfirmMessage = computed(() => {
   const r = cancelTarget.value;
   const hoursBefore = (new Date(r.startAt).getTime() - Date.now()) / (1000 * 60 * 60);
   const isPaid = r.depositStatus === "PAID" && r.depositAmount > 0;
+  const amt = `${Number(r.depositAmount || 0).toLocaleString("vi-VN")}đ`;
 
   if (isPaid) {
     if (hoursBefore <= 24) {
-      return langStore.isEnglish
-        ? `⚠️ REFUND POLICY WARNING: You are cancelling within 24 hours of your booking. According to restaurant policy, your deposit of ${r.depositAmount.toLocaleString("vi-VN")}đ WILL BE FORFEITED. Do you wish to proceed?`
-        : `⚠️ CẢNH BÁO QUY ĐỊNH HOÀN CỌC: Bạn đang hủy đơn CẬN NGÀY (dưới 24 giờ trước giờ hẹn). Theo quy định của nhà hàng, bạn sẽ BỊ MẤT TOÀN BỘ TIỀN CỌC (${r.depositAmount.toLocaleString("vi-VN")}đ). Bạn có chắc chắn muốn hủy không?`;
-    } else {
-      return langStore.isEnglish
-        ? `✅ REFUND ELIGIBLE: You are cancelling more than 24 hours in advance. You will receive a 100% REFUND of your deposit (${r.depositAmount.toLocaleString("vi-VN")}đ). Confirm cancellation?`
-        : `✅ CHÍNH SÁCH HOÀN TIỀN: Bạn đang hủy đơn TRƯỚC 24 GIỜ. Bạn sẽ được HOÀN LẠI 100% TIỀN CỌC (${r.depositAmount.toLocaleString("vi-VN")}đ). Bàn đã giữ sẽ được giải phóng. Bạn có chắc chắn muốn hủy?`;
+      return isEn.value
+        ? `⚠️ REFUND POLICY WARNING: You are cancelling within 24 hours of your booking. According to restaurant policy, your deposit of ${amt} WILL BE FORFEITED. Do you wish to proceed?`
+        : `⚠️ CẢNH BÁO QUY ĐỊNH HOÀN CỌC: Bạn đang hủy đơn CẬN NGÀY (dưới 24 giờ trước giờ hẹn). Theo quy định của nhà hàng, bạn sẽ BỊ MẤT TOÀN BỘ TIỀN CỌC (${amt}). Bạn có chắc chắn muốn hủy không?`;
     }
+    return isEn.value
+      ? `✅ REFUND ELIGIBLE: You are cancelling more than 24 hours in advance. You will receive a 100% REFUND of your deposit (${amt}). Confirm cancellation?`
+      : `✅ CHÍNH SÁCH HOÀN TIỀN: Bạn đang hủy đơn TRƯỚC 24 GIỜ. Bạn sẽ được HOÀN LẠI 100% TIỀN CỌC (${amt}). Bàn đã giữ sẽ được giải phóng. Bạn có chắc chắn muốn hủy?`;
   }
 
-  return langStore.isEnglish
+  return isEn.value
     ? "Are you sure you want to cancel this reservation? The reserved tables will be released."
     : "Bạn có chắc chắn muốn hủy đơn đặt bàn này? Bàn đã giữ sẽ được giải phóng.";
 });
 
 const handleCancel = (r) => {
+  if (needLogin()) return;
   cancelTarget.value = r;
   showCancelConfirm.value = true;
 };
@@ -287,10 +239,10 @@ const executeCancelReservation = async () => {
   cancelLoading.value = true;
   try {
     await reservationStore.cancelReservation(cancelTarget.value.id, "Khách tự hủy online");
-    toast.success(langStore.isEnglish ? "Reservation cancelled." : "Đã hủy đơn đặt bàn.");
+    toast.success(isEn.value ? "Reservation cancelled." : "Đã hủy đơn đặt bàn.");
     showCancelConfirm.value = false;
     cancelTarget.value = null;
-    await reservationStore.fetchMyReservations();
+    await refresh();
   } catch (err) {
     toast.error(err.message);
   } finally {
@@ -298,7 +250,14 @@ const executeCancelReservation = async () => {
   }
 };
 
+/* ---------- Dời lịch ---------- */
+const showRescheduleModal = ref(false);
+const rescheduleTarget = ref(null);
+const newStartAt = ref("");
+const actionError = ref("");
+
 const openReschedule = (r) => {
+  if (needLogin()) return;
   rescheduleTarget.value = r;
   newStartAt.value = "";
   actionError.value = "";
@@ -308,53 +267,94 @@ const openReschedule = (r) => {
 const submitReschedule = async () => {
   actionError.value = "";
   if (!newStartAt.value) {
-    actionError.value = langStore.isEnglish ? "Please select a new time." : "Vui lòng chọn thời gian mới.";
+    actionError.value = isEn.value ? "Please select a new time." : "Vui lòng chọn thời gian mới.";
     return;
   }
   try {
     const res = await reservationStore.rescheduleReservation(rescheduleTarget.value.id, new Date(newStartAt.value).toISOString());
     toast.success(
-      res.message ||
-        (langStore.isEnglish ? "Reschedule request sent to manager!" : "Yêu cầu dời lịch đã gửi tới Quản lý nhà hàng!"),
+      res.message || (isEn.value ? "Reschedule request sent to manager!" : "Yêu cầu dời lịch đã gửi tới Quản lý nhà hàng!"),
     );
     showRescheduleModal.value = false;
-    await reservationStore.fetchMyReservations();
+    await refresh();
   } catch (err) {
     actionError.value = err.message;
   }
 };
 
 onMounted(async () => {
+  if (route.query.code) lk.code = String(route.query.code).trim().toUpperCase();
   if (authStore.isAuthenticated) {
     await reservationStore.fetchMyReservations();
-    if (route.query.code) {
-      const match = reservationStore.myReservations.find((r) => r.reservationCode === route.query.code.trim().toUpperCase());
-      if (match) selectedId.value = match.id;
-    } else if (reservationStore.myReservations.length > 0) {
-      selectedId.value = reservationStore.myReservations[0].id;
-    }
+    const match = lk.code && myList.value.find((r) => r.reservationCode === lk.code);
+    selectedId.value = match ? match.id : myList.value[0]?.id || null;
   }
 
-  if (route.query.paid === "1") toast.success(langStore.isEnglish ? "Deposit payment successful!" : "Thanh toán cọc thành công!");
-  else if (route.query.paid === "0")
-    toast.error(langStore.isEnglish ? "Deposit payment incomplete." : "Thanh toán cọc chưa hoàn tất.");
+  if (route.query.paid === "1") toast.success(isEn.value ? "Deposit payment successful!" : "Thanh toán cọc thành công!");
+  else if (route.query.paid === "0") toast.error(isEn.value ? "Deposit payment incomplete." : "Thanh toán cọc chưa hoàn tất.");
 });
 </script>
 
 <style scoped>
-.slide-down-enter-active,
-.slide-down-leave-active {
-  transition: all 0.3s ease;
+.lk-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+.lk-form .fld {
+  margin: 0;
+}
+.lk-form .btn {
+  height: 44px;
+}
+.mine {
+  margin-top: 40px;
+}
+.signin {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.signin > i {
+  color: var(--son);
+  font-size: 20px;
+}
+.signin > span {
+  flex: 1;
+  min-width: 200px;
+}
+.res-list {
+  display: grid;
+  gap: 12px;
+}
+.res-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
   overflow: hidden;
 }
-.slide-down-enter-from,
-.slide-down-leave-to {
-  max-height: 0;
-  opacity: 0;
+.res-card.on {
+  border-color: var(--son);
+  box-shadow: var(--shadow-1);
 }
-.slide-down-enter-to,
-.slide-down-leave-from {
-  max-height: 2000px;
-  opacity: 1;
+.rs-back {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background: rgba(43, 29, 20, 0.45);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+.rs {
+  width: 100%;
+  max-width: 440px;
+}
+@media (max-width: 640px) {
+  .lk-form {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

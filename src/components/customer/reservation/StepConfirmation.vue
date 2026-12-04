@@ -1,104 +1,93 @@
 <template>
-  <div class="step-panel">
-    <h2 class="panel-title">{{ isEnglish ? "Check and confirm" : "Kiểm tra và xác nhận" }}</h2>
-    <p class="confirm-line">{{ summarySentence }}</p>
-
-    <div class="mb-4">
-      <label class="field-label" for="rv-notes">
-        {{ isEnglish ? "Anything we should know?" : "Quán cần lưu ý gì không?" }}
-        <span class="optional">{{ isEnglish ? "(optional)" : "(không bắt buộc)" }}</span>
-      </label>
-      <textarea
-        id="rv-notes"
-        v-model="form.notes"
-        rows="3"
-        class="form-control"
-        :placeholder="
-          isEnglish
-            ? 'Baby chair, birthday decorations, allergies, a window table…'
-            : 'Ghế trẻ em, trang trí sinh nhật, dị ứng món, bàn gần cửa sổ…'
-        "
-      ></textarea>
+  <div>
+    <div class="box tint">
+      <span class="kick">{{ isEnglish ? "Please check" : "Kiểm tra lại" }}</span>
+      <p class="sent">{{ summarySentence }}</p>
+      <button type="button" class="lnk" @click="$emit('back')">
+        <i class="fa-solid fa-pen"></i> {{ isEnglish ? "Edit" : "Sửa" }}
+      </button>
     </div>
 
-    <div class="mb-4">
-      <label class="field-label" for="rv-voucher">{{ isEnglish ? "Voucher code" : "Mã giảm giá" }}</label>
-      <div v-if="!appliedVoucher" class="voucher-row">
+    <div class="box">
+      <h4>{{ isEnglish ? "Notes for the restaurant" : "Ghi chú cho nhà hàng" }}</h4>
+      <div class="fld">
+        <textarea
+          v-model="form.notes"
+          rows="3"
+          :aria-label="isEnglish ? 'Notes' : 'Ghi chú'"
+          :placeholder="isEnglish ? 'Allergies, baby chair, birthday cake…' : 'Dị ứng, ghế trẻ em, bánh sinh nhật…'"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="box">
+      <h4>{{ isEnglish ? "Promo code" : "Mã giảm giá" }}</h4>
+      <div v-if="appliedVoucher" class="alert ok vch">
+        <i class="fa-solid fa-ticket"></i>
+        <span>
+          <b>{{ appliedVoucher.code }}</b> · −{{ voucherDiscount.toLocaleString("vi-VN") }}đ
+        </span>
+        <button type="button" class="lnk" @click="handleRemoveVoucher">{{ isEnglish ? "Remove" : "Bỏ mã" }}</button>
+      </div>
+      <form v-else class="vrow" @submit.prevent="handleApplyVoucher">
         <input
-          id="rv-voucher"
           v-model="voucherInput"
           type="text"
-          class="form-control voucher-input"
-          :disabled="checkingVoucher"
-          :aria-invalid="!!voucherError"
-          :aria-describedby="voucherError ? 'rv-voucher-err' : undefined"
-          autocomplete="off"
-          @keyup.enter="handleApplyVoucher"
+          :aria-label="isEnglish ? 'Promo code' : 'Mã giảm giá'"
+          :placeholder="isEnglish ? 'Enter code' : 'Nhập mã'"
+          autocapitalize="characters"
         />
-        <button
-          type="button"
-          class="btn btn-outline-dark"
-          :disabled="!voucherInput.trim() || checkingVoucher"
-          @click="handleApplyVoucher"
-        >
-          <span v-if="checkingVoucher" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-          <span v-else>{{ isEnglish ? "Apply" : "Áp dụng" }}</span>
+        <button type="submit" class="btn ghost" :disabled="checkingVoucher || !voucherInput.trim()">
+          <span v-if="checkingVoucher" class="spinner-border spinner-border-sm"></span>
+          <template v-else>{{ isEnglish ? "Apply" : "Áp dụng" }}</template>
         </button>
-      </div>
-      <div v-else class="voucher-on">
-        <div>
-          <strong>{{ appliedVoucher.code }}</strong>
-          <span
-            >{{ appliedVoucher.title }}, {{ isEnglish ? "saves" : "giảm" }}
-            {{ (voucherDiscount || 0).toLocaleString("vi-VN") }}đ</span
-          >
-        </div>
-        <button type="button" class="link-inline" @click="handleRemoveVoucher">
-          {{ isEnglish ? "Remove" : "Bỏ mã" }}
-        </button>
-      </div>
-      <small v-if="voucherError" id="rv-voucher-err" class="voucher-err" role="alert">{{ voucherError }}</small>
+      </form>
+      <p v-if="voucherError" class="v-err" role="alert">{{ voucherError }}</p>
     </div>
 
-    <dl class="bill">
-      <div class="bill-row">
-        <dt>{{ isEnglish ? "Table deposit" : "Cọc giữ bàn" }}</dt>
-        <dd>{{ baseDeposit.toLocaleString("vi-VN") }}đ</dd>
+    <div class="box sum">
+      <span class="kick">{{ isEnglish ? "Deposit" : "Tiền cọc" }}</span>
+      <div v-if="preOrderTotal > 0" class="r">
+        <span>{{ isEnglish ? "Pre-order (50%)" : "Món đặt trước (50%)" }}</span>
+        <b>{{ Math.round(preOrderTotal * 0.5).toLocaleString("vi-VN") }}đ</b>
       </div>
-      <div v-if="preOrderTotal > 0" class="bill-row">
-        <dt>{{ isEnglish ? "Pre-order deposit (50%)" : "Cọc món đặt trước (50%)" }}</dt>
-        <dd>{{ (preOrderTotal * 0.5).toLocaleString("vi-VN") }}đ</dd>
+      <div v-if="baseDeposit > 0" class="r">
+        <span>{{ isEnglish ? "Table hold" : "Giữ bàn" }}</span>
+        <b>{{ baseDeposit.toLocaleString("vi-VN") }}đ</b>
       </div>
-      <div v-if="voucherDiscount > 0" class="bill-row discount">
-        <dt>{{ isEnglish ? "Voucher" : "Mã giảm giá" }} {{ appliedVoucher?.code }}</dt>
-        <dd>−{{ voucherDiscount.toLocaleString("vi-VN") }}đ</dd>
+      <div v-if="voucherDiscount > 0" class="r">
+        <span>{{ isEnglish ? "Promo" : "Giảm giá" }}</span>
+        <b class="disc">−{{ voucherDiscount.toLocaleString("vi-VN") }}đ</b>
       </div>
-      <div class="bill-row total">
-        <dt>{{ isEnglish ? "Deposit to pay now" : "Cọc cần chuyển khoản" }}</dt>
-        <dd>{{ finalDeposit.toLocaleString("vi-VN") }}đ</dd>
+      <div class="r t">
+        <span>{{ isEnglish ? "Pay now" : "Cần cọc" }}</span>
+        <b>{{ finalDeposit > 0 ? finalDeposit.toLocaleString("vi-VN") + "đ" : isEnglish ? "Free" : "Miễn phí" }}</b>
       </div>
-    </dl>
-    <p class="bill-note">
-      {{
-        finalDeposit > 0
-          ? isEnglish
-            ? "You pay by VietQR on the next screen. The deposit comes off your final bill."
-            : "Bạn chuyển khoản qua VietQR ở màn hình kế tiếp. Tiền cọc được trừ vào hóa đơn cuối."
-          : isEnglish
-            ? "No deposit needed for this booking."
-            : "Đơn này không cần đặt cọc."
-      }}
-    </p>
+      <p class="small muted note">
+        {{
+          finalDeposit > 0
+            ? isEnglish
+              ? "The deposit is deducted from your bill. Pay by bank transfer after booking."
+              : "Tiền cọc được trừ vào hóa đơn. Chuyển khoản sau khi đặt."
+            : isEnglish
+              ? "No deposit needed for this booking."
+              : "Đặt bàn này không cần cọc."
+        }}
+      </p>
+    </div>
 
-    <div v-if="error" class="alert alert-danger py-2 px-3 small mb-4" role="alert">{{ error }}</div>
+    <div v-if="error" class="alert err" role="alert">
+      <i class="fa-solid fa-circle-exclamation"></i> <span>{{ error }}</span>
+    </div>
 
-    <div class="panel-actions">
-      <button type="button" @click="$emit('back')" class="btn btn-outline-dark">
-        {{ isEnglish ? "Back" : "Quay lại" }}
+    <div class="bk-act">
+      <button type="button" class="btn ghost" :disabled="loading" @click="$emit('back')">
+        <i class="fa-solid fa-arrow-left"></i> {{ isEnglish ? "Back" : "Quay lại" }}
       </button>
-      <button type="button" @click="handleSubmit" :disabled="loading" class="btn btn-danger btn-lg px-4">
-        <span v-if="loading" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-        {{ isEnglish ? "Book this table" : "Đặt bàn" }}
+      <button type="button" class="btn pri lg" :disabled="loading" @click="handleSubmit">
+        <span v-if="loading" class="spinner-border spinner-border-sm"></span>
+        <i v-else class="fa-solid fa-check"></i>
+        {{ isEnglish ? "Confirm booking" : "Xác nhận đặt bàn" }}
       </button>
     </div>
   </div>
@@ -232,112 +221,61 @@ const handleSubmit = () => {
 </script>
 
 <style scoped>
-.confirm-line {
-  font-size: 1.0625rem;
-  color: var(--cham);
-  background: var(--suong);
-  border-left: 4px solid var(--cham);
-  border-radius: var(--r-sm);
-  padding: 0.75rem 1rem;
-  margin: 0 0 1.5rem;
+.sent {
+  font-family: var(--fd);
+  font-size: 20px;
+  line-height: 1.4;
+  margin: 4px 0 8px;
 }
-.optional {
-  font-weight: 400;
-  color: var(--muted);
-}
-.voucher-row .btn {
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.voucher-row {
-  display: flex;
-  gap: 0.5rem;
-  max-width: 420px;
-}
-.voucher-input {
-  text-transform: uppercase;
-  font-weight: 600;
-}
-.voucher-on {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  max-width: 420px;
-  padding: 0.6rem 0.85rem;
-  border: 1px solid var(--mien-nam);
-  background: #ecf5ef;
-  border-radius: var(--r-sm);
-  font-size: 0.9375rem;
-}
-.voucher-on strong {
-  color: var(--mien-nam);
-  margin-right: 0.4rem;
-}
-.voucher-on span {
-  color: var(--cham);
-}
-.voucher-err {
-  display: block;
-  margin-top: 0.35rem;
-  color: var(--cua-dark);
-  font-size: 0.875rem;
-}
-.link-inline {
+.lnk {
   border: 0;
   background: none;
   padding: 0;
-  color: var(--cua);
-  font-weight: 600;
-  font-size: 0.875rem;
+  color: var(--son);
+  font-weight: 700;
+  font-size: 14px;
+}
+.lnk:hover {
   text-decoration: underline;
-  text-underline-offset: 3px;
-  white-space: nowrap;
 }
-
-.bill {
-  margin: 0;
-  max-width: 420px;
+.fld textarea {
+  width: 100%;
+  resize: vertical;
 }
-.bill-row {
+.vrow {
   display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.4rem 0;
-  font-size: 0.9375rem;
+  gap: 8px;
 }
-.bill-row dt {
-  font-weight: 400;
-  color: var(--muted);
+.vrow input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-sm);
+  font: inherit;
+  text-transform: uppercase;
 }
-.bill-row dd {
+.vrow input:focus {
+  outline: none;
+  border-color: var(--son);
+}
+.vch {
   margin: 0;
-  color: var(--cham);
-  font-variant-numeric: tabular-nums;
+  align-items: center;
 }
-.bill-row.discount dt,
-.bill-row.discount dd {
-  color: var(--mien-nam);
-  font-weight: 600;
+.vch span {
+  flex: 1;
 }
-.bill-row.total {
-  border-top: 2px solid var(--cham);
-  margin-top: 0.35rem;
-  padding-top: 0.6rem;
+.v-err {
+  color: var(--do);
+  font-size: 13px;
+  margin: 8px 0 0;
 }
-.bill-row.total dt {
-  color: var(--cham);
-  font-weight: 700;
+.disc {
+  color: var(--la);
 }
-.bill-row.total dd {
-  color: var(--cua);
-  font-weight: 700;
-  font-size: 1.25rem;
-}
-.bill-note {
-  max-width: 420px;
-  font-size: 0.875rem;
-  color: var(--muted);
-  margin: 0.35rem 0 1.5rem;
+.note {
+  margin: 10px 0 0;
 }
 </style>

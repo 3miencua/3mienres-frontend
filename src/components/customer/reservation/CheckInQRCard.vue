@@ -1,71 +1,36 @@
 <template>
-  <div class="check-in-qr-card p-3 p-md-4 bg-white rounded-4 border border-danger border-opacity-40 text-center shadow-2xs">
-    <div
-      class="d-inline-flex align-items-center gap-1.5 px-3 py-1 bg-danger bg-opacity-10 text-danger rounded-pill fw-bold fs-8 mb-2"
-    >
-      <i class="fa-solid fa-qrcode"></i>
-      {{ isEnglish ? "Check-in QR Pass" : "Mã QR Check-in Nhận Bàn" }}
-    </div>
-
-    <h5 class="fw-bold text-dark mb-1 brand-font">
-      {{ reservationCode }}
-    </h5>
-
-    <p v-if="showDescription" class="small text-muted mb-3 fs-8">
+  <div class="ciq">
+    <span class="tag"><i class="fa-solid fa-qrcode"></i> {{ isEnglish ? "Check-in pass" : "Mã QR check-in" }}</span>
+    <b class="cd">{{ reservationCode }}</b>
+    <p v-if="showDescription" class="small muted">
       {{
         isEnglish
-          ? "Show this QR code at reception desk for instant 3-second check-in"
-          : "Xuất trình hoặc gửi ảnh mã QR này tại quầy để check-in nhận bàn trong 3 giây"
+          ? "Show this code at the door and you are seated in seconds."
+          : "Đưa mã này cho nhân viên đón để nhận bàn trong vài giây."
       }}
     </p>
 
-    <!-- QR Image Box -->
-    <div class="d-flex justify-content-center mb-3">
-      <div class="p-2.5 bg-light rounded-4 border shadow-2xs d-inline-block">
-        <img
-          :src="`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(reservationCode)}`"
-          :alt="reservationCode"
-          class="img-fluid rounded-3 bg-white p-2 border"
-          :style="{ width: qrSize + 'px', height: qrSize + 'px' }"
-        />
-      </div>
+    <div class="qr" :style="{ width: qrSize + 20 + 'px', height: qrSize + 20 + 'px' }">
+      <img v-if="qrUrl" :src="qrUrl" :alt="(isEnglish ? 'QR code for ' : 'Mã QR của đơn ') + reservationCode" />
+      <span v-else class="spinner-border spinner-border-sm" aria-hidden="true"></span>
     </div>
 
-    <!-- Download Buttons -->
-    <div class="d-flex justify-content-center gap-2 flex-wrap">
-      <button
-        type="button"
-        @click="handleDownloadCard"
-        class="btn btn-danger rounded-pill px-3 py-1.5 fw-semibold fs-8 shadow-sm"
-        :disabled="downloading"
-      >
-        <i class="fa-solid fa-download me-1"></i>
-        {{
-          downloading
-            ? isEnglish
-              ? "Generating..."
-              : "Đang tạo..."
-            : isEnglish
-              ? "Download Card (PNG)"
-              : "Tải Thẻ Check-in (PNG)"
-        }}
+    <div class="acts">
+      <button type="button" class="btn pri sm" :disabled="downloading" @click="handleDownloadCard">
+        <span v-if="downloading" class="spinner-border spinner-border-sm"></span>
+        <i v-else class="fa-solid fa-download"></i>
+        {{ isEnglish ? "Save pass" : "Tải thẻ check-in" }}
       </button>
-
-      <button
-        type="button"
-        @click="handleDownloadSimpleQR"
-        class="btn btn-outline-secondary rounded-pill px-3 py-1.5 fw-semibold fs-8"
-      >
-        <i class="fa-solid fa-file-image me-1"></i>
-        {{ isEnglish ? "QR Only" : "Tải Ảnh QR" }}
+      <button type="button" class="btn ghost sm" @click="handleDownloadSimpleQR">
+        <i class="fa-solid fa-image"></i> {{ isEnglish ? "QR only" : "Chỉ ảnh QR" }}
       </button>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from "vue";
-import { downloadCheckInCard, downloadSimpleQR } from "../../../utils/qrHelper";
+import { ref, watch } from "vue";
+import { downloadCheckInCard, downloadSimpleQR, generateQRCodeDataUrl } from "../../../utils/qrHelper";
 import { toast } from "../../../composables/useToast";
 
 const props = defineProps({
@@ -87,8 +52,19 @@ const props = defineProps({
   },
 });
 
-const reservationCode = props.reservation?.reservationCode || "";
+const reservationCode = ref("");
+const qrUrl = ref("");
 const downloading = ref(false);
+
+// Tạo QR ngay trên máy khách: mã đặt bàn không đi qua dịch vụ bên ngoài
+watch(
+  () => props.reservation?.reservationCode,
+  async (code) => {
+    reservationCode.value = code || "";
+    qrUrl.value = code ? await generateQRCodeDataUrl(code, { width: props.qrSize * 2, darkColor: "#2b1d14" }) : "";
+  },
+  { immediate: true },
+);
 
 const handleDownloadCard = async () => {
   if (!props.reservation) return;
@@ -96,28 +72,71 @@ const handleDownloadCard = async () => {
   try {
     const ok = await downloadCheckInCard(props.reservation);
     if (ok) {
-      toast.success(props.isEnglish ? "Check-in Card downloaded!" : "Đã tải Thẻ Check-in QR thành công!");
+      toast.success(props.isEnglish ? "Check-in pass saved" : "Đã tải thẻ check-in");
     } else {
-      toast.error(props.isEnglish ? "Failed to generate card image." : "Lỗi khi tạo ảnh thẻ Check-in.");
+      toast.error(props.isEnglish ? "Could not create the image." : "Không tạo được ảnh thẻ check-in.");
     }
   } catch (err) {
-    toast.error(err.message || "Lỗi tải ảnh");
+    toast.error(err.message || (props.isEnglish ? "Download failed" : "Lỗi tải ảnh"));
   } finally {
     downloading.value = false;
   }
 };
 
 const handleDownloadSimpleQR = async () => {
-  if (!reservationCode) return;
-  const ok = await downloadSimpleQR(reservationCode);
-  if (ok) {
-    toast.success(props.isEnglish ? "QR image downloaded!" : "Đã tải ảnh mã QR!");
-  }
+  if (!reservationCode.value) return;
+  const ok = await downloadSimpleQR(reservationCode.value);
+  if (ok) toast.success(props.isEnglish ? "QR image saved" : "Đã tải ảnh mã QR");
 };
 </script>
 
 <style scoped>
-.shadow-2xs {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+.ciq {
+  text-align: center;
+  padding: 18px 16px;
+  border: 1.5px dashed var(--line);
+  border-radius: var(--r-md);
+  background: #fff;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--son-l);
+  color: var(--son);
+  font-size: 12px;
+  font-weight: 700;
+}
+.cd {
+  display: block;
+  font-family: var(--fd);
+  font-size: 22px;
+  letter-spacing: 0.06em;
+  margin: 8px 0 2px;
+}
+.small {
+  margin: 0 0 4px;
+}
+.qr {
+  display: grid;
+  place-items: center;
+  margin: 12px auto 14px;
+  padding: 10px;
+  border-radius: var(--r-sm);
+  background: var(--gao);
+}
+.qr img {
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  background: #fff;
+}
+.acts {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 </style>

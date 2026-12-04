@@ -5,9 +5,13 @@
       <span v-if="soldOut" class="soldout">{{ isEn ? "Sold out today" : "Tạm hết hôm nay" }}</span>
     </router-link>
     <span v-if="dish.isFeatured" class="bdg">{{ isEn ? "Chef picks" : "Bếp trưởng gợi ý" }}</span>
+    <button type="button" :class="['wish', { on: isFav }]" :aria-label="favLabel" :aria-pressed="isFav" @click="toggleFav">
+      <i :class="[isFav ? 'fa-solid' : 'fa-regular', 'fa-heart']"></i>
+    </button>
     <div class="bd">
       <span class="reg" :style="{ color: `var(--${regionKey || 'gom'})` }">
-        <i class="dot" aria-hidden="true"></i>{{ regionLabel }}
+        <i class="dot" aria-hidden="true"></i>{{ regionLabel
+        }}<template v-if="showCategory && categoryName"> · {{ categoryName }}</template>
       </span>
       <h3>
         <router-link :to="link">{{ dish.name }}</router-link>
@@ -35,11 +39,20 @@
 
 <script setup>
 import { computed } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { useAuthStore } from "../../stores/authStore";
 import { useLangStore } from "../../stores/langStore";
+import { toast } from "../../composables/useToast";
 import { getImageUrl, onImgError } from "../../utils/imageHelper";
 
-const props = defineProps({ dish: { type: Object, required: true } });
+const props = defineProps({
+  dish: { type: Object, required: true },
+  showCategory: { type: Boolean, default: false },
+});
+const authStore = useAuthStore();
 const langStore = useLangStore();
+const route = useRoute();
+const router = useRouter();
 const isEn = computed(() => langStore.isEnglish);
 
 const KEY = { Bắc: "bac", Trung: "trung", Nam: "nam" };
@@ -54,7 +67,34 @@ const regionLabel = computed(() =>
       ? "House special"
       : "Món nhà làm",
 );
-const soldOut = computed(() => props.dish.availability === false);
+const soldOut = computed(() => props.dish.availability === false || (!!props.dish.status && props.dish.status !== "AVAILABLE"));
+const categoryName = computed(() => (typeof props.dish.category === "object" ? props.dish.category?.name : ""));
+
+// Yêu thích — chưa đăng nhập thì chuyển sang trang đăng nhập
+const isFav = computed(() => authStore.isFavorite(props.dish.id));
+const favLabel = computed(
+  () =>
+    (isFav.value
+      ? isEn.value
+        ? "Remove from favourites: "
+        : "Bỏ yêu thích: "
+      : isEn.value
+        ? "Add to favourites: "
+        : "Yêu thích: ") + props.dish.name,
+);
+const toggleFav = async () => {
+  if (!authStore.isAuthenticated) {
+    toast.info(isEn.value ? "Sign in to save favourite dishes." : "Đăng nhập để lưu món yêu thích.");
+    router.push({ path: "/login", query: { redirect: route.fullPath } });
+    return;
+  }
+  try {
+    const res = await authStore.toggleFavorite(props.dish.id);
+    toast.success(res.message);
+  } catch (err) {
+    toast.error(err.message);
+  }
+};
 const finalPrice = computed(() => props.dish.discountPrice || props.dish.price || 0);
 const link = computed(() => (props.dish.slug ? `/mon-an/${props.dish.slug}` : "/thuc-don"));
 const fmt = (n) => `${Number(n).toLocaleString("vi-VN")}đ`;
@@ -113,6 +153,27 @@ const fmt = (n) => `${Number(n).toLocaleString("vi-VN")}đ`;
   border-radius: 20px;
   background: var(--nghe);
   color: var(--muc);
+}
+.wish {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 0;
+  background: #fff;
+  color: var(--muc);
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-1);
+  transition: transform 0.15s;
+}
+.wish:hover {
+  transform: scale(1.08);
+}
+.wish.on {
+  color: var(--son);
 }
 .bd {
   padding: 14px 16px 16px;

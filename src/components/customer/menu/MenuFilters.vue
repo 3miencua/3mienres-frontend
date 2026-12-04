@@ -1,66 +1,61 @@
 <template>
-  <aside class="menu-filters" :aria-label="isEn ? 'Filter dishes' : 'Lọc món'">
-    <div class="search-box">
+  <aside class="flt" :aria-label="isEn ? 'Filter dishes' : 'Bộ lọc'">
+    <div class="srch">
       <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
       <input
         v-model="search"
         type="search"
-        class="form-control"
         :aria-label="isEn ? 'Search dishes' : 'Tìm món'"
-        :placeholder="isEn ? 'Search a dish or ingredient' : 'Tìm tên món, nguyên liệu'"
+        :placeholder="isEn ? 'Dish or ingredient…' : 'Tên món, nguyên liệu…'"
       />
-      <button
-        v-if="search"
-        type="button"
-        class="search-clear"
-        @click="$emit('clear-search')"
-        :aria-label="isEn ? 'Clear search' : 'Xóa tìm kiếm'"
-      >
+      <button v-if="search" type="button" :aria-label="isEn ? 'Clear search' : 'Xóa tìm kiếm'" @click="$emit('clear-search')">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
 
-    <h2 class="filter-heading">{{ isEn ? "Region" : "Miền" }}</h2>
-    <div class="region-filter" role="radiogroup" :aria-label="isEn ? 'Region' : 'Miền'">
-      <button
-        v-for="r in REGION_OPTIONS"
-        :key="r.value || 'all'"
-        type="button"
-        role="radio"
-        :aria-checked="region === r.value"
-        :class="['region-opt', r.cls, { on: region === r.value }]"
-        @click="region = r.value"
-      >
-        <span class="region-opt-name">{{ isEn ? r.en : r.vi }}</span>
-        <span class="region-opt-count">{{ regionCount(r.value) }}</span>
-      </button>
-    </div>
+    <fieldset>
+      <legend>{{ isEn ? "Region" : "Miền" }}</legend>
+      <label v-for="r in REGION_OPTIONS" :key="r.value || 'all'">
+        <input v-model="region" type="radio" name="flt-rg" :value="r.value" />
+        <i v-if="r.value" :class="['rdot', KEY[r.value]]" aria-hidden="true"></i>
+        {{ isEn ? r.en : r.vi }}
+        <span class="cnt">{{ regionCount(r.value) }}</span>
+      </label>
+    </fieldset>
 
-    <template v-if="categories.length">
-      <h2 class="filter-heading">{{ isEn ? "Category" : "Danh mục" }}</h2>
-      <div class="cat-filter">
-        <button
-          type="button"
-          :class="['cat-opt', { on: category === '' }]"
-          :aria-pressed="category === ''"
-          @click="category = ''"
-        >
-          <span>{{ isEn ? "All categories" : "Tất cả" }}</span>
-          <span class="cat-count">{{ categoryCount("") }}</span>
-        </button>
-        <button
-          v-for="cat in categories"
-          :key="cat.id"
-          type="button"
-          :class="['cat-opt', { on: category === cat.id }]"
-          :aria-pressed="category === cat.id"
-          @click="category = cat.id"
-        >
-          <span>{{ cat.name }}</span>
-          <span class="cat-count">{{ categoryCount(cat.id) }}</span>
-        </button>
-      </div>
-    </template>
+    <fieldset v-if="categories.length">
+      <legend>{{ isEn ? "Category" : "Loại món" }}</legend>
+      <label>
+        <input v-model="category" type="radio" name="flt-cat" value="" />
+        {{ isEn ? "All categories" : "Tất cả" }}
+        <span class="cnt">{{ categoryCount("") }}</span>
+      </label>
+      <label v-for="cat in categories" :key="cat.id">
+        <input v-model="category" type="radio" name="flt-cat" :value="cat.id" />
+        {{ cat.name }}
+        <span class="cnt">{{ categoryCount(cat.id) }}</span>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>{{ isEn ? "Options" : "Tùy chọn" }}</legend>
+      <label>
+        <input v-model="onlyAvailable" type="checkbox" />
+        {{ isEn ? "Available today only" : "Chỉ món còn hôm nay" }}
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>{{ isEn ? "Price" : "Giá" }}</legend>
+      <label v-for="p in PRICE_OPTIONS" :key="p.value">
+        <input v-model="price" type="radio" name="flt-pr" :value="p.value" />
+        {{ isEn ? p.en : p.vi }}
+      </label>
+    </fieldset>
+
+    <button type="button" class="btn ghost sm block" @click="$emit('reset')">
+      {{ isEn ? "Clear filters" : "Xóa bộ lọc" }}
+    </button>
   </aside>
 </template>
 
@@ -73,14 +68,24 @@ const props = defineProps({
   dishes: { type: Array, default: () => [] },
   categories: { type: Array, default: () => [] },
 });
-defineEmits(["clear-search"]);
+defineEmits(["clear-search", "reset"]);
 
 const search = defineModel("search", { type: String, default: "" });
 const region = defineModel("region", { type: String, default: "" });
 const category = defineModel("category", { type: [String, Number], default: "" });
+const price = defineModel("price", { type: String, default: "" });
+const onlyAvailable = defineModel("onlyAvailable", { type: Boolean, default: false });
 
 const langStore = useLangStore();
 const isEn = computed(() => langStore.isEnglish);
+
+const KEY = { Bắc: "bac", Trung: "trung", Nam: "nam" };
+const PRICE_OPTIONS = [
+  { value: "", vi: "Mọi mức giá", en: "Any price" },
+  { value: "lt80", vi: "Dưới 80.000đ", en: "Under 80,000đ" },
+  { value: "80-150", vi: "80.000 – 150.000đ", en: "80,000 – 150,000đ" },
+  { value: "gt150", vi: "Trên 150.000đ", en: "Over 150,000đ" },
+];
 
 // Số món của mỗi lựa chọn, tính theo bộ lọc còn lại
 const regionCount = (r) =>
@@ -91,170 +96,106 @@ const categoryCount = (catId) =>
 </script>
 
 <style scoped>
-.menu-filters {
+.flt {
   position: sticky;
   top: 96px;
 }
-.search-box {
+.srch {
   position: relative;
-  margin-bottom: 1.75rem;
 }
-.search-box > i {
+.srch > i {
   position: absolute;
-  left: 0.85rem;
+  left: 12px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--muted);
+  color: var(--mut);
   pointer-events: none;
 }
-.search-box .form-control {
-  padding-left: 2.4rem;
-  padding-right: 2.2rem;
-  height: 44px;
+.srch input {
+  width: 100%;
+  height: 42px;
+  padding: 0 34px 0 36px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-sm);
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
 }
-.search-box input[type="search"]::-webkit-search-cancel-button {
+.srch input:focus {
+  outline: none;
+  border-color: var(--son);
+}
+.srch input::-webkit-search-cancel-button {
   display: none;
 }
-.search-clear {
+.srch button {
   position: absolute;
-  right: 0.35rem;
+  right: 6px;
   top: 50%;
   transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
   border: 0;
-  background: transparent;
-  color: var(--muted);
-  width: 32px;
-  height: 32px;
-  border-radius: var(--r-sm);
+  border-radius: 50%;
+  background: none;
+  color: var(--mut);
 }
-.search-clear:hover {
-  color: var(--cua);
+.srch button:hover {
+  background: var(--gao);
 }
-
-.filter-heading {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--muted);
-  margin: 0 0 0.6rem;
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
 }
-
-.region-filter {
-  display: grid;
-  gap: 0.35rem;
-  margin-bottom: 1.75rem;
+legend {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--mut);
+  margin: 18px 0 8px;
+  padding: 0;
 }
-.region-opt {
-  --region: var(--cham);
+label {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  border: 1px solid var(--line);
-  border-left: 5px solid var(--region);
-  background: var(--vo-so);
-  border-radius: var(--r-sm);
-  padding: 0.6rem 0.8rem;
-  font-weight: 600;
-  color: var(--cham);
-  text-align: left;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease;
+  gap: 8px;
+  padding: 5px 0;
+  font-size: 14px;
+  cursor: pointer;
 }
-.region-opt:hover {
-  border-color: var(--region);
+label input {
+  accent-color: var(--son);
+  width: 16px;
+  height: 16px;
+  margin: 0;
 }
-.region-opt.on {
-  background: var(--region);
-  border-color: var(--region);
-  color: #fff;
+.cnt {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--mut);
 }
-.region-opt.region-trung.on {
-  color: var(--cham-deep);
+.rdot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
 }
-.region-opt-count {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  opacity: 0.75;
-  font-variant-numeric: tabular-nums;
+.rdot.bac {
+  background: var(--bac);
 }
-
-.cat-filter {
-  display: grid;
-  gap: 0.1rem;
+.rdot.trung {
+  background: var(--trung);
 }
-.cat-opt {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-  border: 0;
-  background: transparent;
-  text-align: left;
-  padding: 0.45rem 0.6rem;
-  border-radius: var(--r-sm);
-  color: var(--cham);
+.rdot.nam {
+  background: var(--nam);
 }
-.cat-opt:hover {
-  background: rgba(28, 42, 74, 0.06);
+.btn.block {
+  margin-top: 16px;
 }
-.cat-opt.on {
-  background: var(--cua-soft);
-  color: var(--cua-dark);
-  font-weight: 600;
-}
-.cat-count {
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 991.98px) {
-  .menu-filters {
+@media (max-width: 960px) {
+  .flt {
     position: static;
-  }
-  .search-box {
-    margin-bottom: 1rem;
-  }
-  .filter-heading {
-    display: none;
-  }
-  .region-filter {
-    grid-template-columns: repeat(4, 1fr);
-    margin-bottom: 0.75rem;
-  }
-  .region-opt {
-    border-left-width: 1px;
-    border-top: 4px solid var(--region);
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
-    padding: 0.5rem 0.6rem;
-    font-size: 0.875rem;
-  }
-  .cat-filter {
-    display: flex;
-    overflow-x: auto;
-    gap: 0.35rem;
-    padding-bottom: 0.25rem;
-    scrollbar-width: none;
-  }
-  .cat-filter::-webkit-scrollbar {
-    display: none;
-  }
-  .cat-opt {
-    flex-shrink: 0;
-    border: 1px solid var(--line);
-    background: var(--vo-so);
-    white-space: nowrap;
-  }
-  .cat-opt.on {
-    border-color: var(--cua);
-  }
-}
-
-@media (max-width: 575.98px) {
-  .region-filter {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 </style>

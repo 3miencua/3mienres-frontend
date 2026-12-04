@@ -51,25 +51,26 @@ const isEn = computed(() => langStore.isEnglish);
   flex-wrap: wrap;
   gap: 0.35rem;
   justify-content: center;
-  margin-top: 2.5rem;
+  margin-top: 32px;
 }
 .pager-btn {
   min-width: 40px;
   height: 40px;
   padding: 0 0.6rem;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--line);
-  background: var(--vo-so);
-  color: var(--cham);
-  font-weight: 600;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--muc);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .pager-btn:hover:not(:disabled) {
-  border-color: var(--cham);
+  border-color: var(--son);
+  color: var(--son);
 }
 .pager-btn.on {
-  background: var(--cham);
-  border-color: var(--cham);
+  background: var(--son);
+  border-color: var(--son);
   color: #fff;
 }
 .pager-btn:disabled {

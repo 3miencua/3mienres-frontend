@@ -1,128 +1,125 @@
 <template>
-  <div class="step-panel">
-    <h2 class="panel-title">{{ isEnglish ? "What is the occasion?" : "Bạn đặt bàn cho dịp gì?" }}</h2>
-
-    <div class="type-grid" role="radiogroup" :aria-label="isEnglish ? 'Booking type' : 'Loại đặt bàn'">
-      <button
-        type="button"
-        role="radio"
-        :aria-checked="form.type === 'NORMAL'"
-        :class="['type-opt', { on: form.type === 'NORMAL' }]"
-        @click="selectBookingType('NORMAL')"
-      >
-        <span class="type-name">{{ isEnglish ? "A regular meal" : "Bữa ăn thường" }}</span>
-        <span class="type-desc">{{
-          isEnglish
-            ? "Family, friends, lunch or dinner. Table held for 2 hours."
-            : "Gia đình, bạn bè, bữa trưa hay tối. Giữ bàn 2 tiếng."
-        }}</span>
-      </button>
-      <button
-        type="button"
-        role="radio"
-        :aria-checked="form.type === 'EVENT'"
-        :class="['type-opt', { on: form.type === 'EVENT' }]"
-        @click="selectBookingType('EVENT')"
-      >
-        <span class="type-name">{{ isEnglish ? "A party or event" : "Tiệc, sự kiện" }}</span>
-        <span class="type-desc">{{
-          isEnglish
-            ? "Birthdays, company dinners, year-end parties. 3 to 8 hours."
-            : "Sinh nhật, thôi nôi, liên hoan công ty, tất niên. Từ 3 đến 8 tiếng."
-        }}</span>
-      </button>
-    </div>
-
-    <div v-if="form.type === 'EVENT'" class="duration">
-      <p class="field-label" id="dur-label">{{ isEnglish ? "How long will the party run?" : "Tiệc kéo dài bao lâu?" }}</p>
-      <div class="chip-row" role="radiogroup" aria-labelledby="dur-label">
-        <button
-          v-for="d in durationOptions"
-          :key="d.minutes"
-          type="button"
-          role="radio"
-          :aria-checked="form.durationMinutes === d.minutes"
-          :class="['chip', { on: form.durationMinutes === d.minutes }]"
-          @click="form.durationMinutes = d.minutes"
-        >
-          {{ isEnglish ? d.en : d.label }}
-        </button>
-      </div>
-    </div>
-
-    <h2 class="panel-title mt-4">{{ isEnglish ? "Who is booking?" : "Ai là người đặt?" }}</h2>
-    <div class="row g-3 mb-4">
-      <div class="col-md-6">
-        <label class="field-label" for="rv-name">{{ isEnglish ? "Full name" : "Họ và tên" }}</label>
-        <input id="rv-name" v-model="form.customerName" type="text" class="form-control" autocomplete="name" required />
-      </div>
-      <div class="col-md-6">
-        <label class="field-label" for="rv-phone">{{ isEnglish ? "Phone number" : "Số điện thoại" }}</label>
-        <input
-          id="rv-phone"
-          v-model="form.customerPhone"
-          type="tel"
-          class="form-control"
-          autocomplete="tel"
-          inputmode="tel"
-          required
-        />
-      </div>
-      <div class="col-md-6">
-        <label class="field-label" for="rv-guests">{{ isEnglish ? "Number of guests" : "Số khách" }}</label>
-        <div class="stepper">
+  <div>
+    <div class="box">
+      <h4><i class="fa-solid fa-champagne-glasses"></i> {{ isEnglish ? "Occasion" : "Dịp đặt bàn" }}</h4>
+      <label class="opt">
+        <input type="radio" name="bk-type" :checked="form.type === 'NORMAL'" @change="selectBookingType('NORMAL')" />
+        <span class="grow">
+          <b>{{ isEnglish ? "A regular meal" : "Bữa ăn thường" }}</b>
+          <small>{{
+            isEnglish
+              ? "Family, friends, lunch or dinner. Table held for 2 hours."
+              : "Gia đình, bạn bè, bữa trưa hay tối. Giữ bàn 2 tiếng."
+          }}</small>
+        </span>
+      </label>
+      <label class="opt">
+        <input type="radio" name="bk-type" :checked="form.type === 'EVENT'" @change="selectBookingType('EVENT')" />
+        <span class="grow">
+          <b>{{ isEnglish ? "A party or event" : "Tiệc, sự kiện" }}</b>
+          <small>{{
+            isEnglish
+              ? "Birthdays, company dinners, year-end parties. 3 to 8 hours."
+              : "Sinh nhật, thôi nôi, liên hoan công ty, tất niên. Từ 3 đến 8 tiếng."
+          }}</small>
+        </span>
+      </label>
+      <div v-if="form.type === 'EVENT'" class="fld dur">
+        <label id="dur-label">{{ isEnglish ? "How long will the party run?" : "Tiệc kéo dài bao lâu?" }}</label>
+        <div class="chips" role="radiogroup" aria-labelledby="dur-label">
           <button
+            v-for="d in durationOptions"
+            :key="d.minutes"
             type="button"
-            class="stepper-btn"
-            :disabled="form.guestsCount <= 1"
-            :aria-label="isEnglish ? 'One fewer guest' : 'Bớt một khách'"
-            @click="form.guestsCount > 1 ? form.guestsCount-- : null"
+            role="radio"
+            :aria-checked="form.durationMinutes === d.minutes"
+            :class="['chip', { on: form.durationMinutes === d.minutes }]"
+            @click="form.durationMinutes = d.minutes"
           >
-            <i class="fa-solid fa-minus"></i>
-          </button>
-          <input
-            id="rv-guests"
-            v-model.number="form.guestsCount"
-            type="number"
-            min="1"
-            max="100"
-            class="form-control stepper-input"
-            required
-          />
-          <button
-            type="button"
-            class="stepper-btn"
-            :aria-label="isEnglish ? 'One more guest' : 'Thêm một khách'"
-            @click="form.guestsCount++"
-          >
-            <i class="fa-solid fa-plus"></i>
+            {{ isEnglish ? d.en : d.label }}
           </button>
         </div>
       </div>
-      <div class="col-md-6">
-        <label class="field-label" for="rv-email">
-          {{ isEnglish ? "Email" : "Email" }} <span class="optional">{{ isEnglish ? "(optional)" : "(không bắt buộc)" }}</span>
-        </label>
+    </div>
+
+    <div class="box">
+      <h4><i class="fa-solid fa-users"></i> {{ isEnglish ? "Guests" : "Số khách" }}</h4>
+      <div class="pax" role="group" :aria-label="isEnglish ? 'Number of guests' : 'Số khách'">
+        <button
+          type="button"
+          :disabled="form.guestsCount <= MIN_GUESTS"
+          :aria-label="isEnglish ? 'One fewer guest' : 'Bớt một khách'"
+          @click="setGuests(form.guestsCount - 1)"
+        >
+          <i class="fa-solid fa-minus"></i>
+        </button>
         <input
-          id="rv-email"
-          v-model="form.customerEmail"
-          type="email"
-          class="form-control"
-          autocomplete="email"
-          aria-describedby="rv-email-hint"
+          type="number"
+          inputmode="numeric"
+          :min="MIN_GUESTS"
+          :max="MAX_GUESTS"
+          :value="form.guestsCount"
+          :aria-label="isEnglish ? 'Number of guests' : 'Số khách'"
+          @change="setGuests($event.target.valueAsNumber, $event.target)"
         />
-        <small id="rv-email-hint" class="field-hint">{{
-          isEnglish ? "We send your check-in code here." : "Quán gửi mã check-in vào email này."
-        }}</small>
+        <button
+          type="button"
+          :disabled="form.guestsCount >= MAX_GUESTS"
+          :aria-label="isEnglish ? 'One more guest' : 'Thêm một khách'"
+          @click="setGuests(form.guestsCount + 1)"
+        >
+          <i class="fa-solid fa-plus"></i>
+        </button>
+      </div>
+      <div v-if="form.guestsCount > 12" class="alert info big">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>{{
+          isEnglish
+            ? "For large groups we join tables together before you arrive. Call 1900 1234 if you need a set menu."
+            : "Nhóm đông quán sẽ ghép bàn trước khi bạn đến. Cần sắp mâm riêng, gọi 1900 1234."
+        }}</span>
       </div>
     </div>
 
-    <div v-if="error" class="alert alert-danger py-2 px-3 small mb-4" role="alert">{{ error }}</div>
+    <div class="box">
+      <h4><i class="fa-regular fa-id-card"></i> {{ isEnglish ? "Contact details" : "Thông tin liên hệ" }}</h4>
+      <div class="row2">
+        <div class="fld">
+          <label for="rv-name">{{ isEnglish ? "Full name" : "Họ và tên" }}</label>
+          <input id="rv-name" v-model="form.customerName" type="text" autocomplete="name" required />
+        </div>
+        <div class="fld">
+          <label for="rv-phone">{{ isEnglish ? "Phone number" : "Số điện thoại" }}</label>
+          <input
+            id="rv-phone"
+            v-model="form.customerPhone"
+            type="tel"
+            autocomplete="tel"
+            inputmode="tel"
+            placeholder="09xx xxx xxx"
+            required
+          />
+        </div>
+      </div>
+      <div class="fld">
+        <label for="rv-email">
+          Email <span class="muted">{{ isEnglish ? "(optional)" : "(không bắt buộc)" }}</span>
+        </label>
+        <input id="rv-email" v-model="form.customerEmail" type="email" autocomplete="email" aria-describedby="rv-email-hint" />
+        <span id="rv-email-hint" class="hint">{{
+          isEnglish ? "We send your check-in code here." : "Quán gửi mã check-in vào email này."
+        }}</span>
+      </div>
+    </div>
 
-    <div class="panel-actions">
+    <div v-if="error" class="alert err" role="alert">
+      <i class="fa-solid fa-circle-exclamation"></i><span>{{ error }}</span>
+    </div>
+
+    <div class="bk-act">
       <span></span>
-      <button type="button" @click="$emit('next')" class="btn btn-danger btn-lg px-4">
-        {{ isEnglish ? "Choose time and table" : "Chọn giờ và bàn" }}
+      <button type="button" class="btn pri lg" @click="$emit('next')">
+        {{ isEnglish ? "Choose time and table" : "Chọn giờ và bàn" }} <i class="fa-solid fa-arrow-right"></i>
       </button>
     </div>
   </div>
@@ -145,6 +142,15 @@ defineProps({
 
 defineEmits(["next"]);
 
+// Đặt online nhận 1–30 khách; nhóm lớn hơn gọi hotline
+const MIN_GUESTS = 1;
+const MAX_GUESTS = 30;
+const setGuests = (n, input) => {
+  const v = Number.isFinite(n) ? Math.min(MAX_GUESTS, Math.max(MIN_GUESTS, Math.round(n))) : form.value.guestsCount;
+  form.value.guestsCount = v;
+  if (input) input.value = v; // gõ ngoài khoảng thì trả ô nhập về số hợp lệ
+};
+
 const durationOptions = [
   { label: "3 tiếng", en: "3 hours", minutes: 180 },
   { label: "4 tiếng", en: "4 hours", minutes: 240 },
@@ -163,76 +169,68 @@ const selectBookingType = (type) => {
 </script>
 
 <style scoped>
-.type-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
+.dur {
+  margin: 14px 0 0;
 }
-.type-opt {
+/* Thanh tăng giảm liền khối: [ − | số | + ] */
+.pax {
   display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  text-align: left;
-  padding: 1rem 1.1rem;
+  max-width: 420px;
+  height: 48px;
   border: 1.5px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--vo-so);
-  transition:
-    border-color 0.15s ease,
-    background-color 0.15s ease;
-}
-.type-opt:hover {
-  border-color: var(--cham);
-}
-.type-opt.on {
-  border-color: var(--cua);
-  background: var(--cua-soft);
-  box-shadow: inset 4px 0 0 var(--cua);
-}
-.type-name {
-  font-weight: 700;
-  color: var(--cham);
-}
-.type-desc {
-  font-size: 0.875rem;
-  color: var(--muted);
-}
-.duration {
-  margin-top: 1rem;
-}
-.optional {
-  font-weight: 400;
-  color: var(--muted);
-}
-.stepper {
-  display: flex;
-  border: 1px solid var(--line);
   border-radius: var(--r-sm);
+  background: #fff;
   overflow: hidden;
-  background: var(--vo-so);
 }
-.stepper-btn {
-  width: 48px;
+.pax button {
+  flex: 0 0 52px;
+  display: grid;
+  place-items: center;
   border: 0;
-  background: var(--suong);
-  color: var(--cham);
+  background: var(--gao);
+  color: var(--muc-2);
+  transition: background 0.15s;
 }
-.stepper-btn:hover:not(:disabled) {
-  background: #e2e7e3;
+.pax button:first-child {
+  border-right: 1.5px solid var(--line);
 }
-.stepper-btn:disabled {
-  opacity: 0.4;
+.pax button:last-child {
+  border-left: 1.5px solid var(--line);
 }
-.stepper-input {
+.pax button:hover:not(:disabled) {
+  background: var(--do);
+  color: var(--muc);
+}
+.pax button:disabled {
+  color: var(--line);
+  cursor: not-allowed;
+}
+.pax button:focus-visible {
+  outline: 2px solid var(--son);
+  outline-offset: -2px;
+}
+.pax input {
+  flex: 1;
+  min-width: 0;
   border: 0;
-  border-radius: 0;
+  background: none;
   text-align: center;
+  font-size: 17px;
   font-weight: 700;
-  font-size: 1.125rem;
+  color: var(--muc);
+  -moz-appearance: textfield;
+  appearance: textfield;
 }
-@media (max-width: 575.98px) {
-  .type-grid {
-    grid-template-columns: 1fr;
-  }
+.pax input::-webkit-outer-spin-button,
+.pax input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.pax input:focus-visible {
+  outline: 2px solid var(--son);
+  outline-offset: -2px;
+}
+.big {
+  margin: 14px 0 0;
 }
 </style>
