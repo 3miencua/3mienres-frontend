@@ -1,0 +1,454 @@
+/* =============================================
+   Khối giao diện dùng chung theo prototype-v2 (styles.css)
+   Tên class giữ như prototype để dễ đối chiếu. Không trùng tên với Bootstrap,
+   trừ .alert (ở đây chỉ thêm biến thể .info/.warn/.err/.ok).
+   ============================================= */
+
+.wrap-n {
+  max-width: 1196px;
+  margin: 0 auto;
+  padding: 0 22px;
+}
+.qn .muted {
+  color: var(--mut);
+}
+.lnk {
+  color: var(--son);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+}
+.lnk:hover {
+  color: var(--son-d);
+  text-decoration: underline;
+}
+
+/* Đường dẫn + tiêu đề trang */
+.crumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--mut);
+  padding: 18px 0;
+}
+.crumb a {
+  color: inherit;
+  text-decoration: none;
+}
+.crumb a:hover {
+  color: var(--son);
+}
+.crumb b {
+  color: var(--muc);
+  font-weight: 600;
+}
+.crumb i {
+  font-size: 10px;
+}
+.page-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.page-h h1 {
+  font-size: 34px;
+  margin: 0;
+}
+.page-h h3 {
+  margin: 0;
+}
+
+/* Khối nội dung */
+.box {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 20px;
+}
+.box + .box {
+  margin-top: 14px;
+}
+.box.tint {
+  background: var(--do);
+  border-color: var(--do-2);
+}
+.box h4 {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+/* Ô nhập */
+.fld {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+.fld label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muc-2);
+}
+.fld input,
+.fld select,
+.fld textarea {
+  height: 44px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 0 14px;
+  background: #fff;
+  color: var(--muc);
+  outline: 0;
+  width: 100%;
+  font: inherit;
+}
+.fld textarea {
+  height: 90px;
+  padding: 10px 14px;
+  resize: vertical;
+}
+.fld input:focus,
+.fld select:focus,
+.fld textarea:focus {
+  border-color: var(--son);
+}
+.fld input:disabled {
+  background: var(--do);
+  color: var(--mut);
+}
+.fld .hint {
+  font-size: 12px;
+  color: var(--mut);
+}
+.fld .err {
+  color: var(--son);
+  font-size: 12.5px;
+}
+.fld.bad input {
+  border-color: var(--son);
+}
+.row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.pw-wrap {
+  position: relative;
+}
+.pw-wrap input {
+  padding-right: 44px;
+}
+.pw-wrap button {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: none;
+  color: var(--mut);
+}
+.pw-wrap button:hover {
+  color: var(--muc);
+}
+
+/* Thông báo (bổ sung biến thể cho .alert của Bootstrap) */
+.alert.info,
+.alert.warn,
+.alert.err,
+.alert.ok {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  font-size: 13.5px;
+  margin-bottom: 14px;
+  border: 1px solid;
+}
+.alert.info {
+  background: var(--bac-l);
+  border-color: #c6d3e6;
+  color: #22385c;
+}
+.alert.warn {
+  background: var(--nghe-l);
+  border-color: #eed7a4;
+  color: #6e4a0e;
+}
+.alert.err {
+  background: var(--son-l);
+  border-color: #f0c3ba;
+  color: var(--son-d);
+}
+.alert.ok {
+  background: var(--la-l);
+  border-color: #c8dbbc;
+  color: #2d4e26;
+}
+.alert i {
+  margin-top: 3px;
+}
+
+/* Nhãn trạng thái (dùng chung cho trang khách và khu quản trị) */
+.qn .stat,
+.adm-main .stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.qn .stat::before,
+.adm-main .stat::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.qn .stat.g,
+.adm-main .stat.g {
+  background: var(--la-l);
+  color: var(--la);
+}
+.qn .stat.y,
+.adm-main .stat.y {
+  background: var(--nghe-l);
+  color: var(--nghe-d);
+}
+.qn .stat.r,
+.adm-main .stat.r {
+  background: var(--son-l);
+  color: var(--son);
+}
+.qn .stat.b,
+.adm-main .stat.b {
+  background: var(--bac-l);
+  color: var(--bac);
+}
+.qn .stat.p,
+.adm-main .stat.p {
+  background: var(--trung-l);
+  color: var(--trung);
+}
+.qn .stat.k,
+.adm-main .stat.k {
+  background: #eee8e1;
+  color: var(--muc-2);
+}
+
+/* Bảng khóa – giá trị */
+.kv {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 8px 14px;
+  font-size: 14px;
+  margin: 0;
+}
+.kv dt {
+  color: var(--mut);
+  font-weight: 400;
+}
+.kv dd {
+  font-weight: 600;
+  margin: 0;
+}
+
+/* Thẻ chọn (tab) */
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1.5px solid var(--line);
+  margin-bottom: 18px;
+  overflow-x: auto;
+}
+.tabs button,
+.tabs a {
+  padding: 11px 16px;
+  font-weight: 600;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1.5px;
+  white-space: nowrap;
+  color: var(--muc-2);
+  background: none;
+  text-decoration: none;
+}
+.tabs .on {
+  color: var(--son);
+  border-color: var(--son);
+}
+.tabs .c {
+  font-size: 11px;
+  background: var(--do);
+  border-radius: 10px;
+  padding: 1px 7px;
+  margin-left: 4px;
+}
+
+/* Tăng / giảm số lượng */
+.qn .qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid var(--line);
+  border-radius: 30px;
+  height: 36px;
+  background: #fff;
+}
+.qn .qty button {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--muc);
+}
+.qn .qty button:disabled {
+  opacity: 0.35;
+}
+.qn .qty span {
+  min-width: 26px;
+  text-align: center;
+  font-weight: 700;
+}
+.qn .qty.lg {
+  height: 50px;
+}
+.qn .qty.lg button {
+  width: 44px;
+  height: 46px;
+}
+
+/* Trạng thái trống */
+.qn .empty {
+  text-align: center;
+  padding: 56px 20px;
+}
+.qn .empty .ei {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: var(--do);
+  display: grid;
+  place-items: center;
+  margin: 0 auto 16px;
+  color: var(--son);
+  font-size: 28px;
+}
+.qn .empty h3 {
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+.qn .empty p {
+  color: var(--mut);
+  margin-bottom: 18px;
+}
+
+/* Thanh tiến trình */
+.bar {
+  height: 8px;
+  border-radius: 8px;
+  background: var(--do);
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: 8px;
+  background: var(--son);
+  transition: width 0.3s;
+}
+.bar.g i {
+  background: var(--la);
+}
+.bar.y i {
+  background: var(--nghe);
+}
+
+/* Avatar chữ */
+.av {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: #fff;
+  background: var(--gom);
+  flex: none;
+}
+
+/* Nút theo prototype (đi kèm .btn của Bootstrap) */
+.btn.pri {
+  background: var(--son);
+  border-color: var(--son);
+  color: #fff;
+  font-weight: 700;
+}
+.btn.pri:hover {
+  background: var(--son-d);
+  border-color: var(--son-d);
+  color: #fff;
+}
+.btn.ghost {
+  background: #fff;
+  border: 1.5px solid var(--line);
+  color: var(--muc);
+  font-weight: 600;
+}
+.btn.ghost:hover {
+  border-color: var(--muc);
+  color: var(--muc);
+}
+.btn.dark {
+  background: var(--muc);
+  border-color: var(--muc);
+  color: #fff;
+  font-weight: 700;
+}
+.btn.dark:hover {
+  background: #000;
+  color: #fff;
+}
+.btn.pri,
+.btn.ghost,
+.btn.dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 30px;
+  padding: 0 20px;
+  height: 42px;
+}
+.btn.pri.lg,
+.btn.ghost.lg,
+.btn.dark.lg {
+  height: 50px;
+  padding: 0 26px;
+  font-size: 15px;
+}
+.btn.pri.sm,
+.btn.ghost.sm,
+.btn.dark.sm {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+.btn.block {
+  display: flex;
+  width: 100%;
+}

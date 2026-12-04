@@ -1,0 +1,441 @@
+/* ---------- Khối dữ liệu ---------- */
+.adm-main .kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.adm-main .kpi {
+  padding: 16px 20px;
+  border-left: 1px solid var(--line);
+  min-width: 0;
+}
+.adm-main .kpi:first-child {
+  border-left: 0;
+}
+.adm-main .kpi small {
+  color: var(--mut);
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.adm-main .kpi b {
+  display: block;
+  font-family: var(--fd);
+  font-size: 28px;
+  line-height: 1.2;
+  margin: 4px 0 2px;
+  color: var(--muc);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.adm-main .kpi .d {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mut);
+}
+.adm-main .kpi .d.u {
+  color: var(--la);
+}
+.adm-main .kpi .d.dn {
+  color: var(--son);
+}
+.adm-main .kpi.al b {
+  color: var(--son);
+}
+
+.adm-main .box {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 20px;
+}
+.adm-main .box h4 {
+  font-family: var(--fd);
+  font-size: 19px;
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.adm-main .g2 {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 16px;
+  align-items: start;
+}
+.adm-main .g2e {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.adm-main .row3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0 16px;
+}
+.adm-main .cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.adm-main .num {
+  font-variant-numeric: tabular-nums;
+}
+
+.adm-main .chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 180px;
+  padding-top: 10px;
+}
+.adm-main .chart > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  justify-content: flex-end;
+  font-size: 11px;
+  color: var(--mut);
+}
+.adm-main .chart i {
+  width: 100%;
+  border-radius: 6px 6px 0 0;
+  background: var(--son);
+  display: block;
+  min-height: 2px;
+}
+.adm-main .chart i.b {
+  background: var(--nghe);
+}
+.adm-main .donut {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  position: relative;
+  flex: none;
+}
+.adm-main .donut::after {
+  content: "";
+  position: absolute;
+  inset: 26px;
+  border-radius: 50%;
+  background: #fff;
+}
+.adm-main .lg-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.adm-main .lg-row i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex: none;
+}
+
+.adm-main .filters {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  align-items: center;
+}
+.adm-main .filters .form-select {
+  width: auto;
+  min-width: 150px;
+  border-radius: 999px;
+  border-color: var(--line);
+}
+.adm-main .fchips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.adm-main .fchips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 20px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muc-2);
+}
+.adm-main .fchips button:hover {
+  border-color: var(--muc-2);
+}
+.adm-main .fchips button span {
+  font-size: 11.5px;
+  color: var(--mut);
+  font-weight: 700;
+}
+.adm-main .fchips button[aria-pressed="true"] {
+  background: var(--muc);
+  border-color: var(--muc);
+  color: #fff;
+}
+.adm-main .fchips button[aria-pressed="true"] span {
+  color: #e8d9c2;
+}
+
+/* Nút phân đoạn (Hôm nay / 7 ngày / Tháng…) */
+.adm-main .seg {
+  display: inline-flex;
+  border: 1.5px solid var(--line);
+  border-radius: 30px;
+  padding: 3px;
+  background: #fff;
+}
+.adm-main .seg button {
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--mut);
+  border: 0;
+  background: none;
+}
+.adm-main .seg button:hover {
+  color: var(--muc);
+}
+.adm-main .seg button.on {
+  background: var(--muc);
+  color: #fff;
+}
+.adm-main .tog {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--line);
+  flex: none;
+  border: 0;
+  transition: 0.15s;
+}
+.adm-main .tog::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: 0.15s;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+.adm-main .tog.on {
+  background: var(--la);
+}
+.adm-main .tog.on::after {
+  left: 21px;
+}
+
+/* Hàng việc cần xử lý */
+.adm-main .q {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.adm-main .q li {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 11px 0;
+  border-top: 1px dashed var(--line);
+}
+.adm-main .q li:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+.adm-main .q .qi {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--do);
+  display: grid;
+  place-items: center;
+  color: var(--gom);
+}
+.adm-main .q b {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+}
+.adm-main .q small {
+  font-size: 12.5px;
+  color: var(--mut);
+}
+.adm-main .q-empty,
+.adm-main .t-empty {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--mut);
+}
+.adm-main .q-empty {
+  padding: 18px 4px;
+}
+.adm-main .q-empty i {
+  color: var(--la);
+}
+.adm-main .t-empty {
+  background: #fff;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-md);
+  margin-top: 12px;
+  justify-content: center;
+  padding: 26px;
+}
+.adm-main .t-empty b {
+  color: var(--muc);
+}
+
+/* Bảng */
+.adm-main .tw {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: auto;
+}
+.adm-main .tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.adm-main .tbl th {
+  text-align: left;
+  font-size: 12.5px;
+  color: var(--mut);
+  font-weight: 600;
+  padding: 11px 14px;
+  background: var(--do);
+  white-space: nowrap;
+}
+.adm-main .tbl td {
+  padding: 12px 14px;
+  border-top: 1px solid var(--line);
+  vertical-align: middle;
+}
+.adm-main .tbl tr:hover td {
+  background: #fffcf6;
+}
+.adm-main .tbl .r {
+  text-align: right;
+}
+.adm-main .code-b {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  background: var(--do);
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+/* Ô tìm trong trang, nút biểu tượng, phân trang, avatar */
+.adm-main .srch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  min-width: 260px;
+  flex: 0 1 340px;
+  border: 1.5px solid var(--line);
+  border-radius: 30px;
+  background: #fff;
+  color: var(--mut);
+}
+.adm-main .srch:focus-within {
+  border-color: var(--muc-2);
+}
+.adm-main .srch input {
+  border: 0;
+  outline: 0;
+  flex: 1;
+  min-width: 0;
+  background: none;
+  font-size: 13.5px;
+  color: var(--muc);
+}
+.adm-main .ib {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--muc-2);
+  display: inline-grid;
+  place-items: center;
+  font-size: 13px;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+.adm-main .ib:hover {
+  border-color: var(--muc);
+  color: var(--muc);
+}
+.adm-main .ib.on {
+  background: var(--muc);
+  border-color: var(--muc);
+  color: #fff;
+}
+.adm-main .ib:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.adm-main .ib.del:hover {
+  border-color: var(--son);
+  color: var(--son);
+}
+.adm-main .pg {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+}
+.adm-main .pg small {
+  margin-right: auto;
+}
+.adm-main .av {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--do);
+  color: var(--muc-2);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  flex: none;
+}
+.adm-main .tel {
+  color: var(--son);
+  font-weight: 600;
+  text-decoration: none;
+}
+.adm-main .min-w-0 {
+  min-width: 0;
+}
+
+/* Nhãn trạng thái: kiểu chung ở quenha.css, khu quản trị có nền mặc định */
+.adm-main .stat {
+  background: var(--do);
+  color: var(--muc-2);
+}

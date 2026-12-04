@@ -1,0 +1,384 @@
+/* ===== Đặt bàn (prototype-v2 /booking) ===== */
+.qn .steps {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0 26px;
+  padding: 0;
+  list-style: none;
+}
+.qn .steps li {
+  flex: 1;
+}
+.qn .steps button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--mut);
+  padding: 0 0 10px;
+  border: 0;
+  border-bottom: 3px solid var(--line);
+  background: none;
+  text-align: left;
+}
+.qn .steps b {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--do);
+  font-size: 12.5px;
+}
+.qn .steps .on button {
+  color: var(--muc);
+  border-color: var(--son);
+}
+.qn .steps .on b {
+  background: var(--son);
+  color: #fff;
+}
+.qn .steps .done button {
+  color: var(--la);
+  border-color: var(--la);
+}
+.qn .steps .done b {
+  background: var(--la);
+  color: #fff;
+}
+.qn .bk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 26px;
+  align-items: start;
+  padding-bottom: 60px;
+}
+.qn .sticky {
+  position: sticky;
+  top: 96px;
+}
+.qn .chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.qn .chip {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 30px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--muc);
+  font-weight: 600;
+  font-size: 13.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.qn .chip:hover {
+  border-color: var(--muc);
+}
+.qn .chip.on {
+  background: var(--muc);
+  border-color: var(--muc);
+  color: #fff;
+}
+.qn .days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+.qn .day {
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  background: #fff;
+  color: var(--muc);
+  padding: 10px 6px;
+  text-align: center;
+  line-height: 1.2;
+}
+.qn .day small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--mut);
+}
+.qn .day b {
+  font-family: var(--fd);
+  font-size: 22px;
+}
+.qn .day.on {
+  background: var(--muc);
+  border-color: var(--muc);
+  color: #fff;
+}
+.qn .day.on small {
+  color: #d8c8b4;
+}
+.qn .slot-sec {
+  margin-bottom: 16px;
+}
+.qn .slot-sec h6 {
+  font-size: 13px;
+  color: var(--mut);
+  margin-bottom: 8px;
+}
+.qn .slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+  gap: 8px;
+}
+.qn .slot {
+  height: 44px;
+  border-radius: var(--r-sm);
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--muc);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+.qn .slot:hover {
+  border-color: var(--muc);
+}
+.qn .slot.on {
+  background: var(--son);
+  border-color: var(--son);
+  color: #fff;
+}
+.qn .slot:disabled {
+  background: repeating-linear-gradient(135deg, #f3ece0, #f3ece0 5px, #ebe1d1 5px, #ebe1d1 10px);
+  color: #b5a592;
+  border-color: transparent;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+.qn .legend {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--muc-2);
+}
+.qn .legend span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.qn .legend i {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+}
+.qn .legend i.busy {
+  background: repeating-linear-gradient(135deg, #f3ece0, #f3ece0 3px, #ebe1d1 3px, #ebe1d1 6px);
+}
+.qn .legend i.pick {
+  background: var(--son);
+  border-color: var(--son);
+}
+.qn .opt {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 14px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  background: #fff;
+}
+.qn .opt:has(input:checked) {
+  border-color: var(--son);
+  background: var(--son-l);
+}
+.qn .opt input {
+  accent-color: var(--son);
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.qn .opt .grow {
+  flex: 1;
+}
+.qn .opt small {
+  display: block;
+  color: var(--mut);
+  font-size: 12.5px;
+}
+.qn .sum .r {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 14px;
+}
+.qn .sum .r span {
+  color: var(--muc-2);
+}
+.qn .sum .t {
+  border-top: 1.5px dashed var(--line);
+  margin-top: 8px;
+  padding-top: 12px;
+  font-size: 16px;
+}
+.qn .sum .t b {
+  font-family: var(--fd);
+  font-size: 24px;
+  color: var(--son);
+}
+.qn .line {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.qn .line:last-child {
+  border-bottom: 0;
+}
+.qn .line .thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  object-fit: cover;
+  background: var(--do);
+}
+.qn .line .nt {
+  font-size: 12.5px;
+  color: var(--mut);
+}
+.qn .line .num {
+  font-variant-numeric: tabular-nums;
+}
+.qn .ticket {
+  background: #fff;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.qn .ticket .th {
+  background: var(--son);
+  color: #fff;
+  padding: 20px 24px;
+  position: relative;
+}
+.qn .ticket .th::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -8px;
+  height: 16px;
+  background: radial-gradient(circle at 8px 8px, var(--gao) 7px, transparent 7.5px) 0 0/16px 16px repeat-x;
+}
+.qn .ticket .th h1 {
+  font-family: var(--fd);
+  font-size: 30px;
+  color: #fff;
+  margin: 2px 0 4px;
+}
+.qn .ticket .tb {
+  padding: 26px 24px 20px;
+}
+.qn .ticket .code {
+  font-family: var(--fd);
+  font-size: 30px;
+  letter-spacing: 0.06em;
+}
+.qn .timeline {
+  list-style: none;
+  position: relative;
+  padding-left: 26px;
+  margin: 0;
+}
+.qn .timeline::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: var(--line);
+}
+.qn .timeline li {
+  position: relative;
+  padding-bottom: 16px;
+}
+.qn .timeline li::before {
+  content: "";
+  position: absolute;
+  left: -24px;
+  top: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2.5px solid var(--line);
+}
+.qn .timeline li.d::before {
+  background: var(--la);
+  border-color: var(--la);
+}
+.qn .timeline small {
+  display: block;
+  color: var(--mut);
+  font-size: 12px;
+}
+.qn .bk-act {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+@media (max-width: 960px) {
+  .qn .bk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .qn .sticky {
+    position: static;
+  }
+}
+@media (max-width: 560px) {
+  .qn .steps span {
+    display: none;
+  }
+  .qn .days {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .qn .line {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+  }
+  .qn .line .num {
+    display: none;
+  }
+}
+
+/* ---------- Bảng nhãn – giá trị ---------- */
+.qn .kv {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 8px 14px;
+  font-size: 14px;
+  margin: 0;
+}
+.qn .kv dt {
+  color: var(--mut);
+  font-weight: 400;
+}
+.qn .kv dd {
+  font-weight: 600;
+  margin: 0;
+}
+@media (max-width: 560px) {
+  .qn .kv {
+    grid-template-columns: 120px 1fr;
+  }
+}

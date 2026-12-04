@@ -1,0 +1,250 @@
+/* =============================================
+   BOOTSTRAP COMPONENT OVERRIDES
+   ============================================= */
+.btn {
+  --bs-btn-font-weight: 600;
+  --bs-btn-border-radius: 999px;
+  --bs-btn-padding-x: 1.15rem;
+  --bs-btn-font-weight: 700;
+  --bs-btn-focus-box-shadow: 0 0 0 3px rgba(227, 167, 47, 0.45);
+}
+
+.btn-danger {
+  --bs-btn-bg: var(--cua);
+  --bs-btn-border-color: var(--cua);
+  --bs-btn-hover-bg: var(--cua-dark);
+  --bs-btn-hover-border-color: var(--cua-dark);
+  --bs-btn-active-bg: #6e1611;
+  --bs-btn-active-border-color: #6e1611;
+  --bs-btn-disabled-bg: var(--cua);
+  --bs-btn-disabled-border-color: var(--cua);
+}
+.btn-outline-danger {
+  --bs-btn-color: var(--cua);
+  --bs-btn-border-color: var(--cua);
+  --bs-btn-hover-bg: var(--cua);
+  --bs-btn-hover-border-color: var(--cua);
+  --bs-btn-active-bg: var(--cua-dark);
+  --bs-btn-active-border-color: var(--cua-dark);
+}
+.btn-warning {
+  --bs-btn-color: var(--muc);
+  --bs-btn-bg: var(--nghe);
+  --bs-btn-border-color: var(--nghe);
+  --bs-btn-hover-color: var(--muc);
+  --bs-btn-hover-bg: #d39722;
+  --bs-btn-hover-border-color: #d39722;
+  --bs-btn-active-color: var(--muc);
+  --bs-btn-active-bg: #be8619;
+  --bs-btn-active-border-color: #be8619;
+}
+.btn-success {
+  --bs-btn-bg: var(--la);
+  --bs-btn-border-color: var(--la);
+  --bs-btn-hover-bg: #325629;
+  --bs-btn-hover-border-color: #325629;
+  --bs-btn-active-bg: #284522;
+}
+.btn-outline-success {
+  --bs-btn-color: var(--la);
+  --bs-btn-border-color: var(--la);
+  --bs-btn-hover-bg: var(--la);
+  --bs-btn-hover-border-color: var(--la);
+}
+.btn-primary,
+.btn-dark {
+  --bs-btn-bg: var(--cham);
+  --bs-btn-border-color: var(--cham);
+  --bs-btn-hover-bg: var(--cham-deep);
+  --bs-btn-hover-border-color: var(--cham-deep);
+  --bs-btn-active-bg: var(--cham-deep);
+  --bs-btn-active-border-color: var(--cham-deep);
+}
+.btn-outline-primary,
+.btn-outline-dark {
+  --bs-btn-color: var(--cham);
+  --bs-btn-border-color: var(--cham);
+  --bs-btn-hover-bg: var(--cham);
+  --bs-btn-hover-border-color: var(--cham);
+  --bs-btn-active-bg: var(--cham-deep);
+}
+.btn-info {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--mien-bac);
+  --bs-btn-border-color: var(--mien-bac);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #223b62;
+  --bs-btn-hover-border-color: #223b62;
+}
+
+.form-control,
+.form-select {
+  border-color: var(--do-2);
+  background-color: #fff;
+  color: var(--cham);
+}
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--cua);
+  box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.12);
+}
+.form-check-input:checked {
+  background-color: var(--cua);
+  border-color: var(--cua);
+}
+.form-label {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--cham);
+}
+
+.card {
+  --bs-card-border-color: var(--line);
+  --bs-card-border-radius: var(--r-lg);
+  background-color: var(--vo-so);
+  color: var(--cham);
+}
+
+.modal-content {
+  border: 0;
+  border-radius: var(--r-lg);
+  box-shadow: 0 30px 60px -20px rgba(43, 29, 20, 0.45);
+}
+.modal-backdrop.show {
+  opacity: 0.6;
+  background-color: var(--cham-deep);
+}
+
+.dropdown-menu {
+  --bs-dropdown-border-color: var(--line);
+  --bs-dropdown-link-active-bg: var(--cua);
+  box-shadow: var(--shadow-2);
+}
+
+.nav-pills {
+  --bs-nav-pills-link-active-bg: var(--cham);
+}
+.nav-tabs .nav-link.active {
+  color: var(--cham);
+  font-weight: 600;
+}
+
+.badge {
+  font-weight: 600;
+}
+
+.table {
+  --bs-table-color: var(--cham);
+  --bs-table-border-color: var(--line);
+  --bs-table-hover-bg: #fdf9f1;
+}
+.table > thead th {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muc-2);
+  background-color: var(--do);
+}
+.table > :not(caption) > * > * {
+  vertical-align: middle;
+  color: var(--cham);
+}
+
+/* =============================================
+   SURFACE HELPERS (giữ tên lớp cũ)
+   ============================================= */
+.glass-card {
+  background: var(--vo-so);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  color: var(--cham);
+}
+
+.glass-nav {
+  background: rgba(255, 255, 255, 0.97);
+  border-bottom: 1px solid var(--line);
+}
+
+/* =============================================
+   FORM CONTROLS WITH ICON
+   ============================================= */
+.form-control-icon {
+  position: relative;
+}
+.form-control-icon i {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--mut);
+  transition: color 0.2s ease;
+  z-index: 2;
+}
+.form-control-icon .form-control {
+  padding-left: 46px;
+  font-size: 0.95rem;
+  background-color: #fff;
+}
+.form-control-icon:focus-within i {
+  color: var(--cua);
+}
+
+/* =============================================
+   REGION BADGES — màu phẳng, có nghĩa
+   ============================================= */
+.badge-region-bac {
+  background: var(--mien-bac);
+  color: #fff !important;
+}
+.badge-region-trung {
+  background: var(--mien-trung);
+  color: #fff !important;
+}
+.badge-region-nam {
+  background: var(--mien-nam);
+  color: #fff !important;
+}
+
+/* =============================================
+   BRAND BUTTONS
+   ============================================= */
+.btn-primary-crab {
+  background: var(--cua);
+  color: #fff !important;
+  border: 1px solid var(--cua);
+  font-weight: 600;
+  padding: 12px 24px;
+  border-radius: 999px;
+  transition: background-color 0.2s ease;
+}
+.btn-primary-crab:hover {
+  background: var(--cua-dark);
+  border-color: var(--cua-dark);
+  color: #fff !important;
+}
+.btn-primary-crab:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.btn-gold {
+  background: var(--nghe);
+  color: var(--muc) !important;
+  border: 1px solid var(--nghe);
+  font-weight: 700;
+  padding: 12px 24px;
+  border-radius: 999px;
+  transition: background-color 0.2s ease;
+}
+.btn-gold:hover {
+  background: #d39722;
+  color: var(--muc) !important;
+}
+
+/* Trước đây là hiệu ứng nhảy lên khi hover; giờ chỉ đổ bóng nhẹ */
+.hover-lift {
+  transition: box-shadow 0.2s ease;
+}
+.hover-lift:hover {
+  box-shadow: var(--shadow-2);
+}

@@ -1,0 +1,150 @@
+/* ---------- Hộp thoại quầy (POS) ---------- */
+.pos-backdrop {
+  background: rgba(43, 29, 20, 0.55);
+}
+.pos-modal {
+  border: 0;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--vo-so);
+}
+.pos-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.1rem 1.5rem;
+  border-bottom: 2px solid var(--cham);
+}
+.pos-modal-title {
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--cham);
+  margin: 0;
+}
+.pos-modal-sub {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+}
+.pos-modal-body {
+  padding: 1.25rem 1.5rem;
+}
+.pos-modal-scroll {
+  max-height: min(62vh, 560px);
+  overflow-y: auto;
+}
+.pos-modal-foot {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem;
+  padding: 1rem 1.5rem 1.25rem;
+  border-top: 1px solid var(--line);
+}
+.pos-modal-foot.single {
+  grid-template-columns: 1fr;
+}
+.pos-modal-foot .btn {
+  min-height: 48px;
+  font-weight: 700;
+}
+.pos-empty {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  border-radius: var(--r-md);
+}
+
+/* Ô chọn bàn: cùng ngôn ngữ với sơ đồ quầy */
+.pos-pick-area {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 0 0 0.4rem;
+}
+.pos-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.pos-pick {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 78px;
+  padding: 0.55rem 0.65rem;
+  border: 2px solid #2f7a4f;
+  border-radius: var(--r-sm);
+  background: var(--vo-so);
+  color: var(--cham);
+  cursor: pointer;
+  user-select: none;
+}
+.pos-pick input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.pos-pick-num {
+  font-family: var(--fd);
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #2f7a4f;
+}
+.pos-pick-cap {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 0.15rem;
+}
+.pos-pick-note {
+  margin-top: auto;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.pos-pick:hover {
+  box-shadow: var(--shadow-1);
+}
+.pos-pick:focus-within {
+  outline: 3px solid var(--cua);
+  outline-offset: 2px;
+}
+.pos-pick.soon {
+  border-style: dashed;
+  border-color: #b7791f;
+  background: #fdf6e7;
+}
+.pos-pick.soon .pos-pick-num {
+  color: #8a5a12;
+}
+.pos-pick.soon .pos-pick-note {
+  color: #8a5a12;
+}
+.pos-pick.on {
+  background: var(--cham);
+  border-color: var(--cham);
+  border-style: solid;
+  color: #fff;
+}
+.pos-pick.on .pos-pick-num,
+.pos-pick.on .pos-pick-note {
+  color: #fff;
+}
+.pos-pick.on .pos-pick-cap {
+  color: rgba(255, 255, 255, 0.7);
+}
+.pos-pick-check {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.55rem;
+  font-size: 0.8rem;
+}
+@media (max-width: 575.98px) {
+  .pos-modal-head,
+  .pos-modal-body,
+  .pos-modal-foot {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}

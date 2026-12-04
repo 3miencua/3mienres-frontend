@@ -1,0 +1,141 @@
+body {
+  font-family: var(--f);
+  background-color: var(--gao);
+  background-image: radial-gradient(rgba(156, 91, 51, 0.045) 1px, transparent 1.2px);
+  background-size: 7px 7px;
+  color: var(--muc);
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Tiêu đề lớn: Alegreya (chữ có chân, gợi giấy dó/sách cũ); tiêu đề nhỏ dùng Be Vietnam Pro cho màn nghiệp vụ */
+h1,
+h2,
+h3,
+.brand-font,
+.sign,
+.serif {
+  font-family: var(--fd);
+  font-weight: 800;
+  color: inherit;
+  letter-spacing: -0.005em;
+  line-height: 1.12;
+}
+h4,
+h5 {
+  font-family: var(--f);
+  font-weight: 700;
+  color: inherit;
+  line-height: 1.25;
+}
+.kick {
+  font-family: var(--fd);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.125rem;
+  color: var(--gom);
+  line-height: 1.2;
+  display: block;
+  margin-bottom: 2px;
+}
+.script {
+  font-family: var(--fd);
+  font-style: italic;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hoạ tiết gạch bông nền (dùng cho dải mục) */
+.tile-bg {
+  background-color: var(--do);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23B3261E' stroke-opacity='.10' stroke-width='1.4'%3E%3Cpath d='M24 4 44 24 24 44 4 24z'/%3E%3Ccircle cx='24' cy='24' r='7'/%3E%3Ccircle cx='0' cy='0' r='7'/%3E%3Ccircle cx='48' cy='0' r='7'/%3E%3Ccircle cx='0' cy='48' r='7'/%3E%3Ccircle cx='48' cy='48' r='7'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Đường chỉ trang trí có hoa văn ở giữa */
+.orn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--son);
+  justify-content: center;
+}
+.orn::before,
+.orn::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  max-width: 120px;
+  background: currentColor;
+  opacity: 0.4;
+}
+
+/* Tiêu đề nhỏ trong thẻ/bảng dùng font nội dung để dễ đọc */
+h6,
+.h6 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--cham);
+}
+
+.text-dark {
+  color: var(--cham) !important;
+}
+.bg-light {
+  background-color: var(--do) !important;
+}
+.bg-light-subtle {
+  background-color: var(--suong) !important;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--nghe);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--nghe);
+  color: var(--muc);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* =============================================
+   DẢI BA MIỀN — motif nhận diện
+   ============================================= */
+.tri-band {
+  height: 4px;
+  background: linear-gradient(90deg, var(--mien-bac) 0 33.333%, var(--mien-trung) 33.333% 66.666%, var(--mien-nam) 66.666% 100%);
+}
+
+.region-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--region, currentColor);
+  flex-shrink: 0;
+}
+.region-bac {
+  --region: var(--mien-bac);
+}
+.region-trung {
+  --region: var(--mien-trung);
+}
+.region-nam {
+  --region: var(--mien-nam);
+}

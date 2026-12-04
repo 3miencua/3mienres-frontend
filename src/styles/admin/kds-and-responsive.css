@@ -1,0 +1,243 @@
+/* ---------- Bếp (KDS) ---------- */
+.adm-main .kds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.adm-main .tk {
+  background: #fff;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.adm-main .tk .h {
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  background: var(--bac);
+}
+.adm-main .tk .h small {
+  display: block;
+  font-size: 11.5px;
+  opacity: 0.85;
+  font-weight: 500;
+}
+.adm-main .tk.warm .h {
+  background: var(--nghe);
+  color: var(--muc);
+}
+.adm-main .tk.late {
+  border-color: var(--son);
+}
+.adm-main .tk.late .h {
+  background: var(--son);
+}
+.adm-main .tk.ready {
+  border-color: var(--la);
+  box-shadow: 0 0 0 3px var(--la-l);
+}
+.adm-main .tk .age {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.adm-main .tk ul {
+  list-style: none;
+  padding: 6px 14px;
+  margin: 0;
+  flex: 1;
+}
+.adm-main .tk li {
+  border-bottom: 1px dashed var(--line);
+}
+.adm-main .tk li:last-child {
+  border-bottom: 0;
+}
+.adm-main .tk li button {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 0;
+  text-align: left;
+  font-size: 14px;
+  border: 0;
+  background: none;
+  color: var(--muc);
+}
+.adm-main .tk li button:hover b {
+  color: var(--la);
+}
+.adm-main .tk li.dn button {
+  text-decoration: line-through;
+  color: var(--mut);
+}
+.adm-main .tk li em {
+  display: block;
+  font-size: 12px;
+  color: var(--son);
+  font-style: normal;
+}
+.adm-main .tk li .st {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--mut);
+  white-space: nowrap;
+}
+.adm-main .tk li .st.ck {
+  color: var(--nghe-d);
+}
+.adm-main .tk li .st.rd {
+  color: var(--la);
+}
+.adm-main .tk .f {
+  padding: 10px 14px;
+  display: flex;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- Lớp cũ (Bootstrap) trong khu quản trị: cho cùng tông ---------- */
+.adm-main .glass-card {
+  box-shadow: none;
+  border-radius: var(--r-md);
+}
+.adm-main .rounded-4 {
+  border-radius: var(--r-md) !important;
+}
+.adm-main .shadow-sm,
+.adm-main .shadow-2xs {
+  box-shadow: none !important;
+}
+.adm-main .card {
+  --bs-card-border-radius: var(--r-md);
+}
+.adm-main .brand-font {
+  font-family: var(--fd);
+}
+.adm-main h5.brand-font,
+.adm-main h6.brand-font {
+  font-size: 19px;
+}
+.adm-main .table > thead th {
+  font-weight: 600;
+  color: var(--mut);
+  white-space: nowrap;
+}
+.adm-main .modal-content {
+  background: var(--gao);
+}
+.adm-main .modal-header,
+.adm-main .modal-footer {
+  border-color: var(--line);
+}
+.adm-main .modal-title {
+  font-family: var(--fd);
+  font-weight: 700;
+}
+
+/* ---------- Màn nhỏ ---------- */
+@media (max-width: 1180px) {
+  .shift {
+    display: none;
+  }
+  .adm-main .g2 {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 960px) {
+  .adm {
+    grid-template-columns: 1fr;
+  }
+  .adm-side {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 272px;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+  }
+  .adm-side.open {
+    transform: none;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.35);
+  }
+  .adm-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(30, 20, 13, 0.55);
+    z-index: 1030;
+  }
+  .adm-burger {
+    display: grid;
+  }
+  .adm-top {
+    padding: 0 14px;
+    gap: 8px;
+  }
+  .adm-q {
+    width: auto;
+    flex: 1;
+  }
+  .adm-top .sp {
+    display: none;
+  }
+  .adm-main {
+    padding: 18px 16px 40px;
+  }
+  .adm-main .kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+  .adm-main .kpi:nth-child(odd) {
+    border-left: 0;
+  }
+  .adm-main .kpi:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .adm-main .g2e,
+  .adm-main .row3 {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .adm-new span {
+    display: none;
+  }
+  .adm-main .adm-h h1 {
+    font-size: 25px;
+  }
+  .adm-main .kpi {
+    padding: 12px 14px;
+  }
+  .adm-main .kpi b {
+    font-size: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adm-side {
+    transition: none;
+  }
+}
+
+/* In hóa đơn: chỉ giữ nội dung trang */
+@media print {
+  .adm {
+    display: block;
+    background: #fff;
+  }
+  .adm-side,
+  .adm-top,
+  .adm-scrim {
+    display: none !important;
+  }
+  .adm-main {
+    padding: 0;
+  }
+}

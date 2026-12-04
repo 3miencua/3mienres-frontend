@@ -1,0 +1,107 @@
+@import url("https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;0,800;1,500;1,700&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap");
+
+/* =============================================
+   3 MIỀN CUA — "QUÊ NHÀ HIỆN ĐẠI" (theo prototype-v2)
+   Sơn mài · giấy dó · gốm Bát Tràng · trống đồng
+   ============================================= */
+:root {
+  /* Nền & chữ */
+  --gao: #fbf6ec; /* trắng gạo — nền trang */
+  --do: #f3eadb; /* giấy dó — khối phụ */
+  --do-2: #e9dcc5;
+  --muc: #2b1d14; /* mực tàu — chữ chính */
+  --muc-2: #5a4636;
+  --mut: #8a7764;
+  --line: #e4d6bf;
+  /* Thương hiệu */
+  --son: #b3261e; /* sơn son — màu chính */
+  --son-d: #8a1c16;
+  --son-l: #fbe7e2;
+  --nghe: #e3a72f; /* vàng nghệ — nhấn */
+  --nghe-l: #fcf1d8;
+  --nghe-d: #8a5a0b; /* chữ trên nền nghệ */
+  --la: #3f6b35; /* lá chuối — thành công */
+  --la-l: #e7f0df;
+  --gom: #9c5b33; /* nâu gốm */
+  /* Ba miền */
+  --bac: #2d4c7c;
+  --bac-l: #e4eaf3;
+  --trung: #6b3a7d;
+  --trung-l: #efe5f2;
+  --trung-2: #c99a2e;
+  --nam: #2f7d4e;
+  --nam-l: #e2f0e6;
+  --nam-2: #e27a2e;
+
+  /* Chữ */
+  --f: "Be Vietnam Pro", system-ui, "Segoe UI", sans-serif;
+  --fd: "Alegreya", Georgia, "Times New Roman", serif;
+  --font-display: var(--fd);
+  --font-body: var(--f);
+
+  /* Hình khối */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 20px;
+  --shadow-1: 0 2px 10px rgba(60, 35, 15, 0.08);
+  --shadow-2: 0 10px 30px rgba(60, 35, 15, 0.14);
+
+  /* Tên token cũ — trỏ sang bảng màu mới để component cũ đổi theo */
+  --cua: var(--son);
+  --cua-dark: var(--son-d);
+  --cua-soft: var(--son-l);
+  --cham: var(--muc);
+  --cham-deep: #1e140d;
+  --suong: var(--gao);
+  --vo-so: #ffffff;
+  --muted: var(--mut);
+  --mien-bac: var(--bac);
+  --mien-trung: var(--trung);
+  --mien-nam: var(--nam);
+  --primary-color: var(--son);
+  --primary-gradient: var(--son);
+  --gold-gradient: var(--nghe);
+  --dark-bg: var(--muc);
+  --card-bg: #ffffff;
+  --glass-bg: #ffffff;
+  --glass-border: var(--line);
+  --text-main: var(--muc);
+  --text-muted: var(--mut);
+  --accent-gold: var(--nghe);
+  --shadow-sm: var(--shadow-1);
+  --shadow-lg: var(--shadow-2);
+
+  /* Bootstrap theme remap */
+  --bs-body-font-family: var(--f);
+  --bs-body-color: var(--muc);
+  --bs-body-color-rgb: 43, 29, 20;
+  --bs-body-bg: var(--gao);
+  --bs-emphasis-color: var(--muc);
+  --bs-secondary-color: var(--mut);
+  --bs-border-color: var(--line);
+  --bs-border-radius: var(--r-md);
+  --bs-border-radius-sm: var(--r-sm);
+  --bs-border-radius-lg: var(--r-lg);
+  --bs-border-radius-xl: 24px;
+  --bs-link-color: var(--son);
+  --bs-link-color-rgb: 179, 38, 30;
+  --bs-link-hover-color: var(--son-d);
+  --bs-link-hover-color-rgb: 138, 28, 22;
+  --bs-primary: var(--son);
+  --bs-primary-rgb: 179, 38, 30;
+  --bs-danger: var(--son);
+  --bs-danger-rgb: 179, 38, 30;
+  --bs-danger-text-emphasis: var(--son-d);
+  --bs-danger-bg-subtle: var(--son-l);
+  --bs-danger-border-subtle: #edb9b0;
+  --bs-warning: var(--nghe);
+  --bs-warning-rgb: 227, 167, 47;
+  --bs-success: var(--la);
+  --bs-success-rgb: 63, 107, 53;
+  --bs-info: var(--bac);
+  --bs-info-rgb: 45, 76, 124;
+  --bs-dark: var(--muc);
+  --bs-dark-rgb: 43, 29, 20;
+  --bs-light-rgb: 243, 234, 219;
+  --bs-focus-ring-color: rgba(227, 167, 47, 0.45);
+}

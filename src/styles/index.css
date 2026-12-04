@@ -1,0 +1,16 @@
+/* 1. Design tokens & nền tảng dùng chung */
+@import "./base/tokens.css";
+@import "./base/typography.css";
+@import "./base/bootstrap-overrides.css";
+@import "./base/utilities.css";
+@import "./base/pos-shared.css";
+
+/* 2. Giao diện Khách hàng ("Quê nhà hiện đại") */
+@import "./customer/primitives.css";
+@import "./customer/account.css";
+@import "./customer/booking.css";
+
+/* 3. Giao diện Quản trị & Bếp (Admin / KDS) */
+@import "./admin/shell.css";
+@import "./admin/widgets.css";
+@import "./admin/kds-and-responsive.css";
