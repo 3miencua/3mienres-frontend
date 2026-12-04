@@ -1,325 +1,197 @@
 <template>
   <div>
-    <!-- Header & Date Filter Bar -->
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <header class="adm-h">
       <div>
-        <h2 class="fw-bold brand-font mb-1">{{ langStore.t("admin.dashboard.title") }}</h2>
-        <p class="text-muted small mb-0">{{ langStore.t("admin.dashboard.subtitle") }}</p>
+        <h1>{{ isEn ? "Overview" : "Tổng quan" }}</h1>
+        <p>{{ rangeLabel }}</p>
       </div>
-
-      <div class="d-flex align-items-center gap-2 flex-wrap">
-        <!-- Date Presets -->
-        <div class="btn-group btn-group-sm rounded-pill overflow-hidden border">
-          <button @click="setPreset('today')" :class="['btn', activePreset === 'today' ? 'btn-danger fw-bold' : 'btn-light']">
-            {{ langStore.isEnglish ? "Today" : "Hôm Nay" }}
-          </button>
-          <button @click="setPreset('7days')" :class="['btn', activePreset === '7days' ? 'btn-danger fw-bold' : 'btn-light']">
-            {{ langStore.isEnglish ? "7 Days" : "7 Ngày Qua" }}
-          </button>
+      <div class="acts">
+        <div class="seg" role="group" :aria-label="isEn ? 'Time range' : 'Khoảng thời gian'">
           <button
-            @click="setPreset('thisMonth')"
-            :class="['btn', activePreset === 'thisMonth' ? 'btn-danger fw-bold' : 'btn-light']"
+            v-for="p in presets"
+            :key="p.key"
+            type="button"
+            :class="{ on: activePreset === p.key }"
+            :aria-pressed="activePreset === p.key"
+            @click="setPreset(p.key)"
           >
-            {{ langStore.isEnglish ? "This Month" : "Tháng Này" }}
+            {{ isEn ? p.en : p.vi }}
           </button>
         </div>
-
-        <!-- Custom Date Range Pickers -->
-        <div class="d-flex align-items-center gap-1 bg-white p-1 rounded-pill border">
-          <input
-            type="date"
-            v-model="startDate"
-            @change="
-              activePreset = 'custom';
-              fetchData();
-            "
-            class="form-control form-control-sm border-0 bg-transparent text-dark fw-semibold"
-            style="width: 130px; font-size: 0.78rem"
-          />
-          <span class="text-muted fs-8">→</span>
-          <input
-            type="date"
-            v-model="endDate"
-            @change="
-              activePreset = 'custom';
-              fetchData();
-            "
-            class="form-control form-control-sm border-0 bg-transparent text-dark fw-semibold"
-            style="width: 130px; font-size: 0.78rem"
-          />
+        <div class="range">
+          <input v-model="startDate" type="date" :aria-label="isEn ? 'From' : 'Từ ngày'" @change="onCustomDate" />
+          <span aria-hidden="true">→</span>
+          <input v-model="endDate" type="date" :aria-label="isEn ? 'To' : 'Đến ngày'" @change="onCustomDate" />
         </div>
-
-        <!-- Export CSV Button -->
-        <button @click="exportCsv" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold">
-          <i class="fa-solid fa-file-excel me-1"></i> {{ langStore.isEnglish ? "Export Excel" : "Xuất Excel" }}
+        <button type="button" class="btn ghost sm" :disabled="loading" @click="fetchData">
+          <i class="fa-solid fa-rotate" :class="{ 'fa-spin': loading }"></i> {{ isEn ? "Refresh" : "Làm mới" }}
         </button>
-
-        <!-- Refresh Button -->
-        <button @click="fetchData" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold">
-          <i class="fa-solid fa-rotate me-1"></i> {{ langStore.isEnglish ? "Refresh" : "Làm mới" }}
+        <button type="button" class="btn dark sm" @click="exportCsv">
+          <i class="fa-solid fa-download"></i> {{ isEn ? "Export Excel" : "Xuất Excel" }}
         </button>
+      </div>
+    </header>
+
+    <div class="kpis" :aria-busy="loading">
+      <div class="kpi">
+        <small><i class="fa-solid fa-wallet"></i> {{ isEn ? "Revenue" : "Doanh thu" }}</small>
+        <b class="num">{{ money(kpis.totalRevenue) }}</b>
+        <span class="d">{{ isEn ? "from paid invoices" : "từ hóa đơn đã thu" }}</span>
+      </div>
+      <div class="kpi">
+        <small><i class="fa-regular fa-calendar"></i> {{ isEn ? "Bookings" : "Lượt đặt bàn" }}</small>
+        <b class="num">{{ kpis.reservationsCount || 0 }}</b>
+        <span :class="['d', { dn: resStatusCount('CANCELLED') > 0 }]">
+          {{ resStatusCount("CANCELLED") }} {{ isEn ? "cancelled" : "đã hủy" }}
+        </span>
+      </div>
+      <div class="kpi">
+        <small><i class="fa-solid fa-utensils"></i> {{ isEn ? "Tables in use" : "Bàn đang có khách" }}</small>
+        <b class="num">{{ kpis.occupiedTables || 0 }}</b>
+        <span class="d">{{ isEn ? "right now" : "ngay lúc này" }}</span>
+      </div>
+      <div class="kpi">
+        <small><i class="fa-solid fa-chart-pie"></i> {{ isEn ? "Occupancy" : "Tỷ lệ lấp bàn" }}</small>
+        <b class="num">{{ kpis.occupancyRate || "0%" }}</b>
+        <span class="d">{{ isEn ? "of all tables" : "trên tổng số bàn" }}</span>
       </div>
     </div>
 
-    <!-- Loading -->
-    <div v-if="loading" class="text-center py-5">
-      <div class="spinner-border text-danger" role="status"></div>
-    </div>
+    <section class="box mb-3" aria-labelledby="pk-h">
+      <div class="pk-head">
+        <div>
+          <h4 id="pk-h">{{ isEn ? "Guests by hour" : "Nhịp khách theo giờ" }}</h4>
+          <p class="small muted mb-0">
+            {{ isEn ? "Payments per hour slot" : "Số lượt thanh toán theo từng khung giờ" }}
+          </p>
+        </div>
+        <p v-if="peakSlot" class="pk-top mb-0">
+          <b>{{ peakSlot.hour }}h</b> {{ isEn ? "busiest" : "đông nhất" }}
+          <small>{{ peakSlot.orderCount }} {{ isEn ? "payments" : "lượt" }} · {{ money(peakSlot.revenue) }}</small>
+        </p>
+      </div>
 
-    <template v-else>
-      <!-- KPI Metric Cards Grid -->
-      <div class="row g-3 mb-4">
-        <div class="col-xl-3 col-md-6">
-          <div class="glass-card p-4 rounded-4 bg-white border-start border-danger border-5 shadow-sm">
-            <div class="d-flex justify-content-between align-items-center">
-              <div>
-                <small class="text-muted fw-semibold d-block mb-1">{{ langStore.t("admin.dashboard.totalRevenue") }}</small>
-                <h3 class="fw-bold text-danger brand-font mb-0">{{ (kpis.totalRevenue || 0).toLocaleString("vi-VN") }}đ</h3>
-              </div>
-              <div class="p-3 bg-danger bg-opacity-10 text-danger rounded-circle">
-                <i class="fa-solid fa-money-bill-wave fs-4"></i>
-              </div>
-            </div>
-          </div>
+      <div
+        v-if="hasPeakData"
+        class="chart"
+        role="img"
+        :aria-label="isEn ? 'Payments per hour' : 'Biểu đồ lượt thanh toán theo giờ'"
+      >
+        <div v-for="slot in peakHoursData" :key="slot.hour" :title="slotTitle(slot)">
+          <i :class="{ b: !isPeakHour(slot.hour) }" :style="{ height: barPct(slot.orderCount) + '%' }"></i>
+          <span>{{ slot.hour }}</span>
+        </div>
+      </div>
+      <div v-else class="q-empty">
+        <i class="fa-regular fa-clock"></i>
+        <span>{{ isEn ? "No payments in this range yet." : "Chưa có lượt thanh toán nào trong khoảng này." }}</span>
+      </div>
+
+      <div class="pk-lg small muted">
+        <span><i class="c"></i>{{ isEn ? "Peak hours (11–13h, 18–21h)" : "Giờ cao điểm (11–13h, 18–21h)" }}</span>
+        <span><i class="f"></i>{{ isEn ? "Other hours" : "Giờ thường" }}</span>
+      </div>
+    </section>
+
+    <div class="g2">
+      <div class="box">
+        <h4>
+          {{ isEn ? "Needs attention" : "Cần xử lý" }}
+          <span v-if="queue.length" class="pill-n">{{ queue.length }}</span>
+        </h4>
+        <ul v-if="queue.length" class="q">
+          <li v-for="item in queue" :key="item.key">
+            <span class="qi"><i :class="item.icon"></i></span>
+            <span>
+              <b>{{ item.title }}</b>
+              <small>{{ item.sub }}</small>
+            </span>
+            <router-link :to="item.to" class="btn ghost sm">{{ item.cta }}</router-link>
+          </li>
+        </ul>
+        <div v-else class="q-empty">
+          <i class="fa-solid fa-circle-check"></i>
+          <span
+            ><b>{{ isEn ? "All clear." : "Đã xử lý hết." }}</b>
+            {{ isEn ? "New items show up here." : "Việc mới sẽ hiện ở đây khi có." }}</span
+          >
         </div>
 
-        <div class="col-xl-3 col-md-6">
-          <div class="glass-card p-4 rounded-4 bg-white border-start border-warning border-5 shadow-sm">
-            <div class="d-flex justify-content-between align-items-center">
-              <div>
-                <small class="text-muted fw-semibold d-block mb-1">{{ langStore.t("admin.dashboard.occupancyRate") }}</small>
-                <h3 class="fw-bold text-dark brand-font mb-0">{{ kpis.occupancyRate || "0%" }}</h3>
-              </div>
-              <div class="p-3 bg-warning bg-opacity-15 text-warning rounded-circle">
-                <i class="fa-solid fa-chart-pie fs-4"></i>
-              </div>
-            </div>
-          </div>
+        <h4 class="mt-4">{{ isEn ? "Bookings by status" : "Đặt bàn theo trạng thái" }}</h4>
+        <div class="sts">
+          <span v-for="s in resStatuses" :key="s.id" :class="['stat', s.c]">
+            {{ isEn ? s.en : s.vi }} · {{ resStatusCount(s.id) }}
+          </span>
         </div>
-
-        <div class="col-xl-3 col-md-6">
-          <div class="glass-card p-4 rounded-4 bg-white border-start border-primary border-5 shadow-sm">
-            <div class="d-flex justify-content-between align-items-center">
-              <div>
-                <small class="text-muted fw-semibold d-block mb-1">{{ langStore.t("admin.dashboard.totalReservations") }}</small>
-                <h3 class="fw-bold text-primary brand-font mb-0">{{ kpis.reservationsCount || kpis.totalReservations || 0 }}</h3>
-              </div>
-              <div class="p-3 bg-primary bg-opacity-10 text-primary rounded-circle">
-                <i class="fa-solid fa-calendar-check fs-4"></i>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-xl-3 col-md-6">
-          <div class="glass-card p-4 rounded-4 bg-white border-start border-success border-5 shadow-sm">
-            <div class="d-flex justify-content-between align-items-center">
-              <div>
-                <small class="text-muted fw-semibold d-block mb-1">{{ langStore.t("admin.dashboard.activeSessions") }}</small>
-                <h3 class="fw-bold text-success brand-font mb-0">{{ kpis.occupiedTables || kpis.activeSessions || 0 }}</h3>
-              </div>
-              <div class="p-3 bg-success bg-opacity-10 text-success rounded-circle">
-                <i class="fa-solid fa-utensils fs-4"></i>
-              </div>
-            </div>
-          </div>
+        <h4 class="mt-4">{{ isEn ? "Dishes by status" : "Món theo trạng thái" }}</h4>
+        <div class="sts">
+          <span v-for="s in orderStatuses" :key="s.id" :class="['stat', s.c]">
+            {{ isEn ? s.en : s.vi }} · {{ orderStatusCount(s.id) }}
+          </span>
         </div>
       </div>
 
-      <!-- ═══ BIỂU ĐỒ GIỜ CAO ĐIỂM (PEAK HOURS ANALYTICS) ═══ -->
-      <div class="glass-card p-4 rounded-4 bg-white shadow-sm mb-4">
-        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <div class="box">
+        <h4>{{ isEn ? "Best sellers" : "Món bán chạy" }}</h4>
+        <ol v-if="topDishes.length" class="top">
+          <li v-for="(item, idx) in topDishes" :key="idx">
+            <b class="rk">{{ idx + 1 }}</b>
+            <span class="nm"
+              >{{ item.name || item.dishName }}<small>{{ money(item.totalRevenue) }}</small></span
+            >
+            <span class="num qty">{{ item.totalQuantity }} {{ isEn ? "sold" : "suất" }}</span>
+          </li>
+        </ol>
+        <p v-else class="small muted mb-0">{{ isEn ? "No dishes sold in this range." : "Chưa bán món nào trong khoảng này." }}</p>
+      </div>
+    </div>
+
+    <div class="g2e mt-3">
+      <div class="box">
+        <h4>{{ isEn ? "Deposits" : "Tiền cọc" }}</h4>
+        <div class="dep">
           <div>
-            <h5 class="fw-bold brand-font text-dark mb-0">
-              <i class="fa-solid fa-chart-simple text-danger me-2"></i>
-              {{ langStore.isEnglish ? "Peak Hours Analytics (08:00 - 23:00)" : "Biểu Đồ Giờ Cao Điểm Nhà Hàng (08:00 – 23:00)" }}
-            </h5>
-            <small class="text-muted">Mật độ lượng khách và doanh thu theo từng khung giờ trong ngày</small>
+            <small>{{ isEn ? "Collected" : "Đã thu" }}</small>
+            <b class="num g">{{ money(depositStats.collected) }}</b>
           </div>
-
-          <div class="d-flex align-items-center gap-3 fs-8">
-            <span class="d-inline-flex align-items-center gap-1">
-              <span class="badge bg-danger p-1 rounded-circle" style="width: 10px; height: 10px"></span> Giờ cao điểm vàng
-            </span>
-            <span class="d-inline-flex align-items-center gap-1">
-              <span class="badge bg-secondary opacity-50 p-1 rounded-circle" style="width: 10px; height: 10px"></span> Giờ thường
-              nhật
-            </span>
-          </div>
-        </div>
-
-        <!-- Visual Bar Chart -->
-        <div class="peak-hours-chart-container pt-3 pb-2">
-          <div class="d-flex align-items-end justify-content-between gap-1 h-100" style="min-height: 180px">
-            <div
-              v-for="slot in peakHoursData"
-              :key="slot.hour"
-              class="peak-hour-col text-center d-flex flex-column align-items-center justify-content-end flex-grow-1"
-              :title="`${slot.label}: ${slot.orderCount} lượt thanh toán (${slot.revenue.toLocaleString('vi-VN')}đ)`"
-            >
-              <small class="fs-10 text-muted fw-bold mb-1" v-if="slot.orderCount > 0">{{ slot.orderCount }}</small>
-              <div
-                class="peak-bar rounded-top-3 transition-all"
-                :style="{
-                  height: getBarHeight(slot.orderCount) + 'px',
-                  backgroundColor: isPeakHour(slot.hour) ? '#dc2626' : slot.orderCount > 0 ? '#f87171' : '#e2e8f0',
-                }"
-              ></div>
-              <span class="peak-hour-label mt-1.5 fs-10" :class="isPeakHour(slot.hour) ? 'fw-bold text-danger' : 'text-muted'">
-                {{ slot.hour }}h
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Khung tóm tắt giờ cao điểm -->
-        <div class="row g-2 mt-2 pt-3 border-top">
-          <div class="col-md-6">
-            <div
-              class="p-2.5 rounded-3 bg-danger bg-opacity-10 border border-danger border-opacity-25 d-flex align-items-center gap-2.5"
-            >
-              <i class="fa-solid fa-sun text-danger fs-5"></i>
-              <div>
-                <strong class="d-block text-danger fs-8">Cao Điểm Ca Trưa: 11:30 – 13:30</strong>
-                <small class="text-secondary fs-9">Tập trung khách văn phòng, gia đình và khách dùng lẩu nhanh.</small>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div
-              class="p-2.5 rounded-3 bg-warning bg-opacity-15 border border-warning border-opacity-50 d-flex align-items-center gap-2.5"
-            >
-              <i class="fa-solid fa-moon text-dark fs-5"></i>
-              <div>
-                <strong class="d-block text-dark fs-8">Cao Điểm Ca Tối: 18:30 – 21:00</strong>
-                <small class="text-secondary fs-9">Tập trung tiệc sinh nhật, liên hoan công ty, lẩu cua & hải sản đặc sản.</small>
-              </div>
-            </div>
+          <div>
+            <small>{{ isEn ? "Awaiting" : "Chờ thu" }}</small>
+            <b class="num y">{{ money(depositStats.pending) }}</b>
           </div>
         </div>
       </div>
-
-      <!-- Charts & Top Dishes Row -->
-      <div class="row g-4 mb-4">
-        <!-- Top 5 Best Sellers -->
-        <div class="col-12">
-          <div class="glass-card p-4 rounded-4 bg-white shadow-sm h-100">
-            <h5 class="fw-bold brand-font text-dark mb-3">
-              <i class="fa-solid fa-fire text-danger me-2"></i>{{ langStore.t("admin.dashboard.topDishes") }}
-            </h5>
-            <div v-if="topDishes.length > 0" class="list-group list-group-flush">
-              <div
-                v-for="(item, idx) in topDishes"
-                :key="idx"
-                class="list-group-item px-0 py-2.5 d-flex justify-content-between align-items-center"
+      <div class="box">
+        <h4>{{ isEn ? "Revenue by payment method" : "Doanh thu theo phương thức" }}</h4>
+        <div v-if="paymentBreakdown.length" class="pm">
+          <div class="donut" :style="{ background: donutBg }" aria-hidden="true"></div>
+          <div class="pm-lg">
+            <div v-for="(pm, i) in paymentBreakdown" :key="pm.id" class="lg-row">
+              <i :style="{ background: pmColors[i % pmColors.length] }"></i>
+              <span
+                >{{ pmLabel(pm.id) }} <small class="muted">· {{ pm.count }} {{ isEn ? "invoices" : "hóa đơn" }}</small></span
               >
-                <div class="d-flex align-items-center gap-3">
-                  <span
-                    class="badge bg-danger rounded-circle p-2 fs-8"
-                    style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center"
-                    >{{ idx + 1 }}</span
-                  >
-                  <strong class="text-dark fs-7">{{ item.name || item.dishName }}</strong>
-                </div>
-                <div class="text-end">
-                  <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-1 fw-bold fs-8 me-2">
-                    {{ item.totalQuantity }} suất
-                  </span>
-                  <strong class="text-dark fs-7">{{ (item.totalRevenue || 0).toLocaleString("vi-VN") }}đ</strong>
-                </div>
-              </div>
-            </div>
-            <p v-else class="text-muted small py-4 text-center mb-0">Chưa có dữ liệu bán món ăn trong khoảng thời gian này</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tổng quan trạng thái đặt bàn & đơn món -->
-      <div class="glass-card p-4 rounded-4 bg-white shadow-sm mb-4">
-        <h5 class="fw-bold brand-font text-dark mb-3">
-          <i class="fa-solid fa-list-check text-danger me-2"></i>
-          {{ langStore.isEnglish ? "Status Overview" : "Tổng Quan Trạng Thái" }}
-        </h5>
-        <div class="row g-3">
-          <div class="col-lg-7">
-            <small class="text-muted fw-semibold d-block mb-2">{{
-              langStore.isEnglish ? "Reservation Status" : "Trạng Thái Đơn Đặt Bàn"
-            }}</small>
-            <div class="d-flex flex-wrap gap-2">
-              <span class="badge bg-warning text-dark rounded-pill px-3 py-2 fs-7"
-                >{{ langStore.isEnglish ? "Pending" : "Chờ Xác Nhận" }}: {{ resStatusCount("PENDING") }}</span
-              >
-              <span class="badge bg-success rounded-pill px-3 py-2 fs-7"
-                >{{ langStore.isEnglish ? "Confirmed" : "Đã Xác Nhận" }}: {{ resStatusCount("CONFIRMED") }}</span
-              >
-              <span class="badge bg-primary rounded-pill px-3 py-2 fs-7"
-                >{{ langStore.isEnglish ? "Checked In" : "Đã Vào Bàn" }}: {{ resStatusCount("ARRIVED") }}</span
-              >
-              <span class="badge bg-secondary rounded-pill px-3 py-2 fs-7"
-                >{{ langStore.isEnglish ? "Paid" : "Đã Thanh Toán" }}: {{ resStatusCount("COMPLETED") }}</span
-              >
-              <span class="badge bg-danger rounded-pill px-3 py-2 fs-7"
-                >{{ langStore.isEnglish ? "Cancelled" : "Đã Hủy" }}: {{ resStatusCount("CANCELLED") }}</span
-              >
-            </div>
-          </div>
-          <div class="col-lg-5">
-            <small class="text-muted fw-semibold d-block mb-2">{{
-              langStore.isEnglish ? "Order Status" : "Trạng Thái Đơn Món"
-            }}</small>
-            <div class="d-flex flex-wrap gap-2">
-              <span class="badge bg-warning text-dark rounded-pill px-3 py-2 fs-7"
-                >{{ langStore.isEnglish ? "Pending" : "Chờ Chế Biến" }}: {{ orderStatusCount("PENDING") }}</span
-              >
-              <span class="badge bg-danger rounded-pill px-3 py-2 fs-7"
-                >{{ langStore.isEnglish ? "Preparing" : "Đang Chế Biến" }}: {{ orderStatusCount("PREPARING") }}</span
-              >
-              <span class="badge bg-success rounded-pill px-3 py-2 fs-7"
-                >{{ langStore.isEnglish ? "Served" : "Đã Phục Vụ" }}: {{ orderStatusCount("SERVED") }}</span
-              >
-            </div>
-            <div class="d-flex gap-2 mt-3">
-              <div class="p-2 rounded-3 bg-success bg-opacity-10 flex-grow-1 text-center">
-                <small class="text-muted d-block fs-8">{{ langStore.isEnglish ? "Deposit Collected" : "Cọc Đã Thu" }}</small>
-                <strong class="text-success fs-7">{{ (depositStats.collected || 0).toLocaleString("vi-VN") }}đ</strong>
-              </div>
-              <div class="p-2 rounded-3 bg-warning bg-opacity-10 flex-grow-1 text-center">
-                <small class="text-muted d-block fs-8">{{ langStore.isEnglish ? "Deposit Pending" : "Cọc Chờ Thu" }}</small>
-                <strong class="text-warning fs-7">{{ (depositStats.pending || 0).toLocaleString("vi-VN") }}đ</strong>
-              </div>
+              <b class="num ms-auto">{{ money(pm.total) }}</b>
             </div>
           </div>
         </div>
+        <p v-else class="small muted mb-0">{{ isEn ? "No payments in this range." : "Chưa có thanh toán trong khoảng này." }}</p>
       </div>
-
-      <!-- Payment Breakdown & Method Summary -->
-      <div v-if="paymentBreakdown.length > 0" class="glass-card p-4 rounded-4 bg-white shadow-sm mb-4">
-        <h5 class="fw-bold brand-font text-dark mb-3">
-          <i class="fa-solid fa-wallet text-primary me-2"></i>
-          {{ langStore.isEnglish ? "Payment Method Breakdown" : "Phân Bổ Doanh Thu Theo Phương Thức Thanh Toán" }}
-        </h5>
-        <div class="row g-3">
-          <div v-for="pm in paymentBreakdown" :key="pm.id" class="col-md-3 col-sm-6">
-            <div class="p-3 rounded-4 border bg-light">
-              <span class="badge bg-danger rounded-pill px-2.5 py-1 mb-1 fs-8 fw-bold">{{ pm.id }}</span>
-              <strong class="d-block text-dark fs-6 mt-1">{{ pm.total.toLocaleString("vi-VN") }}đ</strong>
-              <small class="text-muted fs-8">{{ pm.count }} {{ langStore.isEnglish ? "invoices" : "hóa đơn" }}</small>
-            </div>
-          </div>
-        </div>
-      </div>
-    </template>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { connectSocket } from "../../services/socket";
 import { dashboard } from "@/api";
 import { useLangStore } from "../../stores/langStore";
+import { useAuthStore } from "../../stores/authStore";
 import { toast } from "../../composables/useToast";
 
 const langStore = useLangStore();
+const authStore = useAuthStore();
+const isEn = computed(() => langStore.isEnglish);
+
 const loading = ref(false);
 const kpis = ref({});
 const topDishes = ref([]);
@@ -333,58 +205,145 @@ const activePreset = ref("today");
 const startDate = ref("");
 const endDate = ref("");
 
+const presets = [
+  { key: "today", vi: "Hôm nay", en: "Today" },
+  { key: "7days", vi: "7 ngày", en: "7 days" },
+  { key: "thisMonth", vi: "Tháng này", en: "This month" },
+];
+
+const resStatuses = [
+  { id: "PENDING", vi: "Chờ xác nhận", en: "Pending", c: "y" },
+  { id: "CONFIRMED", vi: "Đã xác nhận", en: "Confirmed", c: "b" },
+  { id: "ARRIVED", vi: "Đã vào bàn", en: "Seated", c: "g" },
+  { id: "COMPLETED", vi: "Đã thanh toán", en: "Paid", c: "" },
+  { id: "CANCELLED", vi: "Đã hủy", en: "Cancelled", c: "r" },
+];
+const orderStatuses = [
+  { id: "PENDING", vi: "Chờ bếp", en: "Waiting", c: "y" },
+  { id: "PREPARING", vi: "Đang nấu", en: "Cooking", c: "r" },
+  { id: "SERVED", vi: "Đã ra món", en: "Served", c: "g" },
+];
+
+const pmColors = ["var(--son)", "var(--nghe)", "var(--la)", "var(--bac)", "var(--gom)"];
+const pmNames = {
+  CASH: { vi: "Tiền mặt", en: "Cash" },
+  BANK_TRANSFER: { vi: "Chuyển khoản", en: "Bank transfer" },
+  CARD: { vi: "Thẻ", en: "Card" },
+  VNPAY: { vi: "VNPay", en: "VNPay" },
+  MOMO: { vi: "MoMo", en: "MoMo" },
+};
+const pmLabel = (id) => pmNames[id]?.[isEn.value ? "en" : "vi"] || id;
+
+const money = (v) => `${Number(v || 0).toLocaleString("vi-VN")}đ`;
 const resStatusCount = (status) => reservationStatusCounts.value.find((s) => s.id === status)?.count || 0;
 const orderStatusCount = (status) => orderStatusCounts.value.find((s) => s.id === status)?.count || 0;
+const isPeakHour = (hour) => (hour >= 11 && hour <= 13) || (hour >= 18 && hour <= 21);
 
-const isPeakHour = (hour) => {
-  return (hour >= 11 && hour <= 13) || (hour >= 18 && hour <= 21);
-};
+const maxCount = computed(() => Math.max(1, ...peakHoursData.value.map((p) => p.orderCount || 0)));
+const barPct = (count) => (count > 0 ? Math.max(6, Math.round((count / maxCount.value) * 100)) : 1);
+const hasPeakData = computed(() => peakHoursData.value.some((p) => p.orderCount > 0));
+const peakSlot = computed(() => {
+  if (!hasPeakData.value) return null;
+  return peakHoursData.value.reduce((a, b) => ((b.orderCount || 0) > (a.orderCount || 0) ? b : a));
+});
+const slotTitle = (slot) => `${slot.hour}h: ${slot.orderCount} ${isEn.value ? "payments" : "lượt"} · ${money(slot.revenue)}`;
 
-const getBarHeight = (count) => {
-  const maxCount = Math.max(1, ...peakHoursData.value.map((p) => p.orderCount));
-  const normalized = (count / maxCount) * 120;
-  return Math.max(count > 0 ? 16 : 4, normalized);
-};
+const donutBg = computed(() => {
+  const total = paymentBreakdown.value.reduce((s, p) => s + (p.total || 0), 0);
+  if (!total) return "var(--do)";
+  let acc = 0;
+  const stops = paymentBreakdown.value.map((p, i) => {
+    const from = (acc / total) * 100;
+    acc += p.total || 0;
+    const to = (acc / total) * 100;
+    return `${pmColors[i % pmColors.length]} ${from}% ${to}%`;
+  });
+  return `conic-gradient(${stops.join(", ")})`;
+});
 
-const formatDateString = (d) => {
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-};
+// Việc cần làm ngay, tính từ số liệu thật của kỳ đang xem
+const queue = computed(() => {
+  const list = [];
+  const pendingRes = resStatusCount("PENDING");
+  const waitingDish = orderStatusCount("PENDING");
+  const cooking = orderStatusCount("PREPARING");
+  if (pendingRes)
+    list.push({
+      key: "res",
+      icon: "fa-regular fa-calendar",
+      title: isEn.value ? `${pendingRes} bookings to confirm` : `${pendingRes} đơn đặt bàn chờ xác nhận`,
+      sub: isEn.value ? "Call or confirm so guests get their table" : "Gọi hoặc xác nhận để giữ bàn cho khách",
+      to: "/admin/reservations",
+      cta: isEn.value ? "Open" : "Xem",
+    });
+  if (waitingDish + cooking)
+    list.push({
+      key: "kds",
+      icon: "fa-solid fa-fire-burner",
+      title: isEn.value ? `${waitingDish + cooking} dishes in the kitchen` : `${waitingDish + cooking} món đang ở bếp`,
+      sub: isEn.value ? `${waitingDish} waiting, ${cooking} cooking` : `${waitingDish} chờ nấu, ${cooking} đang nấu`,
+      to: "/admin/kitchen",
+      cta: isEn.value ? "Kitchen" : "Màn bếp",
+    });
+  if (depositStats.value.pending > 0)
+    list.push({
+      key: "dep",
+      icon: "fa-solid fa-money-bill-wave",
+      title: isEn.value
+        ? `${money(depositStats.value.pending)} deposits awaiting`
+        : `${money(depositStats.value.pending)} tiền cọc chờ thu`,
+      sub: isEn.value ? "Check bank transfers against bookings" : "Đối chiếu chuyển khoản với đơn đặt bàn",
+      to: "/admin/reservations",
+      cta: isEn.value ? "Check" : "Đối chiếu",
+    });
+  return list;
+});
+
+const fmtDay = (s) => (s ? s.split("-").reverse().join("/") : "");
+const rangeLabel = computed(() => {
+  const p = presets.find((x) => x.key === activePreset.value);
+  const span =
+    startDate.value === endDate.value ? fmtDay(startDate.value) : `${fmtDay(startDate.value)} – ${fmtDay(endDate.value)}`;
+  return p ? `${isEn.value ? p.en : p.vi} · ${span}` : span;
+});
+
+const formatDateString = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 const setPreset = (preset) => {
   activePreset.value = preset;
   const now = new Date();
-
+  endDate.value = formatDateString(now);
   if (preset === "today") {
     startDate.value = formatDateString(now);
-    endDate.value = formatDateString(now);
   } else if (preset === "7days") {
     const past7 = new Date();
     past7.setDate(now.getDate() - 6);
     startDate.value = formatDateString(past7);
-    endDate.value = formatDateString(now);
   } else if (preset === "thisMonth") {
-    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-    startDate.value = formatDateString(firstDay);
-    endDate.value = formatDateString(now);
+    startDate.value = formatDateString(new Date(now.getFullYear(), now.getMonth(), 1));
   }
   fetchData();
 };
 
+const onCustomDate = () => {
+  activePreset.value = "custom";
+  fetchData();
+};
+
+const rangeParams = () => {
+  const params = {};
+  if (startDate.value) params.startDate = startDate.value;
+  if (endDate.value) params.endDate = endDate.value;
+  return params;
+};
+
 const fetchData = async () => {
-  const user = JSON.parse(localStorage.getItem("user") || "null");
-  if (!user || (user.role !== "admin" && user.role !== "manager")) {
-    return;
-  }
+  const role = authStore.user?.role;
+  if (role !== "admin" && role !== "manager") return;
   loading.value = true;
   try {
-    const params = {};
-    if (startDate.value) params.startDate = startDate.value;
-    if (endDate.value) params.endDate = endDate.value;
-
-    const { stats: data } = await dashboard.stats(params);
+    const { stats: data } = await dashboard.stats(rangeParams());
     kpis.value = {
       totalRevenue: data.totalRevenue || 0,
       occupancyRate: data.tablesOverview?.occupancyRate || "0%",
@@ -398,8 +357,8 @@ const fetchData = async () => {
     peakHoursData.value = data.peakHours || [];
     depositStats.value = data.depositStats || { collected: 0, pending: 0 };
   } catch (err) {
-    console.error("Lỗi lấy dữ liệu Dashboard:", err);
-    toast.error("Không thể tải dữ liệu báo cáo");
+    console.error("Lỗi lấy dữ liệu tổng quan:", err);
+    toast.error(isEn.value ? "Could not load the report." : "Không tải được số liệu báo cáo.");
   } finally {
     loading.value = false;
   }
@@ -407,15 +366,8 @@ const fetchData = async () => {
 
 const exportCsv = async () => {
   try {
-    const params = {};
-    if (startDate.value) params.startDate = startDate.value;
-    if (endDate.value) params.endDate = endDate.value;
-
-    const file = await dashboard.exportInvoices(params);
-
-    const blob = new Blob([file], {
-      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    });
+    const file = await dashboard.exportInvoices(rangeParams());
+    const blob = new Blob([file], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -424,48 +376,174 @@ const exportCsv = async () => {
     link.click();
     document.body.removeChild(link);
     window.URL.revokeObjectURL(url);
-    toast.success(
-      langStore.isEnglish
-        ? "Sales & Revenue Excel workbook (.xlsx) exported successfully!"
-        : "Đã xuất báo cáo tổng hợp doanh thu Excel (.xlsx) chuẩn tài chính thành công!",
-    );
+    toast.success(isEn.value ? "Revenue report exported." : "Đã xuất báo cáo doanh thu (.xlsx).");
   } catch (err) {
     console.error("Lỗi xuất Excel:", err);
-    toast.error("Không thể xuất file báo cáo!");
+    toast.error(isEn.value ? "Could not export the report." : "Không xuất được file báo cáo.");
   }
 };
 
+const SOCKET_EVENTS = ["orders:changed", "invoices:changed", "reservations:changed"];
+let socket = null;
+const onChanged = () => fetchData();
+
 onMounted(() => {
   setPreset("today");
-  const socket = connectSocket();
-  if (socket) {
-    socket.on("orders:changed", () => fetchData());
-    socket.on("invoices:changed", () => fetchData());
-    socket.on("reservations:changed", () => fetchData());
-  }
+  socket = connectSocket();
+  SOCKET_EVENTS.forEach((e) => socket?.on(e, onChanged));
+});
+
+onBeforeUnmount(() => {
+  SOCKET_EVENTS.forEach((e) => socket?.off(e, onChanged));
 });
 </script>
 
 <style scoped>
-.peak-hours-chart-container {
-  overflow-x: auto;
+.range {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mut);
 }
-.peak-hour-col {
-  min-width: 38px;
+.range input {
+  height: 34px;
+  padding: 0 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  font-size: 13px;
+  color: var(--muc);
 }
-.peak-bar {
-  width: 100%;
-  max-width: 24px;
-  min-height: 4px;
+.muted {
+  color: var(--mut);
 }
-.peak-bar:hover {
-  filter: brightness(1.15);
-  transform: scaleY(1.05);
+.pk-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
 }
-.fs-10 {
-  font-size: 0.7rem;
+.pk-head h4 {
+  margin-bottom: 2px;
 }
-.transition-all {
-  transition: all 0.2s ease;
+.pk-top {
+  text-align: right;
+  font-size: 13px;
+  color: var(--mut);
+}
+.pk-top b {
+  font-family: var(--fd);
+  font-size: 24px;
+  color: var(--son);
+}
+.pk-top small {
+  display: block;
+}
+.pk-lg {
+  display: flex;
+  gap: 18px;
+  margin-top: 10px;
+}
+.pk-lg i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+.pk-lg .c {
+  background: var(--son);
+}
+.pk-lg .f {
+  background: var(--nghe);
+}
+.sts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.top {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.top li {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px dashed var(--line);
+}
+.top li:first-child {
+  border-top: 0;
+  padding-top: 2px;
+}
+.rk {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--do);
+  font-family: var(--fd);
+  font-size: 14px;
+}
+.top li:first-child .rk {
+  background: var(--son);
+  color: #fff;
+}
+.nm {
+  font-weight: 600;
+  font-size: 14px;
+  min-width: 0;
+}
+.nm small {
+  display: block;
+  font-weight: 400;
+  font-size: 12.5px;
+  color: var(--mut);
+}
+.qty {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muc-2);
+}
+.dep {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.dep > div {
+  padding: 14px 16px;
+  border-radius: var(--r-sm);
+  background: var(--gao);
+}
+.dep small {
+  display: block;
+  font-size: 12.5px;
+  color: var(--mut);
+}
+.dep b {
+  font-family: var(--fd);
+  font-size: 24px;
+}
+.dep .g {
+  color: var(--la);
+}
+.dep .y {
+  color: var(--nghe-d);
+}
+.pm {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pm-lg {
+  flex: 1;
+  min-width: 200px;
 }
 </style>

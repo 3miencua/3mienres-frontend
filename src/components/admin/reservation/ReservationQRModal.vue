@@ -17,7 +17,8 @@
         <div class="modal-body text-center p-4">
           <div class="p-3 bg-light rounded-4 border d-inline-block mb-3">
             <img
-              :src="`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(reservation.reservationCode)}`"
+              v-if="qrDataUrl"
+              :src="qrDataUrl"
               :alt="reservation.reservationCode"
               class="img-fluid rounded-3 bg-white p-2 border"
               style="width: 180px; height: 180px"
@@ -47,8 +48,8 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
-import { downloadCheckInCard, downloadSimpleQR } from "../../../utils/qrHelper";
+import { ref, watch } from "vue";
+import { downloadCheckInCard, downloadSimpleQR, generateQRCodeDataUrl } from "../../../utils/qrHelper";
 import { toast } from "../../../composables/useToast";
 
 const props = defineProps({
@@ -61,6 +62,19 @@ const props = defineProps({
 defineEmits(["close"]);
 
 const downloading = ref(false);
+
+// Mã QR tạo ngay trên trình duyệt, không phụ thuộc dịch vụ ngoài
+const qrDataUrl = ref("");
+watch(
+  () => props.reservation?.reservationCode,
+  async (code) => {
+    qrDataUrl.value = "";
+    if (!code) return;
+    const url = await generateQRCodeDataUrl(code, { width: 220 });
+    if (code === props.reservation?.reservationCode) qrDataUrl.value = url;
+  },
+  { immediate: true },
+);
 
 const downloadCard = async () => {
   if (!props.reservation) return;

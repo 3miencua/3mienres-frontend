@@ -2,29 +2,29 @@
   <div class="invoice-print-page bg-light min-vh-100 py-4">
     <div class="container">
       <div class="no-print d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <router-link to="/admin/pos" class="btn btn-outline-secondary rounded-pill px-3">
-          <i class="fa-solid fa-arrow-left me-1"></i> Quay Lại POS
-        </router-link>
+        <router-link to="/admin/pos" class="btn ghost"><i class="fa-solid fa-arrow-left"></i> Về quầy</router-link>
 
-        <div class="d-flex align-items-center gap-2">
-          <!-- Chuyển đổi khổ in -->
-          <div class="btn-group btn-group-sm rounded-pill border bg-white p-1">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <div class="pfmt" role="group" aria-label="Khổ giấy">
             <button
+              type="button"
+              :class="{ on: paperFormat === 'A4' }"
+              :aria-pressed="paperFormat === 'A4'"
               @click="paperFormat = 'A4'"
-              :class="['btn rounded-pill px-3', paperFormat === 'A4' ? 'btn-danger' : 'btn-light border-0 text-secondary']"
             >
-              Khổ Tiêu Chuẩn (A4/A5)
+              Khổ A4/A5
             </button>
             <button
+              type="button"
+              :class="{ on: paperFormat === 'K80' }"
+              :aria-pressed="paperFormat === 'K80'"
               @click="paperFormat = 'K80'"
-              :class="['btn rounded-pill px-3', paperFormat === 'K80' ? 'btn-danger' : 'btn-light border-0 text-secondary']"
             >
-              🧾 Máy In Nhiệt K80 (80mm)
+              Máy in nhiệt 80mm
             </button>
           </div>
-
-          <button @click="printInvoice" class="btn btn-danger rounded-pill px-4 fw-bold shadow-sm">
-            <i class="fa-solid fa-print me-1"></i> {{ isPreCheck ? "In Phiếu Tạm Tính" : "In Hóa Đơn" }}
+          <button type="button" class="btn pri" @click="printInvoice">
+            <i class="fa-solid fa-print"></i> {{ isPreCheck ? "In phiếu tạm tính" : "In hóa đơn" }}
           </button>
         </div>
       </div>
@@ -246,6 +246,26 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.pfmt {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+}
+.pfmt button {
+  border: 0;
+  background: none;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muc-2);
+}
+.pfmt button.on {
+  background: var(--muc);
+  color: #fff;
+}
 .standard-format {
   max-width: 720px;
 }

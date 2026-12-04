@@ -1,66 +1,38 @@
 <template>
   <div class="reservation-calendar-view">
-    <!-- ═══ 1. HEADER & CONTROLS ═══ -->
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <header class="adm-h">
       <div>
-        <h2 class="fw-bold brand-font mb-1 text-dark">
-          <i class="fa-solid fa-calendar-days text-danger me-2"></i>Lịch Đặt Bàn (Reservation Calendar)
-        </h2>
-        <p class="text-muted small mb-0">Quan sát trực quan mật độ và lịch hẹn khách đặt bàn theo Ngày, Tuần và Toàn Tháng</p>
+        <h1>Lịch đặt bàn</h1>
+        <p>Xem mật độ khách theo tháng, tuần hoặc từng ngày để xếp bàn và người cho kịp.</p>
       </div>
-
-      <!-- Navigation & Mode Switcher -->
-      <div class="d-flex gap-2 align-items-center flex-wrap">
-        <!-- View Mode Switcher: Month / Week / Day -->
-        <div class="btn-group btn-group-sm p-1 bg-light border rounded-pill shadow-2xs">
+      <div class="acts">
+        <div class="seg" role="group" aria-label="Kiểu xem">
           <button
-            @click="currentViewMode = 'month'"
-            :class="[
-              'btn rounded-pill px-3 fw-bold fs-8',
-              currentViewMode === 'month' ? 'btn-danger text-white' : 'btn-light text-dark',
-            ]"
+            v-for="m in viewModes"
+            :key="m.key"
+            type="button"
+            :class="{ on: currentViewMode === m.key }"
+            :aria-pressed="currentViewMode === m.key"
+            @click="currentViewMode = m.key"
           >
-            <i class="fa-solid fa-calendar-days me-1"></i> Tháng
-          </button>
-          <button
-            @click="currentViewMode = 'week'"
-            :class="[
-              'btn rounded-pill px-3 fw-bold fs-8',
-              currentViewMode === 'week' ? 'btn-danger text-white' : 'btn-light text-dark',
-            ]"
-          >
-            <i class="fa-solid fa-calendar-week me-1"></i> Tuần
-          </button>
-          <button
-            @click="currentViewMode = 'day'"
-            :class="[
-              'btn rounded-pill px-3 fw-bold fs-8',
-              currentViewMode === 'day' ? 'btn-danger text-white' : 'btn-light text-dark',
-            ]"
-          >
-            <i class="fa-solid fa-calendar-day me-1"></i> Ngày
+            {{ m.label }}
           </button>
         </div>
-
-        <!-- Date Navigator (< Today >) -->
-        <div class="d-flex align-items-center bg-white border rounded-pill p-1 shadow-2xs gap-1">
-          <button @click="navigateDate(-1)" class="btn btn-sm btn-light rounded-circle px-2 py-1" title="Trước">
-            <i class="fa-solid fa-chevron-left fs-8"></i>
+        <div class="nav-d" role="group" aria-label="Chuyển ngày">
+          <button type="button" class="ib" title="Trước" aria-label="Trước" @click="navigateDate(-1)">
+            <i class="fa-solid fa-chevron-left"></i>
           </button>
-          <button @click="goToToday" class="btn btn-sm btn-outline-danger rounded-pill px-2.5 py-1 fw-bold fs-8">Hôm Nay</button>
-          <button @click="navigateDate(1)" class="btn btn-sm btn-light rounded-circle px-2 py-1" title="Sau">
-            <i class="fa-solid fa-chevron-right fs-8"></i>
+          <button type="button" class="btn ghost sm" @click="goToToday">Hôm nay</button>
+          <button type="button" class="ib" title="Sau" aria-label="Sau" @click="navigateDate(1)">
+            <i class="fa-solid fa-chevron-right"></i>
           </button>
         </div>
-
-        <router-link to="/admin/reservations" class="btn btn-outline-secondary btn-sm rounded-pill px-3 shadow-2xs">
-          <i class="fa-solid fa-list me-1"></i> Dạng Danh Sách
-        </router-link>
-        <button @click="fetchReservations" class="btn btn-outline-danger btn-sm rounded-pill px-3 shadow-2xs">
-          <i class="fa-solid fa-rotate me-1"></i> Làm mới
+        <router-link to="/admin/reservations" class="btn ghost sm"><i class="fa-solid fa-list"></i> Dạng danh sách</router-link>
+        <button type="button" class="ib" title="Làm mới" aria-label="Làm mới" @click="fetchReservations">
+          <i class="fa-solid fa-rotate"></i>
         </button>
       </div>
-    </div>
+    </header>
 
     <!-- ═══ 2. PERIOD TITLE & FILTER BAR ═══ -->
     <div class="d-flex justify-content-between align-items-center mb-3 bg-white p-3 rounded-4 border shadow-2xs flex-wrap gap-2">
@@ -184,6 +156,11 @@
   </div>
 </template>
 <script setup>
+const viewModes = [
+  { key: "month", label: "Tháng" },
+  { key: "week", label: "Tuần" },
+  { key: "day", label: "Ngày" },
+];
 import { ref, computed, onMounted } from "vue";
 import { useReservationStore } from "../../stores/reservationStore";
 import { useTableStore } from "../../stores/tableStore";
@@ -441,6 +418,11 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.nav-d {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 .shadow-2xs {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }

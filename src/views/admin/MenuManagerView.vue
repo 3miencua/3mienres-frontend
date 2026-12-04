@@ -1,213 +1,146 @@
 <template>
   <div class="menu-manager-view">
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <header class="adm-h">
       <div>
-        <h4 class="fw-bold brand-font text-dark mb-1"><i class="fa-solid fa-book-open text-danger me-2"></i>Quản Lý Thực Đơn</h4>
-        <p class="text-secondary small mb-0">
-          Quản lý món ăn đặc sản, cập nhật giá bán, tính toán giá vốn theo công thức và biên lợi nhuận
-        </p>
+        <h1>Món ăn</h1>
+        <p>Thực đơn ba miền: giá bán, ảnh món, danh mục và bật tắt khi hết hàng.</p>
       </div>
-
-      <div class="d-flex gap-2 align-items-center flex-wrap">
-        <div class="input-group input-group-sm" style="width: 210px">
-          <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
-          <input v-model="search" @input="currentPage = 1" type="text" class="form-control" placeholder="Tìm món ăn..." />
-        </div>
-        <button @click="exportMenuExcel" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-semibold">
-          <i class="fa-solid fa-file-excel me-1"></i> Xuất Excel
+      <div class="acts">
+        <button type="button" class="btn ghost sm" @click="showCategoryModal = true">
+          <i class="fa-solid fa-layer-group"></i> Danh mục
         </button>
-        <button @click="showAddModal = true" class="btn btn-danger btn-sm rounded-pill px-3 fw-bold shadow-sm">
-          <i class="fa-solid fa-plus me-1"></i> Thêm Món
+        <button type="button" class="btn ghost sm" @click="exportMenuExcel">
+          <i class="fa-solid fa-download"></i> Xuất Excel
         </button>
-        <button @click="showCategoryModal = true" class="btn btn-outline-warning text-dark btn-sm rounded-pill px-3 fw-bold">
-          <i class="fa-solid fa-layer-group me-1"></i> Danh Mục
-        </button>
-        <button @click="loadData" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
-          <i class="fa-solid fa-rotate me-1" :class="{ 'fa-spin': loading }"></i> Làm mới
-        </button>
+        <button type="button" class="btn pri sm" @click="showAddModal = true"><i class="fa-solid fa-plus"></i> Thêm món</button>
       </div>
-    </div>
+    </header>
 
-    <!-- Region Filter Tabs & Counter -->
-    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-      <div class="d-flex align-items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+    <div class="filters">
+      <div class="srch" role="search">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input v-model="search" type="search" aria-label="Tìm món" placeholder="Tìm món ăn…" @input="currentPage = 1" />
+      </div>
+      <div class="fchips mb-0" role="group" aria-label="Lọc theo miền">
         <button
           v-for="reg in regionTabs"
           :key="reg.key"
+          type="button"
+          :aria-pressed="selectedRegion === reg.key"
           @click="selectRegion(reg.key)"
-          :class="[
-            'btn btn-sm rounded-pill px-3 fw-semibold text-nowrap transition-all',
-            selectedRegion === reg.key ? 'btn-danger shadow-2xs' : 'btn-light border text-secondary',
-          ]"
         >
-          <i :class="reg.icon" class="me-1"></i>{{ reg.label }}
-          <span
-            class="badge ms-1 rounded-pill"
-            :class="selectedRegion === reg.key ? 'bg-white text-danger' : 'bg-secondary bg-opacity-20 text-dark'"
-          >
-            {{ getRegionCount(reg.key) }}
-          </span>
+          {{ reg.label }} <span>{{ getRegionCount(reg.key) }}</span>
         </button>
       </div>
-
-      <div class="small text-muted">
-        Tổng số: <strong class="text-dark">{{ filteredDishList.length }}</strong> món ăn
-      </div>
+      <button type="button" class="ib ms-auto" title="Làm mới" aria-label="Làm mới" @click="loadData">
+        <i class="fa-solid fa-rotate" :class="{ 'fa-spin': loading }"></i>
+      </button>
     </div>
 
-    <!-- Dish Table Grid -->
-    <div v-if="loading" class="text-center py-5">
-      <div class="spinner-border text-danger" role="status"></div>
-      <p class="text-muted small mt-2">Đang tải danh sách thực đơn...</p>
+    <div v-if="loading" class="t-empty"><span class="spinner-border spinner-border-sm"></span> Đang tải thực đơn…</div>
+
+    <div v-else-if="paginatedDishList.length === 0" class="t-empty">
+      <i class="fa-solid fa-bowl-food"></i>
+      <span><b>Không có món nào khớp bộ lọc.</b> Thử từ khóa khác hoặc chọn "Tất cả".</span>
     </div>
 
-    <div v-else class="card border-0 rounded-4 shadow-2xs bg-white overflow-hidden p-3 p-md-4">
-      <div v-if="paginatedDishList.length > 0" class="table-responsive">
-        <table class="table table-hover align-middle mb-0" style="font-size: 0.82rem">
-          <thead class="bg-light text-secondary">
-            <tr>
-              <th style="width: 75px">Hình Ảnh</th>
-              <th style="width: 220px">Món Ăn Đặc Sản</th>
-              <th style="width: 105px">Vùng Miền</th>
-              <th style="width: 120px">Giá Bán</th>
-              <th style="width: 120px" class="text-center">Trạng Thái</th>
-              <th style="width: 130px" class="text-end">Thao Tác</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="dish in paginatedDishList" :key="dish.id">
-              <td>
-                <div class="position-relative d-inline-block">
-                  <img
-                    :src="getImageUrl(dish.image)"
-                    :alt="dish.name"
-                    class="rounded-3 shadow-2xs border object-fit-cover bg-light"
-                    style="width: 50px; height: 50px"
-                    onerror="this.src = '/placeholders/dish.svg'"
-                  />
-                </div>
-              </td>
-              <td>
-                <strong class="d-block text-dark fs-7">{{ dish.name }}</strong>
-                <small class="text-muted fs-9">{{ dish.category?.name || dish.category || "Món chính" }}</small>
-              </td>
-              <td>
-                <span
-                  :class="[
-                    'badge rounded-pill px-2.5 py-1 fs-9 fw-semibold',
-                    dish.region === 'Bắc'
-                      ? 'bg-danger bg-opacity-15 text-danger'
-                      : dish.region === 'Trung'
-                        ? 'bg-primary bg-opacity-15 text-primary'
-                        : 'bg-success bg-opacity-15 text-success',
-                  ]"
-                >
-                  Miền {{ dish.region || "Nam" }}
+    <div v-else class="tw">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>Món</th>
+            <th>Miền</th>
+            <th class="r">Giá bán</th>
+            <th>Trạng thái</th>
+            <th class="r">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="dish in paginatedDishList" :key="dish.id">
+            <td>
+              <div class="cell">
+                <img
+                  :src="getImageUrl(dish.image)"
+                  :alt="dish.name"
+                  class="dimg"
+                  width="48"
+                  height="48"
+                  loading="lazy"
+                  onerror="this.src = '/placeholders/dish.svg'"
+                />
+                <span class="min-w-0">
+                  <b class="d-block text-truncate">{{ dish.name }}</b>
+                  <small class="text-muted">{{ dish.category?.name || dish.category || "Món chính" }}</small>
                 </span>
-              </td>
-              <td>
-                <strong class="text-dark fs-8">{{ (dish.price || 0).toLocaleString("vi-VN") }}đ</strong>
-              </td>
-              <td class="text-center">
-                <span
-                  :class="[
-                    'badge px-2.5 py-1 rounded-pill fs-9 fw-bold',
-                    dish.availability !== false ? 'bg-success bg-opacity-15 text-success' : 'bg-danger text-white',
-                  ]"
-                >
-                  {{ dish.availability !== false ? "CÒN HÀNG" : "HẾT HÀNG" }}
-                </span>
-              </td>
-              <td class="text-end">
-                <div class="d-flex justify-content-end gap-1.5 align-items-center">
-                  <button
-                    @click="openUploadModal(dish)"
-                    class="btn btn-outline-primary btn-sm rounded-circle d-inline-flex align-items-center justify-content-center"
-                    style="width: 28px; height: 28px"
-                    title="Tải ảnh món"
-                  >
-                    <i class="fa-solid fa-cloud-arrow-up fs-9"></i>
-                  </button>
-                  <button
-                    @click="openEditModal(dish)"
-                    class="btn btn-outline-secondary btn-sm rounded-circle d-inline-flex align-items-center justify-content-center"
-                    style="width: 28px; height: 28px"
-                    title="Sửa thông tin món"
-                  >
-                    <i class="fa-solid fa-pen fs-9"></i>
-                  </button>
-                  <button
-                    @click="toggleAvailability(dish)"
-                    :class="[
-                      'btn btn-sm rounded-pill px-2.5 py-0.5 fw-semibold fs-9',
-                      dish.availability !== false ? 'btn-outline-danger' : 'btn-outline-success',
-                    ]"
-                    :title="dish.availability !== false ? 'Tạm ngưng phục vụ (Hết hàng)' : 'Mở bán lại (Còn hàng)'"
-                  >
-                    {{ dish.availability !== false ? "Tắt" : "Bật" }}
-                  </button>
-                  <button
-                    @click="openDeleteConfirm(dish)"
-                    class="btn btn-outline-danger btn-sm rounded-circle d-inline-flex align-items-center justify-content-center"
-                    style="width: 28px; height: 28px"
-                    title="Xóa món ăn"
-                  >
-                    <i class="fa-solid fa-trash fs-9"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+              </div>
+            </td>
+            <td>
+              <span :class="['stat', dish.region === 'Bắc' ? 'r' : dish.region === 'Trung' ? 'y' : 'g']"
+                >Miền {{ dish.region || "Nam" }}</span
+              >
+            </td>
+            <td class="r num">
+              <b>{{ (dish.price || 0).toLocaleString("vi-VN") }}đ</b>
+            </td>
+            <td>
+              <button
+                type="button"
+                :class="['tog', { on: dish.availability !== false }]"
+                role="switch"
+                :aria-checked="dish.availability !== false"
+                :aria-label="`${dish.name}: ${dish.availability !== false ? 'đang bán' : 'hết hàng'}`"
+                :title="dish.availability !== false ? 'Đang bán, bấm để báo hết' : 'Hết hàng, bấm để mở bán lại'"
+                @click="toggleAvailability(dish)"
+              ></button>
+              <small class="ms-2 text-muted">{{ dish.availability !== false ? "Đang bán" : "Hết hàng" }}</small>
+            </td>
+            <td class="r text-nowrap">
+              <button type="button" class="ib" title="Đổi ảnh món" aria-label="Đổi ảnh món" @click="openUploadModal(dish)">
+                <i class="fa-solid fa-image"></i>
+              </button>
+              <button type="button" class="ib" title="Sửa món" aria-label="Sửa món" @click="openEditModal(dish)">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button type="button" class="ib del" title="Xóa món" aria-label="Xóa món" @click="openDeleteConfirm(dish)">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
 
-        <!-- ═══ PAGINATION CONTROLS ═══ -->
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 pt-3 mt-2 border-top">
-          <div class="small text-muted">
-            Hiển thị <strong>{{ (currentPage - 1) * pageSize + 1 }}</strong> -
-            <strong>{{ Math.min(currentPage * pageSize, filteredDishList.length) }}</strong> trên tổng số
-            <strong>{{ filteredDishList.length }}</strong> món ăn
-          </div>
-
-          <div class="d-flex align-items-center gap-2">
-            <!-- Select items per page -->
-            <select
-              v-model.number="pageSize"
-              @change="currentPage = 1"
-              class="form-select form-select-sm"
-              style="width: 120px; font-size: 0.8rem"
-            >
-              <option :value="8">8 món / trang</option>
-              <option :value="10">10 món / trang</option>
-              <option :value="15">15 món / trang</option>
-              <option :value="20">20 món / trang</option>
-            </select>
-
-            <!-- Page Buttons -->
-            <ul class="pagination pagination-sm mb-0">
-              <li class="page-item" :class="{ disabled: currentPage === 1 }">
-                <button @click="currentPage--" class="page-link" :disabled="currentPage === 1" aria-label="Previous">
-                  <i class="fa-solid fa-chevron-left"></i>
-                </button>
-              </li>
-
-              <li v-for="p in visiblePages" :key="p" class="page-item" :class="{ active: p === currentPage }">
-                <button @click="currentPage = p" class="page-link">{{ p }}</button>
-              </li>
-
-              <li class="page-item" :class="{ disabled: currentPage === totalPages }">
-                <button @click="currentPage++" class="page-link" :disabled="currentPage === totalPages" aria-label="Next">
-                  <i class="fa-solid fa-chevron-right"></i>
-                </button>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      <div v-else class="text-center py-5 text-muted">
-        <i class="fa-solid fa-bowl-food display-5 opacity-40 mb-2 d-block"></i>
-        <p class="small mb-0">Không tìm thấy món ăn nào phù hợp với bộ lọc</p>
+      <div class="pg">
+        <small class="text-muted">
+          {{ (currentPage - 1) * pageSize + 1 }}–{{ Math.min(currentPage * pageSize, filteredDishList.length) }} trên
+          {{ filteredDishList.length }} món
+        </small>
+        <select
+          v-model.number="pageSize"
+          class="form-select form-select-sm psz"
+          aria-label="Số món mỗi trang"
+          @change="currentPage = 1"
+        >
+          <option :value="8">8 / trang</option>
+          <option :value="10">10 / trang</option>
+          <option :value="15">15 / trang</option>
+          <option :value="20">20 / trang</option>
+        </select>
+        <button type="button" class="ib" :disabled="currentPage === 1" aria-label="Trang trước" @click="currentPage--">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button
+          v-for="p in visiblePages"
+          :key="p"
+          type="button"
+          :class="['ib', { on: p === currentPage }]"
+          :aria-current="p === currentPage ? 'page' : undefined"
+          @click="currentPage = p"
+        >
+          {{ p }}
+        </button>
+        <button type="button" class="ib" :disabled="currentPage === totalPages" aria-label="Trang sau" @click="currentPage++">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
       </div>
     </div>
 
@@ -247,7 +180,7 @@
     <!-- Modal Xác Nhận Xóa Món Ăn -->
     <ConfirmModal
       :show="showDeleteConfirm"
-      title="Xác Nhận Xóa Món Ăn"
+      title="Xóa món này?"
       :message="`Bạn có chắc chắn muốn xóa món '${deleteTargetDish?.name}'? Lưu ý: Món ăn đã từng có trong đơn hàng hoặc đặt bàn sẽ không thể xóa để bảo đảm lịch sử kế toán.`"
       confirm-text="Xóa Vĩnh Viễn"
       cancel-text="Giữ Lại"
@@ -293,7 +226,7 @@ const selectedDish = ref(null);
 const modalError = ref("");
 
 const regionTabs = [
-  { key: "ALL", label: "Tất Cả Vùng Miền", icon: "fa-solid fa-earth-asia" },
+  { key: "ALL", label: "Tất cả", icon: "fa-solid fa-earth-asia" },
   { key: "Bắc", label: "Miền Bắc", icon: "fa-solid fa-bowl-rice" },
   { key: "Trung", label: "Miền Trung", icon: "fa-solid fa-pepper-hot" },
   { key: "Nam", label: "Miền Nam", icon: "fa-solid fa-water" },
@@ -475,18 +408,16 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.shadow-2xs {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+.dimg {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--do);
+  flex: none;
 }
-.page-link {
-  color: #334155;
-  border-radius: 6px;
-  margin: 0 2px;
-  border-color: #e2e8f0;
-}
-.page-item.active .page-link {
-  background-color: #dc3545;
-  border-color: #dc3545;
-  color: #ffffff;
+.psz {
+  width: auto;
+  border-radius: 20px;
 }
 </style>

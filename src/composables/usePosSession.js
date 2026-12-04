@@ -1,11 +1,12 @@
 // Các hộp thoại + thao tác trên một lượt ăn ở POS (nhận khách, gọi món, đổi/gộp bàn, thanh toán, phím tắt).
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useSessionStore } from "@/stores/sessionStore";
 import { useTableStore } from "@/stores/tableStore";
 import { useMenuStore } from "@/stores/menuStore";
 import { toast } from "@/composables/useToast";
 import { diningSessions, orders as ordersApi, invoices as invoicesApi, errorMessage } from "@/api";
+import { generateQRCodeDataUrl } from "@/utils/qrHelper";
 
 /**
  * @param {object} ctx
@@ -40,10 +41,18 @@ export function usePosSession({ selectedId, selectedSession, refreshAll }) {
     return `${window.location.origin}/goi-mon?sessionCode=${qrSession.value.sessionCode}`;
   });
 
-  const selfOrderQrUrl = computed(() => {
-    if (!selfOrderUrl.value) return "";
-    return `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(selfOrderUrl.value)}`;
-  });
+  // Tạo QR ngay trên máy, không gửi đường dẫn gọi món ra dịch vụ ngoài
+  const selfOrderQrUrl = ref("");
+  watch(
+    selfOrderUrl,
+    async (url) => {
+      selfOrderQrUrl.value = "";
+      if (!url) return;
+      const dataUrl = await generateQRCodeDataUrl(url, { width: 250 });
+      if (url === selfOrderUrl.value) selfOrderQrUrl.value = dataUrl;
+    },
+    { immediate: true },
+  );
 
   // ---------- Mở các hộp thoại ----------
   const openWalkInModal = (preselect = []) => {

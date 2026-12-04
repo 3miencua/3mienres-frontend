@@ -1,102 +1,97 @@
 <template>
   <div>
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <header class="adm-h">
       <div>
-        <h2 class="fw-bold brand-font mb-1"><i class="fa-solid fa-tags text-danger me-2"></i>Quản Lý Mã Giảm Giá</h2>
-        <p class="text-muted small mb-0">Tạo và quản lý voucher khuyến mãi áp dụng khi thanh toán hóa đơn</p>
+        <h1>Mã ưu đãi</h1>
+        <p>Tạo và theo dõi mã giảm giá khách nhập khi thanh toán.</p>
       </div>
-      <button @click="showForm = !showForm" class="btn btn-danger btn-sm rounded-pill px-3 fw-bold">
-        <i class="fa-solid fa-plus me-1"></i> Tạo Voucher
-      </button>
-    </div>
+      <div class="acts">
+        <button type="button" class="btn pri sm" :aria-expanded="showForm" @click="showForm = !showForm">
+          <i :class="showForm ? 'fa-solid fa-xmark' : 'fa-solid fa-plus'"></i> {{ showForm ? "Đóng" : "Tạo mã mới" }}
+        </button>
+      </div>
+    </header>
 
-    <!-- Form tạo voucher -->
-    <div v-if="showForm" class="glass-card p-4 rounded-4 bg-white mb-4">
-      <h5 class="fw-bold brand-font mb-3">Tạo Voucher Mới</h5>
+    <form v-if="showForm" class="box mb-3" @submit.prevent="submitVoucher">
+      <h4>Mã ưu đãi mới</h4>
       <div class="row g-3">
         <div class="col-md-4">
-          <label class="form-label small fw-semibold">Mã voucher</label>
-          <input v-model="form.code" type="text" class="form-control text-uppercase" placeholder="GIAM10" />
+          <label class="form-label small fw-semibold" for="v-code">Mã</label>
+          <input id="v-code" v-model="form.code" type="text" class="form-control text-uppercase" placeholder="GIAM10" required />
         </div>
         <div class="col-md-4">
-          <label class="form-label small fw-semibold">Tiêu đề</label>
-          <input v-model="form.title" type="text" class="form-control" placeholder="Giảm 10% đơn" />
+          <label class="form-label small fw-semibold" for="v-title">Tên hiển thị</label>
+          <input id="v-title" v-model="form.title" type="text" class="form-control" placeholder="Giảm 10% hóa đơn" />
         </div>
         <div class="col-md-4">
-          <label class="form-label small fw-semibold">Loại</label>
-          <select v-model="form.type" class="form-select">
-            <option value="PERCENT">Giảm theo %</option>
-            <option value="FIXED">Giảm số tiền cố định</option>
+          <label class="form-label small fw-semibold" for="v-type">Kiểu giảm</label>
+          <select id="v-type" v-model="form.type" class="form-select">
+            <option value="PERCENT">Theo phần trăm</option>
+            <option value="FIXED">Số tiền cố định</option>
           </select>
         </div>
         <div class="col-md-3">
-          <label class="form-label small fw-semibold">Giá trị ({{ form.type === "PERCENT" ? "%" : "đ" }})</label>
-          <input v-model.number="form.value" type="number" min="0" class="form-control" />
+          <label class="form-label small fw-semibold" for="v-val">Mức giảm ({{ form.type === "PERCENT" ? "%" : "đ" }})</label>
+          <input id="v-val" v-model.number="form.value" type="number" min="0" class="form-control" />
         </div>
         <div class="col-md-3">
-          <label class="form-label small fw-semibold">Đơn tối thiểu (đ)</label>
-          <input v-model.number="form.minOrderValue" type="number" min="0" class="form-control" />
+          <label class="form-label small fw-semibold" for="v-min">Hóa đơn tối thiểu (đ)</label>
+          <input id="v-min" v-model.number="form.minOrderValue" type="number" min="0" class="form-control" />
         </div>
         <div class="col-md-3">
-          <label class="form-label small fw-semibold">Giảm tối đa (đ, 0 = không)</label>
-          <input v-model.number="form.maxDiscount" type="number" min="0" class="form-control" />
+          <label class="form-label small fw-semibold" for="v-max">Giảm tối đa (đ, 0 = không giới hạn)</label>
+          <input id="v-max" v-model.number="form.maxDiscount" type="number" min="0" class="form-control" />
         </div>
         <div class="col-md-3">
-          <label class="form-label small fw-semibold">Ngày hết hạn</label>
-          <input v-model="form.endDate" type="date" class="form-control" />
+          <label class="form-label small fw-semibold" for="v-end">Hết hạn ngày</label>
+          <input id="v-end" v-model="form.endDate" type="date" class="form-control" />
         </div>
       </div>
-      <button @click="submitVoucher" :disabled="saving" class="btn btn-primary-crab mt-3 px-4 fw-bold">
-        <span v-if="saving" class="spinner-border spinner-border-sm me-2"></span>
-        <i v-else class="fa-solid fa-floppy-disk me-1"></i> Lưu Voucher
-      </button>
-    </div>
+      <div class="d-flex gap-2 mt-3">
+        <button type="submit" :disabled="saving" class="btn pri sm">
+          <span v-if="saving" class="spinner-border spinner-border-sm"></span>
+          <i v-else class="fa-solid fa-floppy-disk"></i> Lưu mã
+        </button>
+        <button type="button" class="btn ghost sm" @click="showForm = false">Hủy</button>
+      </div>
+    </form>
 
-    <!-- Danh sách voucher -->
-    <div class="glass-card p-4 rounded-4 bg-white">
-      <div v-if="vouchers.length === 0" class="text-center text-muted py-4">
-        <i class="fa-solid fa-ticket fs-2 d-block mb-2 opacity-50"></i>
-        Chưa có voucher nào
-      </div>
-      <div v-else class="table-responsive">
-        <table class="table table-hover align-middle">
-          <thead>
-            <tr class="text-muted small">
-              <th>Mã</th>
-              <th>Tiêu đề</th>
-              <th>Giảm giá</th>
-              <th>Hạn dùng</th>
-              <th>Đã dùng</th>
-              <th>Trạng thái</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="v in vouchers" :key="v.id">
-              <td>
-                <strong class="text-danger">{{ v.code }}</strong>
-              </td>
-              <td>{{ v.title }}</td>
-              <td>
-                {{ v.type === "PERCENT" ? `${v.value}%` : `${v.value.toLocaleString("vi-VN")}đ` }}
-                <small v-if="v.minOrderValue > 0" class="text-muted d-block"
-                  >đơn ≥ {{ v.minOrderValue.toLocaleString("vi-VN") }}đ</small
-                >
-              </td>
-              <td>
-                <small>{{ new Date(v.endDate).toLocaleDateString("vi-VN") }}</small>
-              </td>
-              <td>
-                <span class="badge bg-secondary">{{ v.usedCount }}/{{ v.usageLimit || "∞" }}</span>
-              </td>
-              <td>
-                <span :class="['badge rounded-pill', v.isActive ? 'bg-success' : 'bg-danger']">
-                  {{ v.isActive ? "Đang hoạt động" : "Đã tắt" }}
-                </span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    <div v-if="vouchers.length === 0" class="t-empty">
+      <i class="fa-solid fa-ticket"></i>
+      <span><b>Chưa có mã ưu đãi nào.</b> Bấm "Tạo mã mới" để thêm.</span>
+    </div>
+    <div v-else class="tw">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>Mã</th>
+            <th>Tên</th>
+            <th>Mức giảm</th>
+            <th>Hết hạn</th>
+            <th class="r">Đã dùng</th>
+            <th>Trạng thái</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="v in vouchers" :key="v.id">
+            <td>
+              <span class="code-b">{{ v.code }}</span>
+            </td>
+            <td>{{ v.title }}</td>
+            <td>
+              <b>{{ v.type === "PERCENT" ? `${v.value}%` : `${v.value.toLocaleString("vi-VN")}đ` }}</b>
+              <small v-if="v.minOrderValue > 0" class="text-muted d-block"
+                >hóa đơn từ {{ v.minOrderValue.toLocaleString("vi-VN") }}đ</small
+              >
+            </td>
+            <td class="num">{{ new Date(v.endDate).toLocaleDateString("vi-VN") }}</td>
+            <td class="r num">{{ v.usedCount }}/{{ v.usageLimit || "∞" }}</td>
+            <td>
+              <span :class="['stat', v.isActive ? 'g' : 'r']">{{ v.isActive ? "Đang chạy" : "Đã tắt" }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </template>

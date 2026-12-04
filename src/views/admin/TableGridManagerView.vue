@@ -1,52 +1,30 @@
 <template>
   <div>
-    <!-- ═══ 1. HEADER ═══ -->
-    <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+    <header class="adm-h">
       <div>
-        <h5 class="fw-bold brand-font mb-0" style="font-size: 1.1rem">
-          <i class="fa-solid fa-grip text-danger me-2"></i>Sơ Đồ Bàn & Ghép Bàn
-        </h5>
-        <p class="text-muted mb-0" style="font-size: 0.72rem">
-          Kéo thả bàn lên bàn khác để tạo liên kết ghép bàn tự động, hoặc quản lý bàn & khu vực
-        </p>
+        <h1>Sơ đồ bàn</h1>
+        <p>Kéo một bàn thả lên bàn khác để ghép bàn. Thêm bàn, sửa khu vực ở nút bên phải.</p>
       </div>
-      <div class="d-flex gap-1 flex-wrap">
-        <button
-          @click="showTimelineModal = true"
-          class="btn btn-outline-danger btn-sm rounded-pill px-2.5 fw-bold"
-          style="font-size: 0.7rem"
-        >
-          <i class="fa-solid fa-calendar-day me-1"></i>Lịch Đặt Bàn
+      <div class="acts">
+        <button type="button" class="btn ghost sm" @click="showTimelineModal = true">
+          <i class="fa-regular fa-clock"></i> Lịch theo giờ
         </button>
-        <button @click="openCreateTableModal" class="btn btn-danger btn-sm rounded-pill px-3 fw-bold" style="font-size: 0.72rem">
-          <i class="fa-solid fa-plus me-1"></i>Thêm Bàn Mới
+        <button type="button" class="btn ghost sm" @click="openAreaModal"><i class="fa-solid fa-map-pin"></i> Khu vực</button>
+        <button type="button" class="btn ghost sm" @click="showConnectModal = true">
+          <i class="fa-solid fa-link"></i> Ghép bàn thủ công
         </button>
-        <button @click="openAreaModal" class="btn btn-outline-primary btn-sm rounded-pill px-2 fw-bold" style="font-size: 0.7rem">
-          <i class="fa-solid fa-map-pin me-1"></i>Khu Vực
-        </button>
-        <button
-          @click="showConnectModal = true"
-          class="btn btn-outline-warning btn-sm rounded-pill px-2 fw-bold text-dark"
-          style="font-size: 0.7rem"
-        >
-          <i class="fa-solid fa-puzzle-piece me-1"></i>Liên Kết Thủ Công
-        </button>
-        <button @click="refreshAll" class="btn btn-outline-secondary btn-sm rounded-pill px-2" style="font-size: 0.7rem">
-          <i class="fa-solid fa-rotate me-1"></i>Làm mới
+        <button type="button" class="btn pri sm" @click="openCreateTableModal"><i class="fa-solid fa-plus"></i> Thêm bàn</button>
+        <button type="button" class="ib" title="Làm mới" aria-label="Làm mới" @click="refreshAll">
+          <i class="fa-solid fa-rotate"></i>
         </button>
       </div>
-    </div>
+    </header>
 
-    <!-- ═══ 2. STATUS LEGEND ═══ -->
-    <div class="d-flex gap-3 align-items-center mb-2 px-1 flex-wrap" style="font-size: 0.68rem">
-      <span class="text-muted fw-bold">Trạng thái:</span>
-      <span class="d-flex align-items-center gap-1"><span class="legend-dot" style="background: #22c55e"></span>Trống</span>
-      <span class="d-flex align-items-center gap-1"
-        ><span class="legend-dot" style="background: #f59e0b"></span>Sắp đón khách (Đặt trước)</span
-      >
-      <span class="d-flex align-items-center gap-1"><span class="legend-dot" style="background: #ef4444"></span>Đang dùng</span>
-      <span class="d-flex align-items-center gap-1"><span class="legend-dot" style="background: #6b7280"></span>Bảo trì</span>
-      <span class="text-muted ms-auto fst-italic">💡 Kéo bàn này thả vào bàn khác để ghép bàn nhanh</span>
+    <div class="lgd">
+      <span><i style="background: var(--la)"></i>Trống</span>
+      <span><i style="background: var(--nghe)"></i>Sắp đón khách</span>
+      <span><i style="background: var(--son)"></i>Đang dùng</span>
+      <span><i style="background: var(--mut)"></i>Bảo trì</span>
     </div>
 
     <!-- ═══ 3. LOADING ═══ -->
@@ -501,6 +479,24 @@ onMounted(refreshAll);
 </script>
 
 <style scoped>
+.lgd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: var(--muc-2);
+}
+.lgd span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lgd i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
 .legend-dot {
   display: inline-block;
   width: 8px;

@@ -1,106 +1,59 @@
 <template>
   <div class="review-manager-view">
-    <!-- ═══ 1. HEADER ═══ -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <header class="adm-h">
       <div>
-        <h4 class="fw-bold brand-font text-dark mb-1">
-          <i class="fa-solid fa-star-half-stroke text-danger me-2"></i>Quản Lý Đánh Giá & Hộp Thư Góp Ý
-        </h4>
-        <p class="text-secondary small mb-0">
-          Theo dõi cảm nhận thực khách về món ăn, phản hồi trực tiếp và xử lý các ý kiến đóng góp nâng cao dịch vụ.
-        </p>
+        <h1>Đánh giá & góp ý</h1>
+        <p>Khách nghĩ gì về món ăn và dịch vụ. Trả lời đánh giá, xử lý góp ý trong ngày.</p>
       </div>
-
-      <div class="d-flex align-items-center gap-2">
-        <button @click="refreshData" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold">
-          <i class="fa-solid fa-rotate me-1" :class="{ 'fa-spin': reviewStore.loading }"></i> Làm mới
+      <div class="acts">
+        <button type="button" class="btn ghost sm" @click="refreshData">
+          <i class="fa-solid fa-rotate" :class="{ 'fa-spin': reviewStore.loading }"></i> Làm mới
         </button>
       </div>
-    </div>
+    </header>
 
-    <!-- ═══ 2. KPI SUMMARY CARDS ═══ -->
-    <div class="row g-3 mb-4">
-      <div class="col-6 col-lg-3">
-        <div class="card border-0 rounded-4 shadow-2xs p-3 bg-white h-100 border-start border-4 border-warning">
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <span class="text-muted fs-8 d-block mb-1">Điểm Đánh Giá Món</span>
-              <h3 class="fw-bold text-dark mb-0">{{ stats.avgRating || "5.0" }} <span class="fs-6 text-warning">★</span></h3>
-            </div>
-            <div class="p-2.5 rounded-circle bg-warning bg-opacity-15 text-warning">
-              <i class="fa-solid fa-star fs-5"></i>
-            </div>
-          </div>
-          <small class="text-muted fs-9 mt-2 d-block">Trên {{ stats.totalReviews || 0 }} lượt đánh giá</small>
-        </div>
+    <div class="kpis">
+      <div class="kpi">
+        <small><i class="fa-solid fa-star"></i> Điểm trung bình</small>
+        <b class="num">{{ stats.avgRating || "5.0" }} ★</b>
+        <span class="d">trên {{ stats.totalReviews || 0 }} lượt đánh giá</span>
       </div>
-
-      <div class="col-6 col-lg-3">
-        <div class="card border-0 rounded-4 shadow-2xs p-3 bg-white h-100 border-start border-4 border-danger">
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <span class="text-muted fs-8 d-block mb-1">Tổng Lượt Đánh Giá</span>
-              <h3 class="fw-bold text-danger mb-0">{{ stats.totalReviews || 0 }}</h3>
-            </div>
-            <div class="p-2.5 rounded-circle bg-danger bg-opacity-15 text-danger">
-              <i class="fa-solid fa-utensils fs-5"></i>
-            </div>
-          </div>
-          <small class="text-muted fs-9 mt-2 d-block"
-            >{{ stats.visibleCount || 0 }} hiển thị · {{ stats.hiddenCount || 0 }} đã ẩn</small
-          >
-        </div>
+      <div class="kpi">
+        <small><i class="fa-solid fa-utensils"></i> Lượt đánh giá món</small>
+        <b class="num">{{ stats.totalReviews || 0 }}</b>
+        <span class="d">{{ stats.visibleCount || 0 }} đang hiện · {{ stats.hiddenCount || 0 }} đã ẩn</span>
       </div>
-
-      <div class="col-6 col-lg-3">
-        <div class="card border-0 rounded-4 shadow-2xs p-3 bg-white h-100 border-start border-4 border-info">
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <span class="text-muted fs-8 d-block mb-1">Góp Ý Mới Cần Xử Lý</span>
-              <h3 class="fw-bold text-info mb-0">{{ feedbackStats.pending || 0 }}</h3>
-            </div>
-            <div class="p-2.5 rounded-circle bg-info bg-opacity-15 text-info">
-              <i class="fa-solid fa-envelope-open-text fs-5"></i>
-            </div>
-          </div>
-          <small class="text-muted fs-9 mt-2 d-block">Khách gửi phản hồi dịch vụ</small>
-        </div>
+      <div :class="['kpi', { al: feedbackStats.pending > 0 }]">
+        <small><i class="fa-solid fa-envelope-open-text"></i> Góp ý chờ xử lý</small>
+        <b class="num">{{ feedbackStats.pending || 0 }}</b>
+        <span class="d">khách gửi về dịch vụ</span>
       </div>
-
-      <div class="col-6 col-lg-3">
-        <div class="card border-0 rounded-4 shadow-2xs p-3 bg-white h-100 border-start border-4 border-success">
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <span class="text-muted fs-8 d-block mb-1">Góp Ý Đã Giải Quyết</span>
-              <h3 class="fw-bold text-success mb-0">{{ feedbackStats.resolved || 0 }}</h3>
-            </div>
-            <div class="p-2.5 rounded-circle bg-success bg-opacity-15 text-success">
-              <i class="fa-solid fa-circle-check fs-5"></i>
-            </div>
-          </div>
-          <small class="text-muted fs-9 mt-2 d-block">Đã tiếp nhận & hoàn tất</small>
-        </div>
+      <div class="kpi">
+        <small><i class="fa-solid fa-circle-check"></i> Góp ý đã xử lý</small>
+        <b class="num">{{ feedbackStats.resolved || 0 }}</b>
+        <span class="d u">đã phản hồi khách</span>
       </div>
     </div>
 
-    <!-- ═══ 3. TAB SWITCHER ═══ -->
-    <div class="d-flex gap-2 border-bottom pb-3 mb-4">
+    <div class="fchips" role="tablist" aria-label="Loại phản hồi">
       <button
+        type="button"
+        role="tab"
+        :aria-selected="activeTab === 'reviews'"
+        :aria-pressed="activeTab === 'reviews'"
         @click="activeTab = 'reviews'"
-        :class="['btn rounded-pill px-4 fw-bold fs-7', activeTab === 'reviews' ? 'btn-danger shadow-sm' : 'btn-light']"
       >
-        <i class="fa-solid fa-utensils me-1.5"></i>Đánh Giá Món Ăn
-        <span class="badge bg-white text-danger ms-1.5 rounded-pill">{{ stats.totalReviews || 0 }}</span>
+        <i class="fa-solid fa-utensils"></i> Đánh giá món <span>{{ stats.totalReviews || 0 }}</span>
       </button>
-
       <button
+        type="button"
+        role="tab"
+        :aria-selected="activeTab === 'feedbacks'"
+        :aria-pressed="activeTab === 'feedbacks'"
         @click="activeTab = 'feedbacks'"
-        :class="['btn rounded-pill px-4 fw-bold fs-7', activeTab === 'feedbacks' ? 'btn-danger shadow-sm' : 'btn-light']"
       >
-        <i class="fa-solid fa-comments me-1.5"></i>Hộp Thư Góp Ý Dịch Vụ
-        <span v-if="feedbackStats.pending > 0" class="badge bg-warning text-dark ms-1.5 rounded-pill">
-          {{ feedbackStats.pending }} mới
-        </span>
+        <i class="fa-solid fa-comments"></i> Góp ý dịch vụ
+        <span v-if="feedbackStats.pending > 0">{{ feedbackStats.pending }} mới</span>
       </button>
     </div>
 

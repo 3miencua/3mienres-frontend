@@ -1,58 +1,47 @@
 <template>
   <div>
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <header class="adm-h">
       <div>
-        <h2 class="fw-bold brand-font mb-1"><i class="fa-solid fa-clock-rotate-left text-danger me-2"></i>Nhật Ký Thao Tác</h2>
-        <p class="text-muted small mb-0">Theo dõi các thao tác quan trọng của nhân viên trên hệ thống</p>
+        <h1>Nhật ký thao tác</h1>
+        <p>Ai đã làm gì, lúc nào: các thao tác quan trọng của nhân viên trên hệ thống.</p>
       </div>
-      <button @click="fetchLogs" class="btn btn-outline-danger btn-sm rounded-pill px-3">
-        <i class="fa-solid fa-rotate me-1"></i> Làm mới
-      </button>
-    </div>
+      <div class="acts">
+        <button type="button" class="btn ghost sm" @click="fetchLogs"><i class="fa-solid fa-rotate"></i> Làm mới</button>
+      </div>
+    </header>
 
-    <div class="glass-card p-4 rounded-4 bg-white">
-      <div v-if="logs.length === 0" class="text-center text-muted py-4">
-        <i class="fa-solid fa-list fs-2 d-block mb-2 opacity-50"></i>
-        Chưa có nhật ký nào
-      </div>
-      <div v-else class="table-responsive">
-        <table class="table table-hover align-middle">
-          <thead>
-            <tr class="text-muted small">
-              <th>Thời gian</th>
-              <th>Người thực hiện</th>
-              <th>Vai trò</th>
-              <th>Hành động</th>
-              <th>Đối tượng</th>
-              <th>Chi tiết</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="log in logs" :key="log.id">
-              <td>
-                <small>{{ new Date(log.createdAt).toLocaleString("vi-VN") }}</small>
-              </td>
-              <td>
-                <strong class="text-dark">{{ log.userName || "Hệ thống" }}</strong>
-              </td>
-              <td>
-                <span class="badge bg-secondary rounded-pill">{{ log.userRole || "—" }}</span>
-              </td>
-              <td>
-                <span class="badge bg-danger rounded-pill">{{ log.action }}</span>
-              </td>
-              <td>
-                <small
-                  >{{ log.entity }} <span class="text-muted">{{ log.entityId }}</span></small
-                >
-              </td>
-              <td>
-                <small class="text-muted">{{ formatDetails(log.details) }}</small>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    <div v-if="logs.length === 0" class="t-empty">
+      <i class="fa-solid fa-list"></i>
+      <span><b>Chưa có nhật ký nào.</b> Thao tác mới sẽ được ghi lại ở đây.</span>
+    </div>
+    <div v-else class="tw">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>Thời gian</th>
+            <th>Người thực hiện</th>
+            <th>Hành động</th>
+            <th>Đối tượng</th>
+            <th>Chi tiết</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="log in logs" :key="log.id">
+            <td class="num text-nowrap">{{ new Date(log.createdAt).toLocaleString("vi-VN") }}</td>
+            <td>
+              <b>{{ log.userName || "Hệ thống" }}</b>
+              <small class="d-block text-muted">{{ roleName(log.userRole) }}</small>
+            </td>
+            <td>
+              <span class="code-b">{{ log.action }}</span>
+            </td>
+            <td>
+              {{ log.entity }} <small class="text-muted">{{ log.entityId }}</small>
+            </td>
+            <td class="text-muted small">{{ formatDetails(log.details) }}</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </template>
@@ -63,6 +52,8 @@ import { auditLogs } from "@/api";
 import { toast } from "../../composables/useToast";
 
 const logs = ref([]);
+
+const roleName = (r) => ({ admin: "Quản trị viên", manager: "Quản lý", staff: "Nhân viên" })[r] || r || "—";
 
 const formatDetails = (details) => {
   if (!details) return "";

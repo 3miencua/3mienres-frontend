@@ -1,246 +1,140 @@
 <template>
   <div class="user-manager-view">
-    <!-- ═══ 1. HEADER ═══ -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <header class="adm-h">
       <div>
-        <h4 class="fw-bold brand-font text-dark mb-1">
-          <i class="fa-solid fa-users text-danger me-2"></i>Quản Lý Khách Hàng & Hội Viên
-        </h4>
-        <p class="text-secondary small mb-0">
-          Theo dõi thông tin thực khách, tích lũy điểm hạng thành viên và kiểm soát quyền truy cập/khóa tài khoản.
-        </p>
+        <h1>Khách hàng & hội viên</h1>
+        <p>Thông tin thực khách, hạng hội viên, tổng chi tiêu và khóa tài khoản khi cần.</p>
       </div>
-
-      <div class="d-flex gap-2">
-        <button @click="exportCustomersExcel" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-semibold">
-          <i class="fa-solid fa-file-excel me-1"></i> Xuất Excel
+      <div class="acts">
+        <button type="button" class="btn ghost sm" @click="fetchCustomerList">
+          <i class="fa-solid fa-rotate" :class="{ 'fa-spin': loading }"></i> Làm mới
         </button>
-        <button @click="fetchCustomerList" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
-          <i class="fa-solid fa-rotate me-1" :class="{ 'fa-spin': loading }"></i> Làm mới
+        <button type="button" class="btn dark sm" @click="exportCustomersExcel">
+          <i class="fa-solid fa-download"></i> Xuất Excel
         </button>
       </div>
-    </div>
+    </header>
 
-    <!-- ═══ 2. KPI SUMMARY STRIP ═══ -->
-    <div class="row g-3 mb-4">
-      <div class="col-6 col-lg-3">
-        <div class="card border-0 rounded-4 shadow-2xs p-3 bg-white h-100 border-start border-4 border-danger">
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <span class="text-muted fs-8 d-block mb-1">Tổng Số Thực Khách</span>
-              <h3 class="fw-bold text-dark mb-0">{{ customerStats.totalCustomers || meta.total }}</h3>
-            </div>
-            <div class="p-2.5 rounded-circle bg-danger bg-opacity-15 text-danger">
-              <i class="fa-solid fa-user-group fs-5"></i>
-            </div>
-          </div>
-          <small class="text-muted fs-9 mt-2 d-block">Tài khoản khách hàng đăng ký</small>
-        </div>
+    <div class="kpis">
+      <div class="kpi">
+        <small><i class="fa-solid fa-user-group"></i> Tổng khách hàng</small>
+        <b class="num">{{ customerStats.totalCustomers || meta.total }}</b>
+        <span class="d">tài khoản đã đăng ký</span>
       </div>
-
-      <div class="col-6 col-lg-3">
-        <div class="card border-0 rounded-4 shadow-2xs p-3 bg-white h-100 border-start border-4 border-success">
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <span class="text-muted fs-8 d-block mb-1">Đang Hoạt Động</span>
-              <h3 class="fw-bold text-success mb-0">{{ customerStats.activeCustomers || 0 }}</h3>
-            </div>
-            <div class="p-2.5 rounded-circle bg-success bg-opacity-15 text-success">
-              <i class="fa-solid fa-user-check fs-5"></i>
-            </div>
-          </div>
-          <small class="text-muted fs-9 mt-2 d-block">Có thể đặt bàn & tích điểm</small>
-        </div>
+      <div class="kpi">
+        <small><i class="fa-solid fa-user-check"></i> Đang hoạt động</small>
+        <b class="num">{{ customerStats.activeCustomers || 0 }}</b>
+        <span class="d u">đặt bàn & tích điểm được</span>
       </div>
-
-      <div class="col-6 col-lg-3">
-        <div class="card border-0 rounded-4 shadow-2xs p-3 bg-white h-100 border-start border-4 border-secondary">
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <span class="text-muted fs-8 d-block mb-1">Tài Khoản Đã Khóa</span>
-              <h3 class="fw-bold text-danger mb-0">{{ customerStats.lockedCustomers || 0 }}</h3>
-            </div>
-            <div class="p-2.5 rounded-circle bg-danger bg-opacity-15 text-danger">
-              <i class="fa-solid fa-user-lock fs-5"></i>
-            </div>
-          </div>
-          <small class="text-muted fs-9 mt-2 d-block">Bị chặn đăng nhập vào hệ thống</small>
-        </div>
+      <div :class="['kpi', { al: customerStats.lockedCustomers > 0 }]">
+        <small><i class="fa-solid fa-user-lock"></i> Đã khóa</small>
+        <b class="num">{{ customerStats.lockedCustomers || 0 }}</b>
+        <span class="d">không đăng nhập được</span>
       </div>
-
-      <div class="col-6 col-lg-3">
-        <div class="card border-0 rounded-4 shadow-2xs p-3 bg-white h-100 border-start border-4 border-warning">
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <span class="text-muted fs-8 d-block mb-1">Tổng Chi Tiêu Tích Lũy</span>
-              <h3 class="fw-bold text-danger mb-0">{{ (customerStats.totalCustomerSpent || 0).toLocaleString("vi-VN") }}đ</h3>
-            </div>
-            <div class="p-2.5 rounded-circle bg-warning bg-opacity-20 text-warning">
-              <i class="fa-solid fa-coins fs-5"></i>
-            </div>
-          </div>
-          <small class="text-muted fs-9 mt-2 d-block">Doanh thu từ khách hội viên</small>
-        </div>
+      <div class="kpi">
+        <small><i class="fa-solid fa-coins"></i> Tổng chi tiêu</small>
+        <b class="num">{{ (customerStats.totalCustomerSpent || 0).toLocaleString("vi-VN") }}đ</b>
+        <span class="d">từ khách hội viên</span>
       </div>
     </div>
 
-    <!-- ═══ 3. FILTER BAR ═══ -->
-    <div class="card border-0 rounded-4 shadow-2xs p-3 bg-white mb-3">
-      <div class="row g-2 align-items-center">
-        <div class="col-md-5">
-          <div class="input-group input-group-sm">
-            <span class="input-group-text bg-light border-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
-            <input
-              v-model="filters.search"
-              @keyup.enter="fetchCustomerList"
-              type="text"
-              class="form-control bg-light border-0"
-              placeholder="Tìm theo tên khách hàng, email, số điện thoại..."
-            />
-          </div>
-        </div>
-
-        <div class="col-md-3">
-          <select v-model="filters.isActive" @change="fetchCustomerList" class="form-select form-select-sm rounded-3">
-            <option value="">-- Tất cả trạng thái --</option>
-            <option value="true">✅ Đang hoạt động</option>
-            <option value="false">🔒 Đã bị khóa</option>
-          </select>
-        </div>
-
-        <div class="col-md-4 text-md-end">
-          <span class="text-muted small">
-            Hiển thị <strong>{{ customers.length }}</strong> / <strong>{{ meta.total }}</strong> khách hàng
-          </span>
-        </div>
+    <div class="filters">
+      <form class="srch" role="search" @submit.prevent="fetchCustomerList()">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input v-model="filters.search" type="search" aria-label="Tìm khách hàng" placeholder="Tên, email hoặc số điện thoại…" />
+      </form>
+      <div class="seg" role="group" aria-label="Trạng thái tài khoản">
+        <button
+          v-for="o in activeOpts"
+          :key="o.v"
+          type="button"
+          :class="{ on: filters.isActive === o.v }"
+          :aria-pressed="filters.isActive === o.v"
+          @click="setActiveFilter(o.v)"
+        >
+          {{ o.l }}
+        </button>
       </div>
+      <span class="ms-auto small text-muted">
+        Đang xem <b>{{ customers.length }}</b> / <b>{{ meta.total }}</b> khách
+      </span>
     </div>
 
-    <!-- ═══ 4. CUSTOMER TABLE ═══ -->
-    <div class="card border-0 rounded-4 shadow-2xs bg-white overflow-hidden mb-3">
-      <div v-if="loading" class="text-center py-5">
-        <div class="spinner-border text-danger" role="status"></div>
-      </div>
-
-      <div v-else-if="customers.length === 0" class="text-center py-5 text-muted">
-        <i class="fa-solid fa-user-slash fs-1 opacity-40 mb-2 d-block"></i>
-        Không tìm thấy khách hàng nào phù hợp với bộ lọc.
-      </div>
-
-      <div v-else class="table-responsive">
-        <table class="table table-hover align-middle mb-0" style="font-size: 0.82rem">
-          <thead class="bg-light text-secondary">
-            <tr>
-              <th style="width: 240px">Khách Hàng</th>
-              <th style="width: 160px">Hạng Hội Viên</th>
-              <th style="width: 150px">Tổng Chi Tiêu</th>
-              <th style="width: 140px">Ngày Đăng Ký</th>
-              <th style="width: 130px" class="text-center">Trạng Thái</th>
-              <th style="width: 140px" class="text-center">Hành Động</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="c in customers" :key="c.id" :class="{ 'table-danger-subtle': c.isActive === false }">
-              <td>
-                <div class="d-flex align-items-center gap-2.5">
-                  <div
-                    class="p-2 rounded-circle bg-danger bg-opacity-10 text-danger d-flex align-items-center justify-content-center flex-shrink-0"
-                    style="width: 38px; height: 38px"
-                  >
-                    <i class="fa-solid fa-user fs-7"></i>
-                  </div>
-                  <div class="min-w-0">
-                    <strong class="text-dark d-block text-truncate">{{ c.name }}</strong>
-                    <a :href="'tel:' + c.phone" class="text-danger text-decoration-none fw-semibold fs-9 d-block">
-                      <i class="fa-solid fa-phone me-1"></i>{{ c.phone }}
-                    </a>
-                    <small class="text-muted fs-9 d-block text-truncate">{{ c.email }}</small>
-                  </div>
-                </div>
-              </td>
-
-              <td>
-                <span v-if="c.rank" class="badge rounded-pill px-2.5 py-1 fs-9 fw-bold bg-warning bg-opacity-20 text-dark">
-                  <i class="fa-solid fa-crown text-warning me-1"></i>{{ c.rank?.name || "Hội Viên" }}
+    <div v-if="loading" class="t-empty"><span class="spinner-border spinner-border-sm"></span> Đang tải danh sách…</div>
+    <div v-else-if="customers.length === 0" class="t-empty">
+      <i class="fa-solid fa-user-slash"></i>
+      <span><b>Không có khách nào khớp bộ lọc.</b> Thử bỏ bớt điều kiện tìm.</span>
+    </div>
+    <div v-else class="tw">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>Khách hàng</th>
+            <th>Hạng</th>
+            <th class="r">Tổng chi tiêu</th>
+            <th>Ngày đăng ký</th>
+            <th>Trạng thái</th>
+            <th class="r">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="c in customers" :key="c.id">
+            <td>
+              <div class="cell">
+                <span class="av" aria-hidden="true">{{ (c.name || "?").trim().split(" ").pop().charAt(0).toUpperCase() }}</span>
+                <span class="min-w-0">
+                  <b class="d-block text-truncate">{{ c.name }}</b>
+                  <small class="text-muted d-block text-truncate">
+                    <a :href="'tel:' + c.phone" class="tel">{{ c.phone }}</a><template v-if="c.email"> · {{ c.email }}</template>
+                  </small>
                 </span>
-                <span v-else class="badge bg-light text-muted border rounded-pill px-2.5 py-1 fs-9"> Thành viên mới </span>
-              </td>
-
-              <td>
-                <strong class="text-danger fs-8 d-block">{{ (c.totalSpent || 0).toLocaleString("vi-VN") }}đ</strong>
-                <small class="text-muted fs-9">Tích lũy thanh toán</small>
-              </td>
-
-              <td>
-                <span class="text-secondary fs-8 d-block">{{ new Date(c.createdAt).toLocaleDateString("vi-VN") }}</span>
-                <small class="text-muted fs-9">{{
-                  new Date(c.createdAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
-                }}</small>
-              </td>
-
-              <td class="text-center">
-                <span
-                  :class="[
-                    'badge rounded-pill px-2.5 py-1 fs-9 fw-bold shadow-2xs',
-                    c.isActive !== false ? 'bg-success bg-opacity-15 text-success' : 'bg-danger text-white',
-                  ]"
-                >
-                  {{ c.isActive !== false ? "✅ Đang hoạt động" : "🔒 ĐÃ BỊ KHÓA" }}
-                </span>
-              </td>
-
-              <td class="text-center">
-                <div class="btn-group btn-group-sm">
-                  <!-- Nút Khóa / Mở Khóa Tài Khoản -->
-                  <button
-                    @click="confirmToggleLock(c)"
-                    :class="[
-                      'btn btn-sm rounded-pill px-2.5 py-1 me-1 fw-bold',
-                      c.isActive !== false ? 'btn-outline-danger' : 'btn-success',
-                    ]"
-                    :title="c.isActive !== false ? 'Khóa tài khoản này' : 'Mở khóa tài khoản'"
-                  >
-                    <i :class="c.isActive !== false ? 'fa-solid fa-lock me-1' : 'fa-solid fa-lock-open me-1'"></i>
-                    {{ c.isActive !== false ? "Khóa" : "Mở Khóa" }}
-                  </button>
-
-                  <button
-                    @click="openEditCustomerModal(c)"
-                    class="btn btn-outline-secondary btn-sm rounded-circle me-1"
-                    title="Chỉnh sửa thông tin / Chi tiêu"
-                  >
-                    <i class="fa-solid fa-pen-to-square"></i>
-                  </button>
-
-                  <button
-                    @click="confirmDeleteCustomer(c)"
-                    class="btn btn-light btn-sm rounded-circle text-danger"
-                    title="Xóa tài khoản"
-                  >
-                    <i class="fa-solid fa-trash-can"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Pagination -->
-      <div v-if="meta.totalPages > 1" class="d-flex justify-content-between align-items-center p-3 border-top">
+              </div>
+            </td>
+            <td>
+              <span v-if="c.rank" class="stat y"><i class="fa-solid fa-crown"></i> {{ c.rank?.name || "Hội viên" }}</span>
+              <span v-else class="stat">Thành viên mới</span>
+            </td>
+            <td class="r num">
+              <b>{{ (c.totalSpent || 0).toLocaleString("vi-VN") }}đ</b>
+            </td>
+            <td class="num">{{ new Date(c.createdAt).toLocaleDateString("vi-VN") }}</td>
+            <td>
+              <span :class="['stat', c.isActive !== false ? 'g' : 'r']">{{
+                c.isActive !== false ? "Đang hoạt động" : "Đã khóa"
+              }}</span>
+            </td>
+            <td class="r text-nowrap">
+              <button
+                type="button"
+                :class="['btn sm', c.isActive !== false ? 'ghost' : 'dark']"
+                :title="c.isActive !== false ? 'Khóa tài khoản này' : 'Mở khóa tài khoản'"
+                @click="confirmToggleLock(c)"
+              >
+                <i :class="c.isActive !== false ? 'fa-solid fa-lock' : 'fa-solid fa-lock-open'"></i>
+                {{ c.isActive !== false ? "Khóa" : "Mở khóa" }}
+              </button>
+              <button type="button" class="ib" title="Sửa thông tin" aria-label="Sửa thông tin" @click="openEditCustomerModal(c)">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button
+                type="button"
+                class="ib del"
+                title="Xóa tài khoản"
+                aria-label="Xóa tài khoản"
+                @click="confirmDeleteCustomer(c)"
+              >
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div v-if="meta.totalPages > 1" class="pg">
         <small class="text-muted">Trang {{ meta.page }} / {{ meta.totalPages }}</small>
-        <div class="d-flex gap-1">
-          <button @click="goPage(meta.page - 1)" :disabled="meta.page <= 1" class="btn btn-sm btn-light rounded-pill px-3">
-            Trước
-          </button>
-          <button
-            @click="goPage(meta.page + 1)"
-            :disabled="meta.page >= meta.totalPages"
-            class="btn btn-sm btn-light rounded-pill px-3"
-          >
-            Sau
-          </button>
-        </div>
+        <button type="button" class="btn ghost sm" :disabled="meta.page <= 1" @click="goPage(meta.page - 1)">Trước</button>
+        <button type="button" class="btn ghost sm" :disabled="meta.page >= meta.totalPages" @click="goPage(meta.page + 1)">
+          Sau
+        </button>
       </div>
     </div>
 
@@ -249,9 +143,7 @@
       <div class="modal-dialog modal-dialog-centered" style="max-width: 500px">
         <div class="modal-content rounded-5 p-3 p-md-4 shadow-lg border-0">
           <div class="modal-header border-0 pb-1">
-            <h5 class="modal-title fw-bold brand-font text-danger mb-0">
-              <i class="fa-solid fa-user-pen text-warning me-2"></i>Chỉnh Sửa Khách Hàng
-            </h5>
+            <h5 class="modal-title fw-bold brand-font text-danger mb-0">Sửa thông tin khách</h5>
             <button @click="showEditModal = false" type="button" class="btn-close" :disabled="modalSaving"></button>
           </div>
 
@@ -354,6 +246,16 @@ const customers = ref([]);
 const loading = ref(false);
 const meta = ref({ page: 1, limit: 15, total: 0, totalPages: 0 });
 const customerStats = ref({ totalCustomers: 0, activeCustomers: 0, lockedCustomers: 0, totalCustomerSpent: 0 });
+
+const activeOpts = [
+  { v: "", l: "Tất cả" },
+  { v: "true", l: "Đang hoạt động" },
+  { v: "false", l: "Đã khóa" },
+];
+const setActiveFilter = (v) => {
+  filters.isActive = v;
+  fetchCustomerList();
+};
 
 const filters = reactive({
   search: "",
@@ -501,12 +403,3 @@ onMounted(async () => {
   await Promise.all([fetchCustomerStats(), fetchCustomerList(1)]);
 });
 </script>
-
-<style scoped>
-.shadow-2xs {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-}
-.table-danger-subtle {
-  background-color: #fff5f5 !important;
-}
-</style>

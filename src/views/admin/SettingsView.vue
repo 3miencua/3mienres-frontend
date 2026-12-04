@@ -1,23 +1,27 @@
 <template>
   <div>
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <header class="adm-h">
       <div>
-        <h2 class="fw-bold brand-font mb-1"><i class="fa-solid fa-gear text-danger me-2"></i>Cài Đặt Nhà Hàng</h2>
-        <p class="text-muted small mb-0">
-          Cấu hình thông tin nhà hàng, tài khoản ngân hàng, quy định đặt bàn và chính sách hoàn cọc
-        </p>
+        <h1>Cài đặt</h1>
+        <p>Thông tin nhà hàng, tài khoản nhận cọc, quy định đặt bàn và chính sách hoàn cọc.</p>
       </div>
-    </div>
+      <div class="acts">
+        <button type="button" class="btn pri sm" :disabled="saving || loading" @click="saveSettings">
+          <span v-if="saving" class="spinner-border spinner-border-sm"></span>
+          <i v-else class="fa-solid fa-floppy-disk"></i> Lưu thay đổi
+        </button>
+      </div>
+    </header>
 
     <div v-if="loading" class="text-center py-5">
       <div class="spinner-border text-danger" role="status"></div>
     </div>
 
-    <div v-else class="row g-4">
+    <div v-else class="row g-3">
       <!-- Thông tin nhà hàng -->
       <div class="col-lg-6">
-        <div class="glass-card p-4 rounded-4 bg-white h-100">
-          <h5 class="fw-bold brand-font mb-3"><i class="fa-solid fa-store me-2 text-danger"></i>Thông Tin Nhà Hàng</h5>
+        <div class="box h-100">
+          <h4><i class="fa-solid fa-store ico"></i>Thông tin nhà hàng</h4>
           <div class="mb-3">
             <label class="form-label small fw-semibold">Tên nhà hàng</label>
             <input v-model="form.restaurantName" type="text" class="form-control" />
@@ -35,10 +39,8 @@
 
       <!-- Tài khoản ngân hàng -->
       <div class="col-lg-6">
-        <div class="glass-card p-4 rounded-4 bg-white h-100">
-          <h5 class="fw-bold brand-font mb-3">
-            <i class="fa-solid fa-building-columns me-2 text-danger"></i>Tài Khoản Ngân Hàng (VietQR)
-          </h5>
+        <div class="box h-100">
+          <h4><i class="fa-solid fa-building-columns ico"></i>Tài khoản nhận cọc (VietQR)</h4>
           <div class="row g-3">
             <div class="col-md-4">
               <label class="form-label small fw-semibold">Mã ngân hàng</label>
@@ -58,15 +60,15 @@
 
       <!-- Quy định đặt bàn -->
       <div class="col-lg-6">
-        <div class="glass-card p-4 rounded-4 bg-white h-100">
-          <h5 class="fw-bold brand-font mb-3"><i class="fa-solid fa-calendar-days me-2 text-danger"></i>Quy Định Đặt Bàn</h5>
+        <div class="box h-100">
+          <h4><i class="fa-solid fa-calendar-days ico"></i>Quy định đặt bàn</h4>
           <div class="row g-3">
             <div class="col-md-6">
               <label class="form-label small fw-semibold">Thời lượng mặc định (phút)</label>
               <input v-model.number="form.reservation.defaultDurationMinutes" type="number" min="30" class="form-control" />
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-semibold">Thời gian giữ bàn quá giờ (phút)</label>
+              <label class="form-label small fw-semibold">Giữ bàn khi khách trễ (phút)</label>
               <input v-model.number="form.reservation.gracePeriodMinutes" type="number" min="0" class="form-control" />
             </div>
             <div class="col-md-6">
@@ -83,25 +85,23 @@
 
       <!-- Chính sách hoàn cọc + bàn -->
       <div class="col-lg-6">
-        <div class="glass-card p-4 rounded-4 bg-white h-100">
-          <h5 class="fw-bold brand-font mb-3">
-            <i class="fa-solid fa-money-bill-transfer me-2 text-danger"></i>Chính Sách Hoàn Cọc
-          </h5>
+        <div class="box h-100">
+          <h4><i class="fa-solid fa-money-bill-transfer ico"></i>Hoàn cọc & ghép bàn</h4>
           <div class="row g-3">
             <div class="col-md-4">
               <label class="form-label small fw-semibold">Hoàn 100% trước (giờ)</label>
               <input v-model.number="form.refund.fullRefundHours" type="number" min="0" class="form-control" />
             </div>
             <div class="col-md-4">
-              <label class="form-label small fw-semibold">Hoàn % trước (giờ)</label>
+              <label class="form-label small fw-semibold">Hoàn một phần trước (giờ)</label>
               <input v-model.number="form.refund.partialRefundHours" type="number" min="0" class="form-control" />
             </div>
             <div class="col-md-4">
-              <label class="form-label small fw-semibold">% hoàn (mức partial)</label>
+              <label class="form-label small fw-semibold">Tỷ lệ hoàn (%)</label>
               <input v-model.number="form.refund.partialRefundPercent" type="number" min="0" max="100" class="form-control" />
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-semibold">Sức chứa tối đa 1 bàn</label>
+              <label class="form-label small fw-semibold">Số khách tối đa một bàn</label>
               <input v-model.number="form.table.maxSingleTableCapacity" type="number" min="1" max="20" class="form-control" />
             </div>
             <div class="col-md-6 d-flex align-items-end">
@@ -115,10 +115,10 @@
       </div>
     </div>
 
-    <div class="mt-4 text-end">
-      <button @click="saveSettings" :disabled="saving" class="btn btn-primary-crab px-5 py-3 fw-bold">
-        <span v-if="saving" class="spinner-border spinner-border-sm me-2"></span>
-        <i v-else class="fa-solid fa-floppy-disk me-2"></i> Lưu Cài Đặt
+    <div v-if="!loading" class="mt-3 text-end">
+      <button type="button" class="btn pri" :disabled="saving" @click="saveSettings">
+        <span v-if="saving" class="spinner-border spinner-border-sm"></span>
+        <i v-else class="fa-solid fa-floppy-disk"></i> Lưu thay đổi
       </button>
     </div>
   </div>
@@ -178,3 +178,10 @@ onMounted(() => {
   loadSettings();
 });
 </script>
+
+<style scoped>
+.ico {
+  color: var(--son);
+  font-size: 15px;
+}
+</style>

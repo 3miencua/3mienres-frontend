@@ -1,54 +1,37 @@
 <template>
   <div class="reservation-manager">
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <header class="adm-h">
       <div>
-        <h2 class="fw-bold brand-font mb-1 text-dark">
-          <i class="fa-solid fa-qrcode text-danger me-2"></i>Quản Lý Đặt Bàn & Check-in Bằng Ảnh QR
-        </h2>
-        <p class="text-muted small mb-0">
-          Tải ảnh thẻ/mã QR do khách hàng xuất trình để hệ thống tự động giải mã và mở bàn tức thì
-        </p>
+        <h1>Đặt bàn & check-in</h1>
+        <p>Quét mã QR của khách để mở bàn ngay. Xác nhận cọc, dời lịch, đánh dấu vắng mặt ở bảng bên dưới.</p>
       </div>
+      <div class="acts">
+        <router-link to="/admin/calendar" class="btn ghost sm"><i class="fa-regular fa-calendar"></i> Xem lịch</router-link>
+        <button type="button" class="btn ghost sm" @click="showTimelineModal = true">
+          <i class="fa-regular fa-clock"></i> Theo giờ hôm nay
+        </button>
+        <button type="button" class="btn pri sm" @click="showCreateModal = true">
+          <i class="fa-solid fa-plus"></i> Đặt bàn hộ khách
+        </button>
+      </div>
+    </header>
 
-      <!-- Quick Search & Refresh -->
-      <div class="d-flex gap-2 align-items-center flex-wrap">
-        <button
-          @click="showCreateModal = true"
-          class="btn btn-danger btn-sm rounded-pill px-3 fw-bold shadow-2xs"
-          title="Tạo đơn đặt bàn trực tiếp khi khách gọi qua Hotline"
-        >
-          <i class="fa-solid fa-plus me-1"></i> Đặt Bàn Mới (Hotline)
-        </button>
-        <div class="input-group input-group-sm" style="width: 220px">
-          <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
-          <input v-model="search" @keyup.enter="onSearch" type="text" class="form-control" placeholder="Tìm mã / tên / SĐT..." />
-        </div>
-        <router-link
-          to="/admin/calendar"
-          class="btn btn-outline-danger btn-sm rounded-pill px-3 shadow-2xs"
-          title="Xem dạng cuốn lịch Tháng / Tuần / Ngày"
-        >
-          <i class="fa-solid fa-calendar-days me-1"></i> Cuốn Lịch
-        </router-link>
-        <button
-          @click="showTimelineModal = true"
-          class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-2xs"
-          title="Xem lịch đặt bàn theo từng khung giờ trong ngày"
-        >
-          <i class="fa-solid fa-clock me-1"></i> Timeline Ngày
-        </button>
-        <button
-          @click="handleScanNoShow"
-          class="btn btn-outline-dark btn-sm rounded-pill px-3 shadow-2xs"
-          title="Quét các đơn quá giờ hẹn để chuyển sang No-Show"
-        >
-          <i class="fa-solid fa-user-clock me-1"></i> Quét No-Show
-        </button>
-        <button @click="fetchReservations" class="btn btn-outline-danger btn-sm rounded-pill px-3 shadow-2xs">
-          <i class="fa-solid fa-rotate me-1"></i> Làm mới
-        </button>
-      </div>
+    <div class="filters">
+      <form class="srch" role="search" @submit.prevent="onSearch">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input v-model="search" type="search" aria-label="Tìm đơn đặt bàn" placeholder="Mã đơn, tên hoặc SĐT…" />
+      </form>
+      <button
+        type="button"
+        class="btn ghost sm"
+        title="Chuyển các đơn đã quá giờ hẹn mà khách chưa tới sang Vắng mặt"
+        @click="handleScanNoShow"
+      >
+        <i class="fa-solid fa-user-clock"></i> Quét khách vắng
+      </button>
+      <button type="button" class="ib ms-auto" title="Làm mới" aria-label="Làm mới" @click="fetchReservations">
+        <i class="fa-solid fa-rotate" :class="{ 'fa-spin': loading }"></i>
+      </button>
     </div>
 
     <!-- 1. Hub Tiếp Nhận & Check-in Bằng Ảnh QR -->
@@ -64,10 +47,7 @@
     />
 
     <!-- 2. Bảng Danh Sách Đơn Đặt Bàn -->
-    <div v-if="loading" class="text-center py-5">
-      <div class="spinner-border text-danger" role="status"></div>
-      <p class="text-muted small mt-2">Đang tải danh sách đặt bàn...</p>
-    </div>
+    <div v-if="loading" class="t-empty"><span class="spinner-border spinner-border-sm"></span> Đang tải danh sách đặt bàn…</div>
 
     <ReservationTable
       v-else
@@ -154,7 +134,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onMounted, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { useSessionStore } from "../../stores/sessionStore";
 import { useReservationStore } from "../../stores/reservationStore";
 import { toast } from "../../composables/useToast";
@@ -170,6 +151,8 @@ import AdminCancelReservationModal from "../../components/admin/reservation/Admi
 import { reservations as rsvApi } from "@/api";
 import ConfirmModal from "../../components/common/ConfirmModal.vue";
 
+const route = useRoute();
+const router = useRouter();
 const sessionStore = useSessionStore();
 const reservationStore = useReservationStore();
 
@@ -439,13 +422,33 @@ const handleCustomCheckInMergeSubmit = async (payload) => {
   }
 };
 
+// Ô tìm ở thanh trên (?q=) và nút "Đặt bàn hộ" (?new=1) dẫn về trang này
+const applyQuery = () => {
+  const q = typeof route.query.q === "string" ? route.query.q.trim() : "";
+  if (q !== search.value.trim()) search.value = q;
+  if (route.query.new) {
+    showCreateModal.value = true;
+    const rest = { ...route.query };
+    delete rest.new;
+    router.replace({ query: rest });
+  }
+};
+
+watch(
+  () => route.query.q,
+  (q, old) => {
+    if (q === old) return;
+    applyQuery();
+    onSearch();
+  },
+);
+watch(
+  () => route.query.new,
+  (v) => v && applyQuery(),
+);
+
 onMounted(() => {
+  applyQuery();
   fetchReservations();
 });
 </script>
-
-<style scoped>
-.shadow-2xs {
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-}
-</style>

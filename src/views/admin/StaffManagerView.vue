@@ -1,82 +1,57 @@
 <template>
   <div class="staff-manager-view">
-    <!-- ═══ 1. HEADER ═══ -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <header class="adm-h">
       <div>
-        <h4 class="fw-bold brand-font text-dark mb-1">
-          <i class="fa-solid fa-users-gear text-danger me-2"></i>Quản Lý Nhân Sự & Phân Quyền
-        </h4>
-        <p class="text-secondary small mb-0">
-          Quản lý danh sách nhân viên, phân công bộ phận, ca làm việc và cấp quyền truy cập hệ thống.
-        </p>
+        <h1>Nhân sự & vai trò</h1>
+        <p>Danh sách nhân viên, bộ phận, ca làm và quyền truy cập hệ thống.</p>
       </div>
-
-      <div class="d-flex gap-2">
-        <button @click="openAddStaffModal" class="btn btn-danger btn-sm rounded-pill px-3 fw-bold shadow-sm">
-          <i class="fa-solid fa-user-plus me-1"></i> Thêm Nhân Sự Mới
+      <div class="acts">
+        <button type="button" class="btn ghost sm" @click="fetchStaffList()">
+          <i class="fa-solid fa-rotate" :class="{ 'fa-spin': loading }"></i> Làm mới
         </button>
-        <button @click="fetchStaffList" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
-          <i class="fa-solid fa-rotate me-1" :class="{ 'fa-spin': loading }"></i> Làm mới
+        <button type="button" class="btn pri sm" @click="openAddStaffModal">
+          <i class="fa-solid fa-user-plus"></i> Thêm nhân viên
         </button>
       </div>
-    </div>
+    </header>
 
-    <!-- ═══ 2. KPI ═══ -->
     <StaffKpiStrip :stats="staffStats" :users="users" />
 
-    <!-- ═══ 3. FILTER BAR ═══ -->
-    <div class="card border-0 rounded-4 shadow-2xs p-3 bg-white mb-3">
-      <div class="row g-2 align-items-center">
-        <div class="col-md-3">
-          <div class="input-group input-group-sm">
-            <span class="input-group-text bg-light border-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
-            <input
-              v-model="filters.search"
-              @keyup.enter="fetchStaffList"
-              type="text"
-              class="form-control bg-light border-0"
-              placeholder="Tìm theo tên, email, sđt..."
-            />
-          </div>
-        </div>
-
-        <div class="col-md-2">
-          <select v-model="filters.role" @change="fetchStaffList" class="form-select form-select-sm rounded-3">
-            <option value="">-- Tất cả vai trò --</option>
-            <option value="staff">Nhân viên (Staff)</option>
-            <option value="manager">Quản lý (Manager)</option>
-            <option value="admin">Quản trị viên (Admin)</option>
-          </select>
-        </div>
-
-        <div class="col-md-2">
-          <select v-model="filters.department" @change="fetchStaffList" class="form-select form-select-sm rounded-3">
-            <option value="">-- Tất cả bộ phận --</option>
-            <option value="MANAGEMENT">Ban Quản Lý</option>
-            <option value="SERVICE">Tiếp Tân & Phục Vụ</option>
-            <option value="KITCHEN">Nhà Bếp (Kitchen)</option>
-            <option value="CASHIER">Thu Ngân</option>
-            <option value="WAREHOUSE">Thủ Kho Nguyên Liệu</option>
-            <option value="GENERAL">Chung / Toàn diện</option>
-          </select>
-        </div>
-
-        <div class="col-md-2">
-          <select v-model="filters.shift" @change="fetchStaffList" class="form-select form-select-sm rounded-3">
-            <option value="">-- Tất cả ca làm --</option>
-            <option value="MORNING">Ca Sáng (06h - 14h)</option>
-            <option value="AFTERNOON">Ca Chiều (14h - 22h)</option>
-            <option value="EVENING">Ca Tối (18h - 23h)</option>
-            <option value="FULLTIME">Toàn thời gian (Full-time)</option>
-          </select>
-        </div>
-
-        <div class="col-md-3 text-md-end">
-          <span class="text-muted small">
-            Hiển thị <strong>{{ users.length }}</strong> / <strong>{{ meta.total }}</strong> nhân sự
-          </span>
-        </div>
-      </div>
+    <div class="filters">
+      <form class="srch" role="search" @submit.prevent="fetchStaffList()">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input v-model="filters.search" type="search" aria-label="Tìm nhân viên" placeholder="Tên, email hoặc SĐT…" />
+      </form>
+      <select v-model="filters.role" class="form-select form-select-sm fsel" aria-label="Vai trò" @change="fetchStaffList()">
+        <option value="">Mọi vai trò</option>
+        <option value="staff">Nhân viên</option>
+        <option value="manager">Quản lý</option>
+        <option value="admin">Quản trị viên</option>
+      </select>
+      <select
+        v-model="filters.department"
+        class="form-select form-select-sm fsel"
+        aria-label="Bộ phận"
+        @change="fetchStaffList()"
+      >
+        <option value="">Mọi bộ phận</option>
+        <option value="MANAGEMENT">Ban quản lý</option>
+        <option value="SERVICE">Tiếp tân & phục vụ</option>
+        <option value="KITCHEN">Bếp</option>
+        <option value="CASHIER">Thu ngân</option>
+        <option value="WAREHOUSE">Kho nguyên liệu</option>
+        <option value="GENERAL">Chung</option>
+      </select>
+      <select v-model="filters.shift" class="form-select form-select-sm fsel" aria-label="Ca làm" @change="fetchStaffList()">
+        <option value="">Mọi ca</option>
+        <option value="MORNING">Ca sáng (06–14h)</option>
+        <option value="AFTERNOON">Ca chiều (14–22h)</option>
+        <option value="EVENING">Ca tối (18–23h)</option>
+        <option value="FULLTIME">Toàn thời gian</option>
+      </select>
+      <span class="ms-auto small text-muted">
+        Đang xem <b>{{ users.length }}</b> / <b>{{ meta.total }}</b> người
+      </span>
     </div>
 
     <!-- ═══ 4. BẢNG NHÂN SỰ ═══ -->
@@ -240,9 +215,3 @@ onMounted(async () => {
   await Promise.all([fetchStaffStats(), fetchStaffList(1)]);
 });
 </script>
-
-<style scoped>
-.shadow-2xs {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-}
-</style>
