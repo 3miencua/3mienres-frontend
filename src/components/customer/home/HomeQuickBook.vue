@@ -13,12 +13,28 @@
           <option v-for="t in times" :key="t" :value="t">{{ t }}</option>
         </select>
       </label>
-      <label>
-        <span><i class="fa-solid fa-user-group"></i> {{ isEn ? "Guests" : "Số khách" }}</span>
-        <select v-model.number="qb.guests">
-          <option v-for="n in 12" :key="n" :value="n">{{ n }} {{ isEn ? (n > 1 ? "guests" : "guest") : "người" }}</option>
-        </select>
-      </label>
+      <div class="f">
+        <span id="qb-guests"><i class="fa-solid fa-user-group"></i> {{ isEn ? "Guests" : "Số khách" }}</span>
+        <div class="pax" role="group" aria-labelledby="qb-guests">
+          <button
+            type="button"
+            :disabled="qb.guests <= 1"
+            :aria-label="isEn ? 'One guest fewer' : 'Bớt một khách'"
+            @click="qb.guests--"
+          >
+            <i class="fa-solid fa-minus"></i>
+          </button>
+          <output aria-live="polite">{{ qb.guests }}</output>
+          <button
+            type="button"
+            :disabled="qb.guests >= MAX_ONLINE"
+            :aria-label="isEn ? 'One more guest' : 'Thêm một khách'"
+            @click="qb.guests++"
+          >
+            <i class="fa-solid fa-plus"></i>
+          </button>
+        </div>
+      </div>
       <button type="submit" class="btn btn-danger">{{ isEn ? "Find a table" : "Tìm bàn trống" }}</button>
       <p class="hint">
         <i class="fa-solid fa-circle-info"></i>
@@ -68,6 +84,7 @@ const times = [];
 for (let t = 10 * 60; t <= 13 * 60 + 30; t += 30) times.push(`${pad(Math.floor(t / 60))}:${pad(t % 60)}`);
 for (let t = 17 * 60; t <= 20 * 60 + 30; t += 30) times.push(`${pad(Math.floor(t / 60))}:${pad(t % 60)}`);
 
+const MAX_ONLINE = 12;
 const qb = reactive({ day: days.value[0].value, time: "18:30", guests: 2 });
 const quickBook = () => router.push({ path: "/dat-ban", query: { ngay: qb.day, gio: qb.time, khach: qb.guests } });
 </script>
@@ -89,7 +106,8 @@ const quickBook = () => router.push({ path: "/dat-ban", query: { ngay: qb.day, g
   overflow: hidden;
   margin: 0;
 }
-.qb label {
+.qb label,
+.qb .f {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -98,7 +116,8 @@ const quickBook = () => router.push({ path: "/dat-ban", query: { ngay: qb.day, g
   gap: 2px;
   margin: 0;
 }
-.qb label span {
+.qb label > span,
+.qb .f > span {
   font-size: 13px;
   font-weight: 600;
   color: var(--mut);
@@ -121,6 +140,52 @@ const quickBook = () => router.push({ path: "/dat-ban", query: { ngay: qb.day, g
   outline-offset: 2px;
   border-radius: 4px;
 }
+.qb .pax {
+  display: flex;
+  align-items: stretch;
+  width: 132px;
+  height: 32px;
+  margin-top: 2px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+}
+.qb .pax button {
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  font-size: 12px;
+  background: var(--gao);
+  color: var(--muc-2);
+}
+.qb .pax button:first-child {
+  border-right: 1.5px solid var(--line);
+}
+.qb .pax button:last-child {
+  border-left: 1.5px solid var(--line);
+}
+.qb .pax button:hover:not(:disabled) {
+  background: var(--do);
+  color: var(--muc);
+}
+.qb .pax button:disabled {
+  color: var(--line);
+  cursor: not-allowed;
+}
+.qb .pax button:focus-visible {
+  outline: 2px solid var(--nghe);
+  outline-offset: -2px;
+}
+.qb .pax output {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 15.5px;
+  color: var(--muc);
+}
 .qb .btn {
   border-radius: 0;
   padding: 0 30px;
@@ -141,7 +206,8 @@ const quickBook = () => router.push({ path: "/dat-ban", query: { ngay: qb.day, g
   .qb form {
     grid-template-columns: 1fr 1fr;
   }
-  .qb label {
+  .qb label,
+  .qb .f {
     border-bottom: 1px solid var(--line);
   }
   .qb label:nth-child(2) {
@@ -153,7 +219,7 @@ const quickBook = () => router.push({ path: "/dat-ban", query: { ngay: qb.day, g
   }
 }
 @media (max-width: 600px) {
-  .qb label:nth-child(3) {
+  .qb .f {
     grid-column: 1 / -1;
     border-right: 0;
   }
