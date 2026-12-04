@@ -17,4 +17,6 @@ export * as ranks from "./ranks";
 export * as settings from "./settings";
 export * as auditLogs from "./auditLogs";
 export * as dashboard from "./dashboard";
+export * as setMenus from "./setMenus";
+export * as takeaway from "./takeaway";
 export { ApiError, errorMessage } from "@/services/api";
