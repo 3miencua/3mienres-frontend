@@ -20,6 +20,10 @@ const GuestOrderView = () => import("@/views/customer/GuestOrderView.vue");
 const ProfileView = () => import("@/views/customer/ProfileView.vue");
 const PaymentView = () => import("@/views/customer/PaymentView.vue");
 const PaymentResultView = () => import("@/views/customer/PaymentResultView.vue");
+const SetMenuView = () => import("@/views/customer/SetMenuView.vue");
+const TakeawayCheckoutView = () => import("@/views/customer/TakeawayCheckoutView.vue");
+const PolicyView = () => import("@/views/customer/PolicyView.vue");
+const AboutView = () => import("@/views/customer/AboutView.vue");
 const NotFoundView = () => import("@/views/NotFoundView.vue");
 
 // Admin / POS Views
@@ -61,6 +65,10 @@ const routes = [
       },
       { path: "login", name: "login", component: LoginView },
       { path: "register", name: "register", component: RegisterView },
+      { path: "mam-com", name: "set-menus", component: SetMenuView, alias: ["sets"] },
+      { path: "mang-di", name: "takeaway", component: TakeawayCheckoutView, alias: ["cart", "checkout"] },
+      { path: "chinh-sach", name: "policy", component: PolicyView, alias: ["policy"] },
+      { path: "cau-chuyen", name: "about", component: AboutView, alias: ["about"] },
     ],
   },
   {

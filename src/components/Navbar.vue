@@ -62,6 +62,19 @@
               </router-link>
             </li>
             <li class="nav-item">
+              <router-link to="/mam-com" class="nav-link" active-class="active">
+                {{ langStore.isEnglish ? "Set Menus" : "Mâm cơm" }}
+              </router-link>
+            </li>
+            <li class="nav-item">
+              <router-link to="/mang-di" class="nav-link d-inline-flex align-items-center gap-1" active-class="active">
+                <span>{{ langStore.isEnglish ? "Takeaway" : "Mang đi" }}</span>
+                <span v-if="takeawayCartStore.itemCount > 0" class="badge rounded-pill bg-danger">
+                  {{ takeawayCartStore.itemCount }}
+                </span>
+              </router-link>
+            </li>
+            <li class="nav-item">
               <router-link to="/dat-ban" class="nav-link" active-class="active">
                 {{ langStore.isEnglish ? "Reservations" : "Đặt bàn" }}
               </router-link>
@@ -358,12 +371,14 @@ import { ref, computed, watch, onMounted, onUnmounted, nextTick } from "vue";
 import { useAuthStore } from "../stores/authStore";
 import { useLangStore } from "../stores/langStore";
 import { useMenuStore } from "../stores/menuStore";
+import { useTakeawayCartStore } from "../stores/takeawayCartStore";
 import { useRouter, useRoute } from "vue-router";
 import { getImageUrl as resolveImage } from "../utils/imageHelper";
 
 const authStore = useAuthStore();
 const langStore = useLangStore();
 const menuStore = useMenuStore();
+const takeawayCartStore = useTakeawayCartStore();
 const router = useRouter();
 const route = useRoute();
 
