@@ -22,33 +22,46 @@
         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
         <input v-model="filters.search" type="search" aria-label="Tìm nhân viên" placeholder="Tên, email hoặc SĐT…" />
       </form>
-      <select v-model="filters.role" class="form-select form-select-sm fsel" aria-label="Vai trò" @change="fetchStaffList()">
-        <option value="">Mọi vai trò</option>
-        <option value="staff">Nhân viên</option>
-        <option value="manager">Quản lý</option>
-        <option value="admin">Quản trị viên</option>
-      </select>
-      <select
-        v-model="filters.department"
-        class="form-select form-select-sm fsel"
-        aria-label="Bộ phận"
+      <BaseSelect
+        v-model="filters.role"
+        size="sm"
+        aria-label="Vai trò"
+        :options="[
+          { value: '', label: 'Mọi vai trò' },
+          { value: 'staff', label: 'Nhân viên' },
+          { value: 'manager', label: 'Quản lý' },
+          { value: 'admin', label: 'Quản trị viên' },
+        ]"
         @change="fetchStaffList()"
-      >
-        <option value="">Mọi bộ phận</option>
-        <option value="MANAGEMENT">Ban quản lý</option>
-        <option value="SERVICE">Tiếp tân & phục vụ</option>
-        <option value="KITCHEN">Bếp</option>
-        <option value="CASHIER">Thu ngân</option>
-        <option value="WAREHOUSE">Kho nguyên liệu</option>
-        <option value="GENERAL">Chung</option>
-      </select>
-      <select v-model="filters.shift" class="form-select form-select-sm fsel" aria-label="Ca làm" @change="fetchStaffList()">
-        <option value="">Mọi ca</option>
-        <option value="MORNING">Ca sáng (06–14h)</option>
-        <option value="AFTERNOON">Ca chiều (14–22h)</option>
-        <option value="EVENING">Ca tối (18–23h)</option>
-        <option value="FULLTIME">Toàn thời gian</option>
-      </select>
+      />
+      <BaseSelect
+        v-model="filters.department"
+        size="sm"
+        aria-label="Bộ phận"
+        :options="[
+          { value: '', label: 'Mọi bộ phận' },
+          { value: 'MANAGEMENT', label: 'Ban quản lý' },
+          { value: 'SERVICE', label: 'Tiếp tân & phục vụ' },
+          { value: 'KITCHEN', label: 'Bếp' },
+          { value: 'CASHIER', label: 'Thu ngân' },
+          { value: 'WAREHOUSE', label: 'Kho nguyên liệu' },
+          { value: 'GENERAL', label: 'Chung' },
+        ]"
+        @change="fetchStaffList()"
+      />
+      <BaseSelect
+        v-model="filters.shift"
+        size="sm"
+        aria-label="Ca làm"
+        :options="[
+          { value: '', label: 'Mọi ca' },
+          { value: 'MORNING', label: 'Ca sáng (06–14h)' },
+          { value: 'AFTERNOON', label: 'Ca chiều (14–22h)' },
+          { value: 'EVENING', label: 'Ca tối (18–23h)' },
+          { value: 'FULLTIME', label: 'Toàn thời gian' },
+        ]"
+        @change="fetchStaffList()"
+      />
       <span class="ms-auto small text-muted">
         Đang xem <b>{{ users.length }}</b> / <b>{{ meta.total }}</b> người
       </span>
@@ -92,6 +105,7 @@
 </template>
 
 <script setup>
+import BaseSelect from "@/components/common/BaseSelect.vue";
 import { ref, reactive, onMounted } from "vue";
 import { users as usersApi, errorMessage } from "@/api";
 import { toast } from "@/composables/useToast";

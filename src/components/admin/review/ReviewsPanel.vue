@@ -4,22 +4,36 @@
     <div class="card border-0 rounded-4 shadow-2xs p-3 bg-white mb-3">
       <div class="row g-2 align-items-center">
         <div class="col-md-3">
-          <select v-model="reviewFilter.rating" @change="loadReviews(1)" class="form-select form-select-sm rounded-3">
-            <option value="">-- Tất cả số sao --</option>
-            <option value="5">5 Sao (Xuất sắc)</option>
-            <option value="4">4 Sao (Tốt)</option>
-            <option value="3">3 Sao (Bình thường)</option>
-            <option value="2">2 Sao (Chưa hài lòng)</option>
-            <option value="1">1 Sao (Kém)</option>
-          </select>
+          <BaseSelect
+            v-model="reviewFilter.rating"
+            size="sm"
+            class="w-100"
+            aria-label="Lọc theo số sao"
+            :options="[
+              { value: '', label: '-- Tất cả số sao --' },
+              { value: '5', label: '5 Sao (Xuất sắc)' },
+              { value: '4', label: '4 Sao (Tốt)' },
+              { value: '3', label: '3 Sao (Bình thường)' },
+              { value: '2', label: '2 Sao (Chưa hài lòng)' },
+              { value: '1', label: '1 Sao (Kém)' },
+            ]"
+            @change="loadReviews(1)"
+          />
         </div>
 
         <div class="col-md-3">
-          <select v-model="reviewFilter.status" @change="loadReviews(1)" class="form-select form-select-sm rounded-3">
-            <option value="">-- Tất cả trạng thái --</option>
-            <option value="VISIBLE">Đang hiển thị</option>
-            <option value="HIDDEN">Đã ẩn (Spam)</option>
-          </select>
+          <BaseSelect
+            v-model="reviewFilter.status"
+            size="sm"
+            class="w-100"
+            aria-label="Lọc theo trạng thái"
+            :options="[
+              { value: '', label: '-- Tất cả trạng thái --' },
+              { value: 'VISIBLE', label: 'Đang hiển thị' },
+              { value: 'HIDDEN', label: 'Đã ẩn (Spam)' },
+            ]"
+            @change="loadReviews(1)"
+          />
         </div>
 
         <div class="col-md-6 text-md-end">
@@ -269,6 +283,7 @@
 </template>
 
 <script setup>
+import BaseSelect from "@/components/common/BaseSelect.vue";
 // Tab "Đánh giá món ăn": lọc, phân trang, phản hồi, ẩn/hiện, xóa.
 // Phát `changed` khi số liệu thống kê có thể đổi để trang cha tải lại KPI.
 import { reactive, ref, onMounted } from "vue";

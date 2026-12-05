@@ -25,10 +25,16 @@
         </div>
         <div class="col-md-4">
           <label class="form-label small fw-semibold" for="v-type">Kiểu giảm</label>
-          <select id="v-type" v-model="form.type" class="form-select">
-            <option value="PERCENT">Theo phần trăm</option>
-            <option value="FIXED">Số tiền cố định</option>
-          </select>
+          <BaseSelect
+            id="v-type"
+            v-model="form.type"
+            class="w-100"
+            aria-label="Kiểu giảm"
+            :options="[
+              { value: 'PERCENT', label: 'Theo phần trăm' },
+              { value: 'FIXED', label: 'Số tiền cố định' },
+            ]"
+          />
         </div>
         <div class="col-md-3">
           <label class="form-label small fw-semibold" for="v-val">Mức giảm ({{ form.type === "PERCENT" ? "%" : "đ" }})</label>
@@ -97,6 +103,7 @@
 </template>
 
 <script setup>
+import BaseSelect from "@/components/common/BaseSelect.vue";
 import { ref, reactive, onMounted } from "vue";
 import { vouchers as vouchersApi, errorMessage } from "@/api";
 import { toast } from "../../composables/useToast";

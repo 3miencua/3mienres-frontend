@@ -48,21 +48,29 @@
 
       <!-- Filters: Status & Area -->
       <div class="d-flex gap-2 align-items-center flex-wrap">
-        <select v-model="filterStatus" class="form-select form-select-sm fs-8 fw-semibold" style="width: 150px">
-          <option value="">Tất cả trạng thái</option>
-          <option value="CONFIRMED">Đã duyệt (Confirmed)</option>
-          <option value="ARRIVED">Đang ăn (Arrived)</option>
-          <option value="PENDING">Chờ duyệt (Pending)</option>
-          <option value="NO_SHOW">Vắng mặt (No-Show)</option>
-          <option value="COMPLETED">Hoàn tất (Completed)</option>
-        </select>
+        <BaseSelect
+          v-model="filterStatus"
+          size="sm"
+          aria-label="Trạng thái"
+          :options="[
+            { value: '', label: 'Tất cả trạng thái' },
+            { value: 'CONFIRMED', label: 'Đã duyệt (Confirmed)' },
+            { value: 'ARRIVED', label: 'Đang ăn (Arrived)' },
+            { value: 'PENDING', label: 'Chờ duyệt (Pending)' },
+            { value: 'NO_SHOW', label: 'Vắng mặt (No-Show)' },
+            { value: 'COMPLETED', label: 'Hoàn tất (Completed)' },
+          ]"
+        />
 
-        <select v-model="filterArea" class="form-select form-select-sm fs-8 fw-semibold" style="width: 160px">
-          <option value="">Tất cả khu vực</option>
-          <option v-for="area in tableStore.areas" :key="area.id" :value="area.id">
-            {{ area.name }}
-          </option>
-        </select>
+        <BaseSelect
+          v-model="filterArea"
+          size="sm"
+          aria-label="Khu vực"
+          :options="[
+            { value: '', label: 'Tất cả khu vực' },
+            ...(tableStore.areas || []).map((a) => ({ value: a.id, label: a.name })),
+          ]"
+        />
       </div>
     </div>
 
@@ -156,6 +164,7 @@
   </div>
 </template>
 <script setup>
+import BaseSelect from "@/components/common/BaseSelect.vue";
 const viewModes = [
   { key: "month", label: "Tháng" },
   { key: "week", label: "Tuần" },

@@ -114,17 +114,18 @@
           {{ (currentPage - 1) * pageSize + 1 }}–{{ Math.min(currentPage * pageSize, filteredDishList.length) }} trên
           {{ filteredDishList.length }} món
         </small>
-        <select
-          v-model.number="pageSize"
-          class="form-select form-select-sm psz"
+        <BaseSelect
+          v-model="pageSize"
+          size="sm"
           aria-label="Số món mỗi trang"
+          :options="[
+            { value: 8, label: '8 / trang' },
+            { value: 10, label: '10 / trang' },
+            { value: 15, label: '15 / trang' },
+            { value: 20, label: '20 / trang' },
+          ]"
           @change="currentPage = 1"
-        >
-          <option :value="8">8 / trang</option>
-          <option :value="10">10 / trang</option>
-          <option :value="15">15 / trang</option>
-          <option :value="20">20 / trang</option>
-        </select>
+        />
         <button type="button" class="ib" :disabled="currentPage === 1" aria-label="Trang trước" @click="currentPage--">
           <i class="fa-solid fa-chevron-left"></i>
         </button>
@@ -194,6 +195,7 @@
 </template>
 
 <script setup>
+import BaseSelect from "@/components/common/BaseSelect.vue";
 import { ref, computed, onMounted } from "vue";
 import { useMenuStore } from "../../stores/menuStore";
 import { menu as menuApi, errorMessage } from "@/api";

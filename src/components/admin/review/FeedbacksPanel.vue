@@ -4,23 +4,37 @@
     <div class="card border-0 rounded-4 shadow-2xs p-3 bg-white mb-3">
       <div class="row g-2 align-items-center">
         <div class="col-md-3">
-          <select v-model="feedbackFilter.status" @change="loadFeedbacks(1)" class="form-select form-select-sm rounded-3">
-            <option value="">-- Tất cả trạng thái --</option>
-            <option value="PENDING">Mới nhận (Chờ xem)</option>
-            <option value="REVIEWED">Đã tiếp nhận</option>
-            <option value="RESOLVED">Đã xử lý xong</option>
-          </select>
+          <BaseSelect
+            v-model="feedbackFilter.status"
+            size="sm"
+            class="w-100"
+            aria-label="Lọc theo trạng thái góp ý"
+            :options="[
+              { value: '', label: '-- Tất cả trạng thái --' },
+              { value: 'PENDING', label: 'Mới nhận (Chờ xem)' },
+              { value: 'REVIEWED', label: 'Đã tiếp nhận' },
+              { value: 'RESOLVED', label: 'Đã xử lý xong' },
+            ]"
+            @change="loadFeedbacks(1)"
+          />
         </div>
 
         <div class="col-md-3">
-          <select v-model="feedbackFilter.category" @change="loadFeedbacks(1)" class="form-select form-select-sm rounded-3">
-            <option value="">-- Tất cả chủ đề --</option>
-            <option value="SERVICE">Phục vụ & Nhân viên</option>
-            <option value="FOOD">Chất lượng món ăn</option>
-            <option value="ATMOSPHERE">Không gian & Vệ sinh</option>
-            <option value="PRICING">Giá cả & Khuyến mãi</option>
-            <option value="OTHER">Góp ý khác</option>
-          </select>
+          <BaseSelect
+            v-model="feedbackFilter.category"
+            size="sm"
+            class="w-100"
+            aria-label="Lọc theo chủ đề góp ý"
+            :options="[
+              { value: '', label: '-- Tất cả chủ đề --' },
+              { value: 'SERVICE', label: 'Phục vụ & Nhân viên' },
+              { value: 'FOOD', label: 'Chất lượng món ăn' },
+              { value: 'ATMOSPHERE', label: 'Không gian & Vệ sinh' },
+              { value: 'PRICING', label: 'Giá cả & Khuyến mãi' },
+              { value: 'OTHER', label: 'Góp ý khác' },
+            ]"
+            @change="loadFeedbacks(1)"
+          />
         </div>
 
         <div class="col-md-6 text-md-end">
@@ -221,6 +235,7 @@
 </template>
 
 <script setup>
+import BaseSelect from "@/components/common/BaseSelect.vue";
 // Tab "Hộp thư góp ý dịch vụ": lọc, phân trang, xử lý (trạng thái + ghi chú nội bộ), xóa.
 // Phát `changed` khi số liệu thống kê có thể đổi để trang cha tải lại KPI.
 import { reactive, ref, onMounted } from "vue";
