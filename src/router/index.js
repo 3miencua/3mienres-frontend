@@ -39,6 +39,8 @@ const VoucherManagerView = () => import("@/views/admin/VoucherManagerView.vue");
 const StaffManagerView = () => import("@/views/admin/StaffManagerView.vue");
 const AuditLogView = () => import("@/views/admin/AuditLogView.vue");
 const SettingsView = () => import("@/views/admin/SettingsView.vue");
+const PolicySettingsView = () => import("@/views/admin/PolicySettingsView.vue");
+const TierManagerView = () => import("@/views/admin/TierManagerView.vue");
 const ReviewManagerView = () => import("@/views/admin/ReviewManagerView.vue");
 const UserManagerView = () => import("@/views/admin/UserManagerView.vue");
 
@@ -60,7 +62,7 @@ const routes = [
         path: "ho-so",
         name: "profile",
         component: ProfileView,
-        meta: { requiresAuth: true },
+        meta: { requiresAuth: true, roles: ["customer", "staff"] },
         alias: ["ho so", "tai-khoan", "tai khoan", "profile", "user/profile"],
       },
       { path: "login", name: "login", component: LoginView },
@@ -71,48 +73,59 @@ const routes = [
       { path: "cau-chuyen", name: "about", component: AboutView, alias: ["about"] },
     ],
   },
+  // 1. Phân hệ Quầy & Bếp (/pos) — dành cho Staff, Manager, Admin
   {
-    path: "/admin",
+    path: "/pos",
     component: AdminLayout,
     meta: { requiresAuth: true, roles: ["staff", "manager", "admin"] },
     children: [
-      {
-        path: "",
-        name: "admin-dashboard",
-        component: DashboardView,
-        alias: ["dashboard"],
-        meta: { roles: ["admin", "manager"] },
-      },
-      { path: "tables", name: "admin-tables", component: TableGridManagerView, meta: { roles: ["admin", "manager"] } },
-      {
-        path: "reservations",
-        name: "admin-reservations",
-        component: ReservationManagerView,
-        meta: { roles: ["staff", "manager", "admin"] },
-      },
-      {
-        path: "calendar",
-        name: "admin-calendar",
-        component: ReservationCalendarView,
-        meta: { roles: ["staff", "manager", "admin"] },
-      },
-      { path: "pos", name: "admin-pos", component: POSDiningSessionView, meta: { roles: ["staff", "manager", "admin"] } },
-      { path: "kitchen", name: "admin-kitchen", component: KitchenView, meta: { roles: ["staff", "manager", "admin"] } },
-      { path: "menu", name: "admin-menu", component: MenuManagerView, meta: { roles: ["admin", "manager"] } },
-      { path: "reviews", name: "admin-reviews", component: ReviewManagerView, meta: { roles: ["admin", "manager"] } },
-      { path: "vouchers", name: "admin-vouchers", component: VoucherManagerView, meta: { roles: ["admin", "manager"] } },
-      { path: "users", name: "admin-users", component: UserManagerView, meta: { roles: ["admin", "manager"] } },
-      { path: "staff", name: "admin-staff", component: StaffManagerView, meta: { roles: ["admin"] } },
-      { path: "audit-logs", name: "admin-audit", component: AuditLogView, meta: { roles: ["admin"] } },
-      { path: "settings", name: "admin-settings", component: SettingsView, meta: { roles: ["admin"] } },
-      {
-        path: "invoice/:sessionId",
-        name: "admin-invoice-print",
-        component: PrintInvoiceView,
-        meta: { roles: ["staff", "manager", "admin"] },
-      },
+      { path: "", name: "pos-main", component: POSDiningSessionView },
+      { path: "kitchen", name: "pos-kitchen", component: KitchenView },
+      { path: "invoice/:sessionId", name: "pos-invoice-print", component: PrintInvoiceView },
     ],
   },
+  // 2. Phân hệ Điều hành nhà hàng (/manage) — dành cho Manager & Admin (Staff vào được Đặt bàn/Lịch)
+  {
+    path: "/manage",
+    component: AdminLayout,
+    meta: { requiresAuth: true, roles: ["staff", "manager", "admin"] },
+    children: [
+      { path: "", name: "manage-dashboard", component: DashboardView, meta: { roles: ["manager", "admin"] } },
+      { path: "reservations", name: "manage-reservations", component: ReservationManagerView },
+      { path: "calendar", name: "manage-calendar", component: ReservationCalendarView },
+      { path: "tables", name: "manage-tables", component: TableGridManagerView, meta: { roles: ["manager", "admin"] } },
+      { path: "menu", name: "manage-menu", component: MenuManagerView, meta: { roles: ["manager", "admin"] } },
+      { path: "vouchers", name: "manage-vouchers", component: VoucherManagerView, meta: { roles: ["manager", "admin"] } },
+      { path: "reviews", name: "manage-reviews", component: ReviewManagerView, meta: { roles: ["manager", "admin"] } },
+      { path: "users", name: "manage-users", component: UserManagerView, meta: { roles: ["manager", "admin"] } },
+    ],
+  },
+  // 3. Phân hệ Quản trị hệ thống (/admin) — chỉ dành riêng cho Admin
+  {
+    path: "/admin",
+    component: AdminLayout,
+    meta: { requiresAuth: true, roles: ["admin"] },
+    children: [
+      { path: "", redirect: "/admin/settings" },
+      { path: "staff", name: "admin-staff", component: StaffManagerView },
+      { path: "tiers", name: "admin-tiers", component: TierManagerView },
+      { path: "policy", name: "admin-policy", component: PolicySettingsView },
+      { path: "settings", name: "admin-settings", component: SettingsView },
+      { path: "audit-logs", name: "admin-audit", component: AuditLogView },
+    ],
+  },
+  // Redirect tương thích ngược các link cũ /admin/*
+  { path: "/admin/dashboard", redirect: "/manage" },
+  { path: "/admin/pos", redirect: "/pos" },
+  { path: "/admin/kitchen", redirect: "/pos/kitchen" },
+  { path: "/admin/reservations", redirect: "/manage/reservations" },
+  { path: "/admin/calendar", redirect: "/manage/calendar" },
+  { path: "/admin/tables", redirect: "/manage/tables" },
+  { path: "/admin/menu", redirect: "/manage/menu" },
+  { path: "/admin/vouchers", redirect: "/manage/vouchers" },
+  { path: "/admin/reviews", redirect: "/manage/reviews" },
+  { path: "/admin/users", redirect: "/manage/users" },
+  { path: "/admin/invoice/:sessionId", redirect: (to) => `/pos/invoice/${to.params.sessionId}` },
   {
     path: "/:pathMatch(.*)*",
     name: "not-found",
@@ -140,15 +153,11 @@ router.beforeEach((to) => {
       return { name: "login", query: { redirect: to.fullPath } };
     }
 
-    // Nếu là nhân viên (staff) truy cập vào gốc /admin hoặc trang không có quyền -> Chuyển thẳng vào POS
+    // Nếu là nhân viên (staff) truy cập trang không có quyền -> Chuyển thẳng vào POS
     if (user.role === "staff") {
-      if (
-        to.path === "/admin" ||
-        to.path === "/admin/" ||
-        to.name === "admin-dashboard" ||
-        to.matched.some((record) => record.meta.roles && !record.meta.roles.includes("staff"))
-      ) {
-        return { name: "admin-pos" };
+      const staffForbidden = to.matched.some((record) => record.meta.roles && !record.meta.roles.includes("staff"));
+      if (staffForbidden) {
+        return { name: "pos-main" };
       }
     }
 
@@ -157,7 +166,8 @@ router.beforeEach((to) => {
 
     if (isForbidden) {
       toast.error("Bạn không có quyền truy cập vào chức năng này!");
-      return user.role === "staff" ? { name: "admin-pos" } : { name: "home" };
+      if (user.role === "manager" || user.role === "admin") return { name: "manage-dashboard" };
+      return user.role === "staff" ? { name: "pos-main" } : { name: "home" };
     }
   }
 

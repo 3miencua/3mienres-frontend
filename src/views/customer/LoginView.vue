@@ -79,9 +79,11 @@ const handleLogin = async () => {
     await authStore.login(email.value, password.value);
     let defaultRedirect = "/";
     if (authStore.user?.role === "staff") {
-      defaultRedirect = "/admin/pos";
-    } else if (authStore.user?.role === "manager" || authStore.user?.role === "admin") {
-      defaultRedirect = "/admin";
+      defaultRedirect = "/pos";
+    } else if (authStore.user?.role === "manager") {
+      defaultRedirect = "/manage";
+    } else if (authStore.user?.role === "admin") {
+      defaultRedirect = "/admin/settings";
     }
     router.push(route.query.redirect || defaultRedirect);
   } catch (err) {

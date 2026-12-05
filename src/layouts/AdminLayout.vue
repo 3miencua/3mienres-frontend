@@ -8,7 +8,19 @@
           <img src="/logo-3mien-cua.svg" alt="" width="34" height="34" />
           <b>3 Miền Cua</b>
         </router-link>
-        <small>{{ isStaffRole ? (isEn ? "Floor & cashier" : "Phục vụ & thu ngân") : isEn ? "Admin area" : "Khu quản trị" }}</small>
+        <small>{{
+          role === "staff"
+            ? isEn
+              ? "POS & Kitchen"
+              : "Quầy POS & Bếp"
+            : role === "manager"
+              ? isEn
+                ? "Operations"
+                : "Quản lý vận hành"
+              : isEn
+                ? "System Admin"
+                : "Quản trị hệ thống"
+        }}</small>
       </div>
 
       <nav class="adm-nav" :aria-label="isEn ? 'Admin' : 'Quản trị'">
@@ -36,7 +48,9 @@
       </div>
 
       <div class="me">
-        <span class="av" aria-hidden="true">{{ initial }}</span>
+        <span class="av" aria-hidden="true">
+          <img :src="avatarUrl" alt="" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block;" />
+        </span>
         <span class="who">
           <b>{{ authStore.user?.name || "User" }}</b>
           {{ getRoleBadge(authStore.user?.role) }}
@@ -82,7 +96,7 @@
         </div>
 
         <router-link
-          to="/admin/reservations?new=1"
+          to="/manage/reservations?new=1"
           class="btn pri sm adm-new"
           :aria-label="isEn ? 'Book for a guest' : 'Đặt bàn hộ khách'"
         >
@@ -107,6 +121,7 @@ import { useAuthStore } from "../stores/authStore";
 import { useLangStore } from "../stores/langStore";
 import { useRoute, useRouter } from "vue-router";
 import { toast } from "../composables/useToast";
+import { getAvatarUrl } from "@/utils/imageHelper";
 
 const authStore = useAuthStore();
 const langStore = useLangStore();
@@ -117,7 +132,7 @@ const isEn = computed(() => langStore.isEnglish);
 const role = computed(() => authStore.user?.role);
 const isStaffRole = computed(() => role.value === "staff");
 const sidebarOpen = ref(false);
-const initial = computed(() => (authStore.user?.name || "A").trim().split(" ").pop().charAt(0).toUpperCase());
+const avatarUrl = computed(() => getAvatarUrl(authStore.user?.avatar, authStore.user?.id || authStore.user?.email || authStore.user?.name));
 
 const ALL = ["staff", "manager", "admin"];
 const MGMT = ["manager", "admin"];
@@ -125,43 +140,39 @@ const ADMIN = ["admin"];
 
 const groups = [
   {
-    key: "ops",
-    label: "Vận hành",
-    labelEn: "Operations",
+    key: "pos",
+    label: "Quầy & Bếp (POS)",
+    labelEn: "POS & Kitchen",
     items: [
-      { to: "/admin", exact: true, icon: "fa-solid fa-chart-simple", label: "Tổng quan", labelEn: "Overview", roles: MGMT },
-      { to: "/admin/pos", icon: "fa-solid fa-cash-register", label: "Sơ đồ bàn & gọi món", labelEn: "Tables & orders", roles: ALL },
-      {
-        to: "/admin/reservations",
-        icon: "fa-solid fa-calendar-check",
-        label: "Đặt bàn & check-in",
-        labelEn: "Bookings & check-in",
-        roles: ALL,
-      },
-      { to: "/admin/calendar", icon: "fa-regular fa-clock", label: "Lịch đặt bàn", labelEn: "Booking calendar", roles: ALL },
-      { to: "/admin/kitchen", icon: "fa-solid fa-fire-burner", label: "Màn hình bếp", labelEn: "Kitchen display", roles: ALL },
+      { to: "/pos", exact: true, icon: "fa-solid fa-cash-register", label: "Sơ đồ bàn & gọi món", labelEn: "Tables & orders", roles: ALL },
+      { to: "/pos/kitchen", icon: "fa-solid fa-fire-burner", label: "Màn hình bếp", labelEn: "Kitchen display", roles: ALL },
+      { to: "/manage/reservations", icon: "fa-solid fa-calendar-check", label: "Đặt bàn & check-in", labelEn: "Bookings & check-in", roles: ALL },
+      { to: "/manage/calendar", icon: "fa-regular fa-clock", label: "Lịch đặt bàn", labelEn: "Booking calendar", roles: ALL },
     ],
   },
   {
     key: "mgmt",
-    label: "Thực đơn & cấu hình",
-    labelEn: "Menu & setup",
+    label: "Quản lý vận hành",
+    labelEn: "Operations",
     items: [
-      { to: "/admin/menu", icon: "fa-solid fa-book-open", label: "Món ăn", labelEn: "Dishes", roles: MGMT },
-      { to: "/admin/vouchers", icon: "fa-solid fa-tag", label: "Mã ưu đãi", labelEn: "Vouchers", roles: MGMT },
-      { to: "/admin/reviews", icon: "fa-regular fa-star", label: "Đánh giá & góp ý", labelEn: "Reviews", roles: MGMT },
-      { to: "/admin/tables", icon: "fa-solid fa-table-cells-large", label: "Khu & bàn", labelEn: "Areas & tables", roles: MGMT },
-      { to: "/admin/users", icon: "fa-regular fa-user", label: "Khách hàng & hội viên", labelEn: "Customers", roles: MGMT },
+      { to: "/manage", exact: true, icon: "fa-solid fa-chart-simple", label: "Tổng quan", labelEn: "Overview", roles: MGMT },
+      { to: "/manage/tables", icon: "fa-solid fa-table-cells-large", label: "Khu & bàn", labelEn: "Areas & tables", roles: MGMT },
+      { to: "/manage/menu", icon: "fa-solid fa-book-open", label: "Món ăn", labelEn: "Dishes", roles: MGMT },
+      { to: "/manage/vouchers", icon: "fa-solid fa-tag", label: "Mã ưu đãi", labelEn: "Vouchers", roles: MGMT },
+      { to: "/manage/reviews", icon: "fa-regular fa-star", label: "Đánh giá & góp ý", labelEn: "Reviews", roles: MGMT },
+      { to: "/manage/users", icon: "fa-regular fa-user", label: "Khách hàng & hội viên", labelEn: "Customers", roles: MGMT },
     ],
   },
   {
     key: "system",
-    label: "Hệ thống",
-    labelEn: "System",
+    label: "Quản trị hệ thống",
+    labelEn: "System Admin",
     items: [
       { to: "/admin/staff", icon: "fa-solid fa-users", label: "Nhân sự & vai trò", labelEn: "Staff & roles", roles: ADMIN },
-      { to: "/admin/audit-logs", icon: "fa-solid fa-list-ul", label: "Nhật ký", labelEn: "Audit log", roles: ADMIN },
-      { to: "/admin/settings", icon: "fa-solid fa-gear", label: "Cài đặt", labelEn: "Settings", roles: ADMIN },
+      { to: "/admin/tiers", icon: "fa-solid fa-award", label: "Hạn mức hội viên", labelEn: "Membership tiers", roles: ADMIN },
+      { to: "/admin/policy", icon: "fa-solid fa-scale-balanced", label: "Quy tắc đặt & hoàn", labelEn: "Booking & refund policy", roles: ADMIN },
+      { to: "/admin/settings", icon: "fa-solid fa-gear", label: "Cài đặt nhà hàng", labelEn: "Restaurant settings", roles: ADMIN },
+      { to: "/admin/audit-logs", icon: "fa-solid fa-list-ul", label: "Nhật ký hệ thống", labelEn: "Audit log", roles: ADMIN },
     ],
   },
 ];
@@ -172,7 +183,7 @@ const visibleGroups = computed(() =>
 
 const isActive = (item) => {
   const path = route.path.replace(/\/$/, "");
-  if (item.exact) return path === "/admin" || path === "/admin/dashboard";
+  if (item.exact) return path === item.to;
   return path === item.to || path.startsWith(item.to + "/");
 };
 
@@ -188,7 +199,7 @@ const q = ref("");
 const runSearch = () => {
   const v = q.value.trim();
   if (!v) return;
-  router.push({ path: "/admin/reservations", query: { q: v } });
+  router.push({ path: "/manage/reservations", query: { q: v } });
   q.value = "";
 };
 
