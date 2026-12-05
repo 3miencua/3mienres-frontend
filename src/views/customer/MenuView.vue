@@ -36,15 +36,15 @@
               {{ isEn ? "Clear filters" : "Bỏ lọc" }}
             </button>
           </p>
-          <label class="sort">
+          <div class="sort">
             <span class="muted small">{{ isEn ? "Sort" : "Sắp xếp" }}</span>
-            <select v-model="selectedSort">
-              <option value="DEFAULT">{{ isEn ? "By category" : "Theo danh mục" }}</option>
-              <option value="PRICE_ASC">{{ isEn ? "Price, low to high" : "Giá thấp đến cao" }}</option>
-              <option value="PRICE_DESC">{{ isEn ? "Price, high to low" : "Giá cao đến thấp" }}</option>
-              <option value="NAME_ASC">{{ isEn ? "Name, A to Z" : "Tên A – Z" }}</option>
-            </select>
-          </label>
+            <BaseSelect
+              v-model="selectedSort"
+              size="sm"
+              :aria-label="isEn ? 'Sort' : 'Sắp xếp'"
+              :options="sortOptions"
+            />
+          </div>
         </div>
 
         <!-- Đang tải -->
@@ -91,6 +91,30 @@
         </div>
       </section>
     </div>
+
+    <!-- Thanh nổi món đặt trước khi khách chọn từ Thực đơn -->
+    <div v-if="preOrderDraftStore.totalCount > 0" class="pre-bar">
+      <div class="pre-bar-in">
+        <div class="pre-bar-info">
+          <i class="fa-solid fa-utensils"></i>
+          <span>
+            {{
+              isEn
+                ? `Pre-selected ${preOrderDraftStore.totalCount} dish(es) for your table`
+                : `Đã chọn trước ${preOrderDraftStore.totalCount} món cho bàn`
+            }}
+          </span>
+        </div>
+        <div class="pre-bar-acts">
+          <button type="button" class="btn ghost sm" @click="preOrderDraftStore.clear()">
+            {{ isEn ? "Clear" : "Xóa" }}
+          </button>
+          <router-link to="/dat-ban" class="btn pri sm">
+            {{ isEn ? "Book a table now" : "Đặt bàn kèm món" }} <i class="fa-solid fa-arrow-right"></i>
+          </router-link>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -99,20 +123,29 @@ import { ref, computed, watch, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useMenuStore } from "@/stores/menuStore";
 import { useLangStore } from "@/stores/langStore";
+import { usePreOrderDraftStore } from "@/stores/preOrderDraftStore";
 import { filterDishes } from "@/utils/menu";
 import { asset } from "@/utils/imageHelper";
 import MenuFilters from "@/components/customer/menu/MenuFilters.vue";
 import MenuPager from "@/components/customer/menu/MenuPager.vue";
 import MenuDishCard from "@/components/customer/MenuDishCard.vue";
+import BaseSelect from "@/components/common/BaseSelect.vue";
 
 const ITEMS_PER_PAGE = 12;
 
 const menuStore = useMenuStore();
 const langStore = useLangStore();
+const preOrderDraftStore = usePreOrderDraftStore();
 const route = useRoute();
 const router = useRouter();
 
 const isEn = computed(() => langStore.isEnglish);
+const sortOptions = computed(() => [
+  { value: "DEFAULT", label: isEn.value ? "By category" : "Theo danh mục" },
+  { value: "PRICE_ASC", label: isEn.value ? "Price, low to high" : "Giá thấp đến cao" },
+  { value: "PRICE_DESC", label: isEn.value ? "Price, high to low" : "Giá cao đến thấp" },
+  { value: "NAME_ASC", label: isEn.value ? "Name, A to Z" : "Tên A – Z" },
+]);
 
 // ═══ BỘ LỌC (đồng bộ một chiều từ query: ?search|q, ?region, ?category) ═══
 const searchQuery = ref(route.query.search || route.query.q || "");
@@ -415,5 +448,48 @@ onMounted(reload);
   .toolbar {
     flex-wrap: wrap;
   }
+}
+.pre-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  z-index: 1030;
+  padding: 0 16px;
+  pointer-events: none;
+}
+.pre-bar-in {
+  max-width: 680px;
+  margin: 0 auto;
+  pointer-events: auto;
+  background: var(--muc);
+  color: #fff;
+  border-radius: 999px;
+  padding: 10px 16px 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  box-shadow: 0 10px 28px rgba(43, 29, 20, 0.28);
+}
+.pre-bar-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.pre-bar-info i {
+  color: var(--nghe);
+}
+.pre-bar-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pre-bar-acts .btn.ghost {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.3);
 }
 </style>

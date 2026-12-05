@@ -137,6 +137,7 @@ import { useTableStore } from "../../stores/tableStore";
 import { useMenuStore } from "../../stores/menuStore";
 import { useReservationStore } from "../../stores/reservationStore";
 import { useLangStore } from "../../stores/langStore";
+import { usePreOrderDraftStore } from "../../stores/preOrderDraftStore";
 import { toast } from "../../composables/useToast";
 import { tables as tablesApi } from "@/api";
 import StepContactInfo from "../../components/customer/reservation/StepContactInfo.vue";
@@ -151,6 +152,7 @@ const tableStore = useTableStore();
 const menuStore = useMenuStore();
 const reservationStore = useReservationStore();
 const langStore = useLangStore();
+const preOrderDraftStore = usePreOrderDraftStore();
 const isEn = computed(() => langStore.isEnglish);
 
 const currentStep = ref(1);
@@ -239,12 +241,18 @@ const handleTableSelect = (table) => {
 const updatePreOrderQuantity = (dishId, delta) => {
   const current = form.preOrders[dishId] || 0;
   const next = current + delta;
-  if (next <= 0) delete form.preOrders[dishId];
-  else form.preOrders[dishId] = next;
+  if (next <= 0) {
+    delete form.preOrders[dishId];
+    preOrderDraftStore.removeDish(dishId);
+  } else {
+    form.preOrders[dishId] = next;
+    preOrderDraftStore.setQuantity(dishId, next);
+  }
 };
 
 const removePreOrderDish = (dishId) => {
   delete form.preOrders[dishId];
+  preOrderDraftStore.removeDish(dishId);
 };
 
 const validateAndNext = (step) => {
@@ -322,6 +330,7 @@ const handleSubmitReservation = async (voucherData) => {
 
     const res = await reservationStore.createReservation(payload);
     successData.value = res;
+    preOrderDraftStore.clear();
     toast.success("Đặt bàn thành công!");
   } catch (err) {
     stepError.value = err.message || "Đặt bàn thất bại!";
@@ -345,6 +354,7 @@ const resetForm = () => {
   form.tableIds = [];
   form.preOrders = {};
   form.notes = "";
+  preOrderDraftStore.clear();
   initDefaultTime();
 };
 
@@ -363,12 +373,14 @@ const checkPreSelectedDish = () => {
   if (preDishId) {
     const qty = parseInt(route.query.qty, 10) || 1;
     form.preOrders[preDishId] = qty;
+    preOrderDraftStore.setQuantity(preDishId, qty);
   }
 };
 
 onMounted(async () => {
   initDefaultTime();
   applyQuickBooking();
+  Object.assign(form.preOrders, preOrderDraftStore.items);
   checkPreSelectedDish();
   if (authStore.user) {
     form.customerName = authStore.user.name || "";

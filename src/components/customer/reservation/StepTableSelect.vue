@@ -97,10 +97,11 @@
           role="radio"
           :aria-checked="isTableSelected(table.id)"
           :disabled="table.isOccupied"
-          :class="['seat', { on: isTableSelected(table.id) }]"
+          :class="['seat', { on: isTableSelected(table.id), locked: table.isOccupied }]"
           :aria-label="seatLabel(table)"
           @click="selectTable(table)"
         >
+          <i v-if="table.isOccupied" class="fa-solid fa-lock seat-lock" aria-hidden="true"></i>
           <b>{{ table.tableNumber }}</b>
           <small>{{ table.capacity }} {{ isEnglish ? "seats" : "chỗ" }}</small>
         </button>
@@ -108,7 +109,7 @@
 
       <div class="legend" aria-hidden="true">
         <span><i></i>{{ isEnglish ? "Free" : "Còn trống" }}</span>
-        <span><i class="busy"></i>{{ isEnglish ? "Booked" : "Đã có khách đặt" }}</span>
+        <span><i class="busy"></i>{{ isEnglish ? "Booked / Held" : "Đã đặt / Dự phòng" }}</span>
         <span><i class="pick"></i>{{ isEnglish ? "Your pick" : "Đang chọn" }}</span>
       </div>
 
@@ -349,6 +350,7 @@ const handleNext = () => {
   margin-bottom: 14px;
 }
 .seat {
+  position: relative;
   aspect-ratio: 1 / 0.85;
   display: flex;
   flex-direction: column;
@@ -383,9 +385,18 @@ const handleNext = () => {
 }
 .seat:disabled {
   background: repeating-linear-gradient(135deg, #f3ece0, #f3ece0 5px, #ebe1d1 5px, #ebe1d1 10px);
-  border-color: transparent;
-  color: #b5a592;
+  border-color: #e2d6c3;
+  color: #a69580;
+  opacity: 0.42;
+  filter: grayscale(1);
   cursor: not-allowed;
+}
+.seat-lock {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  font-size: 10px;
+  opacity: 0.8;
 }
 .merge {
   margin: 14px 0 0;

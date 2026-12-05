@@ -22,16 +22,17 @@
           {{ fmt(finalPrice) }}
           <s v-if="dish.discountPrice && dish.discountPrice < dish.price">{{ fmt(dish.price) }}</s>
         </span>
-        <router-link
-          :to="{ path: '/dat-ban', query: { preDishId: dish.id, qty: 1 } }"
+        <button
+          type="button"
           class="add"
-          :class="{ disabled: soldOut }"
-          :aria-label="isEn ? `Pre-order ${dish.name} with a booking` : `Đặt trước ${dish.name} khi đặt bàn`"
-          :aria-disabled="soldOut"
-          :tabindex="soldOut ? -1 : undefined"
+          :class="{ disabled: soldOut, picked: pickedQty > 0 }"
+          :disabled="soldOut"
+          :aria-label="isEn ? `Pre-order ${dish.name} with a booking` : `Chọn trước ${dish.name} cho đơn đặt bàn`"
+          @click="addPreOrder"
         >
-          <i class="fa-solid fa-plus"></i>
-        </router-link>
+          <span v-if="pickedQty > 0" class="add-cnt">×{{ pickedQty }}</span>
+          <i v-else class="fa-solid fa-plus"></i>
+        </button>
       </div>
     </div>
   </article>
@@ -42,6 +43,7 @@ import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "../../stores/authStore";
 import { useLangStore } from "../../stores/langStore";
+import { usePreOrderDraftStore } from "../../stores/preOrderDraftStore";
 import { toast } from "../../composables/useToast";
 import { getImageUrl, onImgError } from "../../utils/imageHelper";
 
@@ -51,9 +53,21 @@ const props = defineProps({
 });
 const authStore = useAuthStore();
 const langStore = useLangStore();
+const preOrderDraftStore = usePreOrderDraftStore();
 const route = useRoute();
 const router = useRouter();
 const isEn = computed(() => langStore.isEnglish);
+const pickedQty = computed(() => preOrderDraftStore.qtyOf(props.dish.id));
+
+const addPreOrder = () => {
+  if (soldOut.value) return;
+  preOrderDraftStore.addDish(props.dish.id, 1);
+  toast.success(
+    isEn.value
+      ? `Saved "${props.dish.name}" for your booking`
+      : `Đã lưu "${props.dish.name}" vào danh sách đặt trước`,
+  );
+};
 
 const KEY = { Bắc: "bac", Trung: "trung", Nam: "nam" };
 const EN = { Bắc: "Northern", Trung: "Central", Nam: "Southern" };
@@ -237,6 +251,7 @@ h3 a:hover {
   margin-left: 6px;
 }
 .add {
+  border: 0;
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -244,9 +259,17 @@ h3 a:hover {
   color: #fff;
   display: grid;
   place-items: center;
+  cursor: pointer;
   transition:
     background-color 0.15s,
     transform 0.15s;
+}
+.add.picked {
+  background: var(--son);
+}
+.add-cnt {
+  font-size: 12px;
+  font-weight: 800;
 }
 .add:hover {
   background: var(--son);

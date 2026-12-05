@@ -1,18 +1,24 @@
 <template>
   <div class="container qb">
     <form :aria-label="isEn ? 'Quick booking' : 'Đặt bàn nhanh'" @submit.prevent="quickBook">
-      <label>
+      <div class="f">
         <span><i class="fa-regular fa-calendar"></i> {{ isEn ? "Day" : "Ngày" }}</span>
-        <select v-model="qb.day">
-          <option v-for="d in days" :key="d.value" :value="d.value">{{ d.label }}</option>
-        </select>
-      </label>
-      <label>
+        <BaseSelect
+          v-model="qb.day"
+          variant="bare"
+          :aria-label="isEn ? 'Day' : 'Ngày'"
+          :options="days"
+        />
+      </div>
+      <div class="f">
         <span><i class="fa-regular fa-clock"></i> {{ isEn ? "Time" : "Giờ" }}</span>
-        <select v-model="qb.time">
-          <option v-for="t in times" :key="t" :value="t">{{ t }}</option>
-        </select>
-      </label>
+        <BaseSelect
+          v-model="qb.time"
+          variant="bare"
+          :aria-label="isEn ? 'Time' : 'Giờ'"
+          :options="timeOptions"
+        />
+      </div>
       <div class="f">
         <span id="qb-guests"><i class="fa-solid fa-user-group"></i> {{ isEn ? "Guests" : "Số khách" }}</span>
         <div class="pax" role="group" aria-labelledby="qb-guests">
@@ -52,6 +58,7 @@
 import { computed, reactive } from "vue";
 import { useRouter } from "vue-router";
 import { useLangStore } from "@/stores/langStore";
+import BaseSelect from "@/components/common/BaseSelect.vue";
 
 const router = useRouter();
 const langStore = useLangStore();
@@ -83,6 +90,7 @@ const days = computed(() =>
 const times = [];
 for (let t = 10 * 60; t <= 13 * 60 + 30; t += 30) times.push(`${pad(Math.floor(t / 60))}:${pad(t % 60)}`);
 for (let t = 17 * 60; t <= 20 * 60 + 30; t += 30) times.push(`${pad(Math.floor(t / 60))}:${pad(t % 60)}`);
+const timeOptions = times.map((t) => ({ value: t, label: t }));
 
 const MAX_ONLINE = 12;
 const qb = reactive({ day: days.value[0].value, time: "18:30", guests: 2 });
@@ -103,7 +111,7 @@ const quickBook = () => router.push({ path: "/dat-ban", query: { ngay: qb.day, g
   grid-template-columns: 1.2fr 1fr 1fr auto;
   align-items: stretch;
   border: 1px solid var(--line);
-  overflow: hidden;
+  overflow: visible;
   margin: 0;
 }
 .qb label,
@@ -187,13 +195,14 @@ const quickBook = () => router.push({ path: "/dat-ban", query: { ngay: qb.day, g
   color: var(--muc);
 }
 .qb .btn {
-  border-radius: 0;
+  border-radius: 0 var(--r-lg) 0 0;
   padding: 0 30px;
   font-weight: 700;
 }
 .qb .hint {
   grid-column: 1 / -1;
   background: var(--nghe-l);
+  border-radius: 0 0 var(--r-lg) var(--r-lg);
   font-size: 13px;
   padding: 8px 20px;
   margin: 0;
