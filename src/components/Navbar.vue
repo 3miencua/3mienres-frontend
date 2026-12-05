@@ -89,7 +89,7 @@
                 {{ langStore.isEnglish ? "Membership" : "Hội viên" }}
               </router-link>
             </li>
-            <li v-if="authStore.isAuthenticated" class="nav-item d-xl-none">
+            <li v-if="authStore.isAuthenticated && !authStore.isAdmin" class="nav-item d-xl-none">
               <router-link to="/ho-so" class="nav-link" active-class="active">
                 {{ langStore.isEnglish ? "My profile" : "Hồ sơ của tôi" }}
               </router-link>
@@ -119,62 +119,67 @@
 
             <div v-if="authStore.isAuthenticated" ref="accountRef" class="dropdown">
               <button
-                class="account-btn dropdown-toggle"
+                class="avatar-trigger"
                 type="button"
                 :aria-expanded="accountOpen"
+                :title="authStore.user?.name"
+                :aria-label="authStore.user?.name || (langStore.isEnglish ? 'Account' : 'Tài khoản')"
                 @click="accountOpen = !accountOpen"
               >
-                <span class="avatar">{{ (authStore.user?.name || "K").charAt(0).toUpperCase() }}</span>
-                <span class="text-truncate" style="max-width: 140px">{{ authStore.user?.name }}</span>
+                <img :src="userAvatarUrl" :alt="authStore.user?.name || 'Avatar'" class="avatar-img" />
               </button>
               <ul
                 class="dropdown-menu dropdown-menu-end p-2 mt-2"
                 :class="{ show: accountOpen }"
                 data-bs-popper="static"
-                style="min-width: 240px"
+                style="min-width: 260px"
                 @click="accountOpen = false"
               >
+                <li class="px-2 py-2 d-flex align-items-center gap-2">
+                  <img :src="userAvatarUrl" :alt="authStore.user?.name || 'Avatar'" class="avatar-menu-img flex-shrink-0" />
+                  <div class="overflow-hidden">
+                    <div class="fw-bold text-dark lh-sm" style="word-break: break-word">{{ authStore.user?.name }}</div>
+                    <div class="text-muted small text-truncate">{{ authStore.user?.email || roleLabel }}</div>
+                  </div>
+                </li>
+                <li><hr class="dropdown-divider my-1" /></li>
                 <template v-if="authStore.isStaff">
-                  <li>
-                    <router-link
-                      :to="authStore.user?.role === 'staff' ? '/admin/pos' : '/admin'"
-                      class="dropdown-item rounded-2 py-2 fw-semibold text-danger"
-                    >
-                      {{
-                        authStore.user?.role === "staff"
-                          ? langStore.isEnglish
-                            ? "Open POS"
-                            : "Mở màn hình POS"
-                          : langStore.isEnglish
-                            ? "Restaurant admin"
-                            : "Trang quản trị"
-                      }}
+                  <li v-if="authStore.isAdmin">
+                    <router-link to="/manage" class="dropdown-item rounded-2 py-2 fw-semibold text-danger">
+                      <i class="fa-solid fa-chart-simple me-2"></i>{{ langStore.isEnglish ? "Restaurant admin" : "Trang quản trị" }}
                     </router-link>
                   </li>
-                  <li><hr class="dropdown-divider" /></li>
+                  <li>
+                    <router-link to="/pos" class="dropdown-item rounded-2 py-2 fw-semibold text-danger">
+                      <i class="fa-solid fa-cash-register me-2"></i>{{ langStore.isEnglish ? "Open POS" : "Mở màn hình POS" }}
+                    </router-link>
+                  </li>
+                  <li><hr class="dropdown-divider my-1" /></li>
                 </template>
-                <li>
-                  <router-link to="/ho-so?tab=info" class="dropdown-item rounded-2 py-2">
-                    {{ langStore.isEnglish ? "Profile" : "Hồ sơ" }}
-                  </router-link>
-                </li>
-                <li>
-                  <router-link to="/ho-so?tab=invoices" class="dropdown-item rounded-2 py-2">
-                    {{ langStore.isEnglish ? "Past bills" : "Lịch sử hóa đơn" }}
-                  </router-link>
-                </li>
-                <li>
-                  <router-link to="/ho-so?tab=favorites" class="dropdown-item rounded-2 py-2">
-                    {{ langStore.isEnglish ? "Saved dishes" : "Món yêu thích" }}
-                  </router-link>
-                </li>
-                <li>
-                  <router-link to="/hang-thanh-vien" class="dropdown-item rounded-2 py-2 d-flex justify-content-between gap-3">
-                    <span>{{ langStore.isEnglish ? "Total spent" : "Đã chi tiêu" }}</span>
-                    <span class="fw-semibold">{{ (authStore.user?.totalSpent || 0).toLocaleString("vi-VN") }}đ</span>
-                  </router-link>
-                </li>
-                <li><hr class="dropdown-divider" /></li>
+                <template v-if="!authStore.isAdmin">
+                  <li>
+                    <router-link to="/ho-so?tab=info" class="dropdown-item rounded-2 py-2">
+                      {{ langStore.isEnglish ? "Profile" : "Hồ sơ" }}
+                    </router-link>
+                  </li>
+                  <li>
+                    <router-link to="/ho-so?tab=invoices" class="dropdown-item rounded-2 py-2">
+                      {{ langStore.isEnglish ? "Past bills" : "Lịch sử hóa đơn" }}
+                    </router-link>
+                  </li>
+                  <li>
+                    <router-link to="/ho-so?tab=favorites" class="dropdown-item rounded-2 py-2">
+                      {{ langStore.isEnglish ? "Saved dishes" : "Món yêu thích" }}
+                    </router-link>
+                  </li>
+                  <li>
+                    <router-link to="/hang-thanh-vien" class="dropdown-item rounded-2 py-2 d-flex justify-content-between gap-3">
+                      <span>{{ langStore.isEnglish ? "Total spent" : "Đã chi tiêu" }}</span>
+                      <span class="fw-semibold">{{ (authStore.user?.totalSpent || 0).toLocaleString("vi-VN") }}đ</span>
+                    </router-link>
+                  </li>
+                  <li><hr class="dropdown-divider my-1" /></li>
+                </template>
                 <li>
                   <button @click="handleLogout" type="button" class="dropdown-item rounded-2 py-2 text-muted">
                     {{ langStore.isEnglish ? "Sign out" : "Đăng xuất" }}
@@ -373,7 +378,7 @@ import { useLangStore } from "../stores/langStore";
 import { useMenuStore } from "../stores/menuStore";
 import { useTakeawayCartStore } from "../stores/takeawayCartStore";
 import { useRouter, useRoute } from "vue-router";
-import { getImageUrl as resolveImage } from "../utils/imageHelper";
+import { getImageUrl as resolveImage, getAvatarUrl } from "../utils/imageHelper";
 
 const authStore = useAuthStore();
 const langStore = useLangStore();
@@ -381,6 +386,15 @@ const menuStore = useMenuStore();
 const takeawayCartStore = useTakeawayCartStore();
 const router = useRouter();
 const route = useRoute();
+
+const userAvatarUrl = computed(() => getAvatarUrl(authStore.user?.avatar, authStore.user?.id || authStore.user?.email || authStore.user?.name));
+const roleLabel = computed(() => {
+  const r = authStore.user?.role;
+  const map = langStore.isEnglish
+    ? { admin: "Administrator", manager: "Manager", staff: "Staff", customer: "Member" }
+    : { admin: "Quản trị viên", manager: "Quản lý", staff: "Nhân viên", customer: "Hội viên" };
+  return map[r] || r || "";
+});
 
 // Menu thu gọn (mobile) và menu tài khoản: tự quản bằng Vue, không cần Bootstrap JS
 const menuOpen = ref(false);
@@ -678,14 +692,20 @@ onUnmounted(() => {
   align-items: center;
   gap: 0.5rem;
   height: 42px;
-  padding: 0 0.4rem 0 1rem;
+  padding: 0 0.4rem 0 0.85rem;
   border: 1.5px solid var(--line);
   border-radius: 999px;
   background: #fff;
   color: var(--mut);
   font-size: 0.875rem;
-  min-width: 210px;
+  min-width: 170px;
   transition: border-color 0.15s ease;
+}
+@media (min-width: 1400px) {
+  .search-trigger {
+    min-width: 210px;
+    padding: 0 0.4rem 0 1rem;
+  }
 }
 .search-trigger:hover {
   border-color: var(--son);
@@ -722,21 +742,38 @@ onUnmounted(() => {
   background: var(--do);
 }
 
-.account-btn {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+.avatar-trigger {
+  width: 42px;
   height: 42px;
-  padding: 0 0.8rem 0 0.3rem;
-  border: 1.5px solid var(--line);
-  border-radius: 999px;
+  padding: 2px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
   background: #fff;
-  color: var(--muc);
-  font-weight: 600;
-  font-size: 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.account-btn:hover {
-  border-color: var(--muc);
+.avatar-trigger:hover,
+.avatar-trigger[aria-expanded="true"] {
+  border-color: var(--son);
+  box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.12);
+}
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+.avatar-menu-img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--line);
+  background: var(--gao);
 }
 /* Menu thu gọn: nút tài khoản nằm sát trái nên menu xổ mở về bên phải (thay cho Popper của Bootstrap JS) */
 @media (max-width: 1199.98px) {
@@ -744,19 +781,6 @@ onUnmounted(() => {
     left: 0;
     right: auto;
   }
-}
-.avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--nghe);
-  color: var(--muc);
-  font-family: var(--fd);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: 0.95rem;
 }
 .site-nav :deep(.btn-danger) {
   height: 44px;

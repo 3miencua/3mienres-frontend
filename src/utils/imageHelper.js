@@ -36,3 +36,23 @@ export function onImgError(e) {
 
 /** Ảnh hero trang chủ theo miền: bac | trung | nam. */
 export const heroImage = (region, size = "desktop") => asset(`hero/${region}/${size}.webp`);
+
+export const SYSTEM_AVATARS = [
+  { key: "avatars/cua-son.webp", vi: "Cua Son", en: "Red Crab" },
+  { key: "avatars/hoa-sen.webp", vi: "Hoa Sen", en: "Lotus" },
+  { key: "avatars/den-long.webp", vi: "Đèn Lồng", en: "Lantern" },
+  { key: "avatars/non-la.webp", vi: "Nón Lá", en: "Conical Hat" },
+  { key: "avatars/bat-pho.webp", vi: "Bát Phở", en: "Pho Bowl" },
+  { key: "avatars/tra-sen.webp", vi: "Trà Sen", en: "Lotus Tea" },
+  { key: "avatars/ca-phe.webp", vi: "Cà Phê Phin", en: "Phin Coffee" },
+  { key: "avatars/trong-dong.webp", vi: "Trống Đồng", en: "Bronze Drum" },
+];
+
+export function getAvatarUrl(avatar, seed = "") {
+  if (avatar && (/^https?:\/\//i.test(avatar) || avatar.startsWith("data:"))) return avatar;
+  if (avatar && avatar.startsWith("avatars/")) return asset(avatar);
+  const str = String(seed || "3miencua");
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+  return asset(SYSTEM_AVATARS[hash % SYSTEM_AVATARS.length].key);
+}

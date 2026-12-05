@@ -19,3 +19,20 @@ export const image = async (file, name, { folder = "dishes", region = "nam" } = 
   }
   return { url: publicUrl || key, key, filename: key };
 };
+
+export const avatar = async (file) => {
+  const { uploadUrl, key, publicUrl } = await post("/uploads/avatar/presign", {
+    name: file.name,
+    contentType: file.type,
+    size: file.size,
+  });
+  const putRes = await fetch(uploadUrl, {
+    method: "PUT",
+    headers: { "Content-Type": file.type },
+    body: file,
+  });
+  if (!putRes.ok) {
+    throw new Error("Tải ảnh đại diện lên thất bại");
+  }
+  return { url: publicUrl || key, key };
+};

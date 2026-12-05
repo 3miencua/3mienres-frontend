@@ -10,7 +10,9 @@
       <!-- ═══ MENU TRÁI ═══ -->
       <aside class="acc-side">
         <div class="acc-u">
-          <span class="av">{{ initial }}</span>
+          <span class="av av-img-wrap">
+            <img :src="currentAvatarUrl" :alt="profile.name || 'Avatar'" class="av-img" />
+          </span>
           <span>
             <b>{{ profile.name || authStore.user?.name }}</b>
             <span class="small rank-l"><i class="fa-solid fa-award"></i> {{ rankName }}</span>
@@ -91,6 +93,49 @@
               <button type="button" class="lnk small" @click="activeTab = 'history'">
                 {{ isEn ? "View my bookings →" : "Xem bàn đã đặt →" }}
               </button>
+            </div>
+          </div>
+
+          <div class="box mt">
+            <h4>{{ isEn ? "Profile avatar" : "Ảnh đại diện" }}</h4>
+            <div class="av-picker">
+              <div class="av-cur">
+                <img :src="currentAvatarUrl" :alt="profile.name || 'Avatar'" />
+                <div>
+                  <b>{{ isEn ? "Choose a system illustration or upload your own" : "Chọn hình minh họa hệ thống hoặc tải ảnh cá nhân" }}</b>
+                  <p class="hint m0">
+                    {{ isEn ? "JPG, PNG or WebP, max 2MB." : "Hỗ trợ JPG, PNG hoặc WebP, tối đa 2MB." }}
+                  </p>
+                  <label class="btn ghost sm mt-2 av-up-btn" :class="{ disabled: avatarUploading }">
+                    <span v-if="avatarUploading" class="spinner-border spinner-border-sm"></span>
+                    <i v-else class="fa-solid fa-cloud-arrow-up"></i>
+                    {{ avatarUploading ? (isEn ? "Uploading…" : "Đang tải lên…") : (isEn ? "Upload photo" : "Tải ảnh cá nhân") }}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      hidden
+                      :disabled="avatarUploading"
+                      @change="onAvatarFileChange"
+                    />
+                  </label>
+                </div>
+              </div>
+              <div class="av-grid" role="radiogroup" :aria-label="isEn ? 'System avatars' : 'Avatar hệ thống'">
+                <button
+                  v-for="item in SYSTEM_AVATARS"
+                  :key="item.key"
+                  type="button"
+                  class="av-opt"
+                  :class="{ on: profile.avatar === item.key }"
+                  :title="isEn ? item.en : item.vi"
+                  :disabled="avatarSaving"
+                  @click="selectSystemAvatar(item.key)"
+                >
+                  <img :src="asset(item.key)" :alt="isEn ? item.en : item.vi" />
+                  <span>{{ isEn ? item.en : item.vi }}</span>
+                  <i v-if="profile.avatar === item.key" class="fa-solid fa-circle-check av-chk" aria-hidden="true"></i>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -235,12 +280,12 @@
 <script setup>
 import { ref, reactive, computed, watch, onMounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
-import { ranks, invoices as invoicesApi, users as usersApi, errorMessage } from "@/api";
+import { ranks, invoices as invoicesApi, users as usersApi, uploads as uploadsApi, errorMessage } from "@/api";
 import { useAuthStore } from "../../stores/authStore";
 import { useReservationStore } from "../../stores/reservationStore";
 import { useLangStore } from "../../stores/langStore";
 import { toast } from "../../composables/useToast";
-import { asset } from "@/utils/imageHelper";
+import { asset, SYSTEM_AVATARS, getAvatarUrl } from "@/utils/imageHelper";
 import EInvoiceModal from "../../components/customer/EInvoiceModal.vue";
 import SavedCardsPanel from "../../components/customer/payment/SavedCardsPanel.vue";
 import ProfileInvoicesTab from "@/components/customer/profile/ProfileInvoicesTab.vue";
@@ -279,9 +324,15 @@ const profile = reactive({
   name: "",
   email: "",
   phone: "",
+  avatar: "",
   totalSpent: 0,
   addresses: [],
 });
+const avatarSaving = ref(false);
+const avatarUploading = ref(false);
+const currentAvatarUrl = computed(() =>
+  getAvatarUrl(profile.avatar || authStore.user?.avatar, authStore.user?.id || profile.email || profile.name),
+);
 
 const tabs = computed(() => [
   {
@@ -356,6 +407,7 @@ const loadProfile = async () => {
     profile.name = u.name || "";
     profile.email = u.email || "";
     profile.phone = u.phone || "";
+    profile.avatar = u.avatar || "";
     profile.totalSpent = u.totalSpent || 0;
     profile.addresses = u.addresses || [];
     rankInfo.value = myRank;
@@ -399,6 +451,47 @@ const removeFavorite = async (dishId) => {
 
 const viewInvoice = (inv) => {
   selectedInvoice.value = inv;
+};
+
+const selectSystemAvatar = async (key) => {
+  if (avatarSaving.value || profile.avatar === key) return;
+  avatarSaving.value = true;
+  try {
+    const res = await usersApi.updateMe({ avatar: key });
+    profile.avatar = key;
+    if (res.data) authStore.setUser(res.data);
+    toast.success(isEn.value ? "Avatar updated!" : "Đã cập nhật ảnh đại diện!");
+  } catch (err) {
+    toast.error(errorMessage(err) || (isEn.value ? "Could not update avatar" : "Không thể cập nhật ảnh đại diện"));
+  } finally {
+    avatarSaving.value = false;
+  }
+};
+
+const onAvatarFileChange = async (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = "";
+  if (!file) return;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    toast.error(isEn.value ? "Only JPG, PNG or WebP images are supported." : "Chỉ hỗ trợ ảnh JPG, PNG hoặc WebP.");
+    return;
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    toast.error(isEn.value ? "Maximum file size is 2MB." : "Ảnh đại diện tối đa 2MB.");
+    return;
+  }
+  avatarUploading.value = true;
+  try {
+    const { key } = await uploadsApi.avatar(file);
+    const res = await usersApi.updateMe({ avatar: key });
+    profile.avatar = key;
+    if (res.data) authStore.setUser(res.data);
+    toast.success(isEn.value ? "Avatar uploaded!" : "Đã tải lên ảnh đại diện mới!");
+  } catch (err) {
+    toast.error(errorMessage(err) || err.message || (isEn.value ? "Upload failed!" : "Tải ảnh lên thất bại!"));
+  } finally {
+    avatarUploading.value = false;
+  }
 };
 
 const saveInfo = async () => {
@@ -445,6 +538,93 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.av-img-wrap {
+  padding: 0;
+  overflow: hidden;
+  background: var(--gao);
+}
+.av-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+.av-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.av-cur {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.av-cur > img {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--line);
+  background: var(--gao);
+  flex-shrink: 0;
+}
+.av-up-btn {
+  cursor: pointer;
+}
+.av-up-btn.disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+.av-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 600px) {
+  .av-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.av-opt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--gao);
+  color: var(--muc);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.av-opt:hover {
+  border-color: var(--muc-2);
+  background: #fff;
+}
+.av-opt.on {
+  border-color: var(--son);
+  background: #fff;
+  color: var(--son);
+  box-shadow: 0 0 0 2px rgba(179, 38, 30, 0.12);
+}
+.av-opt > img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.av-chk {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  font-size: 14px;
+  color: var(--son);
+}
 .rank-l {
   display: block;
   color: var(--la);
