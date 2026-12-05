@@ -75,17 +75,87 @@
         <router-link to="/dat-ban" class="btn pri">{{ isEn ? "Book a table" : "Đặt bàn" }}</router-link>
       </div>
 
-      <div v-else class="res-list">
-        <div v-for="r in myList" :key="r.id" :class="['res-card', { on: selectedId === r.id }]">
-          <ReservationRow :r="r" :open="selectedId === r.id" :is-en="isEn" @toggle="toggleDetail(r)" />
-          <ReservationDetailPanel
-            v-if="selectedId === r.id"
-            :r="r"
-            :is-english="isEn"
-            @demo-deposit="handleDemoConfirmDeposit"
-            @reschedule="openReschedule"
-            @cancel="handleCancel"
-          />
+      <div v-else>
+        <!-- Ghim đơn sắp tới gần nhất -->
+        <div v-if="nextUpcoming" class="upcoming-hero">
+          <div class="up-left">
+            <span class="up-badge">
+              <i class="fa-regular fa-clock"></i>
+              {{ formatCountdown(nextUpcoming.startAt, nowTick, isEn) }}
+            </span>
+            <div class="up-title">
+              <strong>{{ nextUpcoming.reservationCode }}</strong>
+              <span>· {{ formatDateTime(nextUpcoming.startAt) }} · {{ nextUpcoming.guestCount }} {{ isEn ? "guests" : "khách" }}</span>
+            </div>
+          </div>
+          <div class="up-actions">
+            <button type="button" class="btn ghost sm" @click="copyCode(nextUpcoming.reservationCode)">
+              <i class="fa-regular fa-copy"></i>
+              {{ copiedCode === nextUpcoming.reservationCode ? (isEn ? "Copied" : "Đã chép") : (isEn ? "Copy" : "Chép mã") }}
+            </button>
+            <button type="button" class="btn pri sm" @click="focusBooking(nextUpcoming)">
+              <i class="fa-solid fa-qrcode"></i> {{ isEn ? "Details & QR" : "Xem chi tiết / QR" }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Thanh tab trạng thái + tìm nhanh -->
+        <div class="res-toolbar">
+          <div class="res-tabs" role="tablist">
+            <button
+              v-for="tab in statusTabs"
+              :key="tab.key"
+              type="button"
+              role="tab"
+              :aria-selected="activeGroup === tab.key"
+              :class="['res-tab', { on: activeGroup === tab.key }]"
+              @click="selectGroup(tab.key)"
+            >
+              <span>{{ tab.label }}</span>
+              <span class="cnt">{{ groupCounts[tab.key] }}</span>
+            </button>
+          </div>
+
+          <div class="res-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input
+              v-model="searchQuery"
+              type="search"
+              :placeholder="isEn ? 'Search code, note, table...' : 'Tìm mã đơn, ghi chú, bàn...'"
+            />
+          </div>
+        </div>
+
+        <div v-if="!filteredList.length" class="box empty" style="padding: 28px 18px">
+          <p style="margin-bottom: 10px">{{ isEn ? "No matching bookings found." : "Không tìm thấy đơn đặt bàn phù hợp." }}</p>
+          <button type="button" class="btn ghost sm" @click="resetFilters">
+            {{ isEn ? "Clear filters" : "Xóa bộ lọc" }}
+          </button>
+        </div>
+
+        <div v-else class="res-list">
+          <div
+            v-for="r in visibleList"
+            :id="`res-card-${r.id}`"
+            :key="r.id"
+            :class="['res-card', { on: selectedId === r.id }]"
+          >
+            <ReservationRow :r="r" :open="selectedId === r.id" :is-en="isEn" @toggle="toggleDetail(r)" />
+            <ReservationDetailPanel
+              v-if="selectedId === r.id"
+              :r="r"
+              :is-english="isEn"
+              @demo-deposit="handleDemoConfirmDeposit"
+              @reschedule="openReschedule"
+              @cancel="handleCancel"
+            />
+          </div>
+
+          <div v-if="hasMore" class="load-more">
+            <button type="button" class="btn ghost" @click="visibleLimit += PAGE_SIZE">
+              {{ isEn ? `Show more (${filteredList.length - visibleList.length} left)` : `Xem thêm (còn ${filteredList.length - visibleList.length} đơn)` }}
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -131,7 +201,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { reservations as reservationApi } from "@/api";
 import ConfirmModal from "@/components/common/ConfirmModal.vue";
@@ -142,6 +212,14 @@ import { toast } from "@/composables/useToast";
 import { useAuthStore } from "@/stores/authStore";
 import { useLangStore } from "@/stores/langStore";
 import { useReservationStore } from "@/stores/reservationStore";
+import {
+  countByGroup,
+  filterReservations,
+  findNextUpcoming,
+  formatCountdown,
+} from "@/utils/reservationFilter";
+
+const PAGE_SIZE = 6;
 
 const route = useRoute();
 const router = useRouter();
@@ -157,6 +235,75 @@ const myList = computed(() => reservationStore.myReservations);
 const selectedId = ref(null);
 const toggleDetail = (r) => {
   selectedId.value = selectedId.value === r.id ? null : r.id;
+};
+
+/* ---------- Bộ lọc, tìm kiếm, phân trang & Upcoming Hero ---------- */
+const activeGroup = ref("ALL");
+const searchQuery = ref("");
+const visibleLimit = ref(PAGE_SIZE);
+const copiedCode = ref("");
+const nowTick = ref(new Date());
+let timerId = null;
+
+const groupCounts = computed(() => countByGroup(myList.value));
+const nextUpcoming = computed(() => findNextUpcoming(myList.value, nowTick.value));
+const filteredList = computed(() =>
+  filterReservations(myList.value, { group: activeGroup.value, query: searchQuery.value }),
+);
+const visibleList = computed(() => filteredList.value.slice(0, visibleLimit.value));
+const hasMore = computed(() => filteredList.value.length > visibleLimit.value);
+
+const statusTabs = computed(() => [
+  { key: "ALL", label: isEn.value ? "All" : "Tất cả" },
+  { key: "UPCOMING", label: isEn.value ? "Upcoming" : "Sắp tới" },
+  { key: "ACTIVE", label: isEn.value ? "Dining" : "Đang dùng bữa" },
+  { key: "COMPLETED", label: isEn.value ? "Completed" : "Hoàn tất" },
+  { key: "CANCELLED", label: isEn.value ? "Cancelled" : "Đã hủy" },
+]);
+
+const selectGroup = (key) => {
+  activeGroup.value = key;
+  visibleLimit.value = PAGE_SIZE;
+};
+
+const resetFilters = () => {
+  activeGroup.value = "ALL";
+  searchQuery.value = "";
+  visibleLimit.value = PAGE_SIZE;
+};
+
+watch(searchQuery, () => {
+  visibleLimit.value = PAGE_SIZE;
+});
+
+const formatDateTime = (d) =>
+  new Date(d).toLocaleString(isEn.value ? "en-US" : "vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+const copyCode = async (code) => {
+  try {
+    await navigator.clipboard.writeText(code);
+    copiedCode.value = code;
+    setTimeout(() => {
+      if (copiedCode.value === code) copiedCode.value = "";
+    }, 1800);
+  } catch {
+    toast.info(code);
+  }
+};
+
+const focusBooking = async (r) => {
+  activeGroup.value = "ALL";
+  searchQuery.value = "";
+  const idx = myList.value.findIndex((item) => item.id === r.id);
+  if (idx >= visibleLimit.value) visibleLimit.value = idx + 1;
+  selectedId.value = r.id;
+  await nextTick();
+  document.getElementById(`res-card-${r.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
 };
 
 /* ---------- Tra cứu không cần đăng nhập ---------- */
@@ -283,6 +430,10 @@ const submitReschedule = async () => {
 };
 
 onMounted(async () => {
+  timerId = setInterval(() => {
+    nowTick.value = new Date();
+  }, 60000);
+
   if (route.query.code) lk.code = String(route.query.code).trim().toUpperCase();
   if (authStore.isAuthenticated) {
     await reservationStore.fetchMyReservations();
@@ -292,6 +443,10 @@ onMounted(async () => {
 
   if (route.query.paid === "1") toast.success(isEn.value ? "Deposit payment successful!" : "Thanh toán cọc thành công!");
   else if (route.query.paid === "0") toast.error(isEn.value ? "Deposit payment incomplete." : "Thanh toán cọc chưa hoàn tất.");
+});
+
+onUnmounted(() => {
+  if (timerId) clearInterval(timerId);
 });
 </script>
 
@@ -325,6 +480,111 @@ onMounted(async () => {
   flex: 1;
   min-width: 200px;
 }
+.upcoming-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #fbf6ec 0%, #f3eadb 100%);
+  border: 1px solid #e3a72f;
+  border-left: 4px solid var(--son);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+}
+.up-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--son);
+  background: #fff;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid #edb9b0;
+  margin-bottom: 6px;
+}
+.up-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: baseline;
+  font-size: 15px;
+}
+.up-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.res-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.res-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.res-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--muc-2);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.res-tab .cnt {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--do);
+  color: var(--muc);
+}
+.res-tab.on {
+  background: var(--muc);
+  border-color: var(--muc);
+  color: #fff;
+}
+.res-tab.on .cnt {
+  background: var(--nghe);
+  color: var(--muc);
+}
+.res-search {
+  position: relative;
+  min-width: 220px;
+  flex: 1;
+  max-width: 280px;
+}
+.res-search > i {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--gom);
+  font-size: 13px;
+}
+.res-search > input {
+  width: 100%;
+  height: 36px;
+  padding: 6px 12px 6px 34px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13px;
+}
 .res-list {
   display: grid;
   gap: 12px;
@@ -334,10 +594,16 @@ onMounted(async () => {
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   overflow: hidden;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 .res-card.on {
   border-color: var(--son);
   box-shadow: var(--shadow-1);
+}
+.load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 6px;
 }
 .rs-back {
   position: fixed;
@@ -355,6 +621,15 @@ onMounted(async () => {
 @media (max-width: 640px) {
   .lk-form {
     grid-template-columns: 1fr;
+  }
+  .res-search {
+    max-width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .res-tab,
+  .res-card {
+    transition: none;
   }
 }
 </style>
